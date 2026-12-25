@@ -159,7 +159,7 @@ The desktop frontend (`aictl-desktop`) is a Tauri v2 app with a Solid + Vite web
 
 ### Prerequisites
 
-- macOS 13.0 or newer (Apple Silicon or Intel).
+- macOS 14.0 or newer on Apple Silicon, macOS 13.0 or newer on Intel.
 - [Rust](https://www.rust-lang.org/tools/install) (edition 2024).
 - [Node.js](https://nodejs.org/) 18+ (for the webview bundle).
 - Xcode Command Line Tools (`xcode-select --install`). The `mlx` feature used by the build commands below additionally needs full Xcode with the Metal Toolchain — on Xcode 26+ install it once with `xcodebuild -downloadComponent MetalToolchain` (see the [MLX on Xcode 26+ note](#optional-feature-flags) above).

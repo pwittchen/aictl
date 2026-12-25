@@ -234,10 +234,15 @@ jobs:
             os: macos-26
             artifact: aictl-desktop-darwin-x86_64
             features: gguf redaction-ner voice
+            # No MLX here, so Intel Macs can stay on an older version than the
+            # 14.0 default in tauri.conf.json.
+            min_macos: "13.0"
           - target: aarch64-apple-darwin
             os: macos-26
             artifact: aictl-desktop-darwin-aarch64
             features: gguf mlx apple-intelligence redaction-ner voice
+            # The oldest version MLX builds for.
+            min_macos: "14.0"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
@@ -281,11 +286,15 @@ jobs:
         # the same engine capabilities (gguf / mlx / redaction-ner).
         # `redaction-ner` triggers the ort-sys CDN download, so retry on
         # transient pyke.io fetch failures (same rationale as the CLI step).
+        # `--config` sets the oldest supported macOS per target. Tauri exports
+        # it as MACOSX_DEPLOYMENT_TARGET, overriding any value set in the
+        # environment, so it has to be passed this way.
         working-directory: crates/aictl-desktop
         shell: bash
         run: |
           for attempt in 1 2 3; do
-            tauri build --target ${{ matrix.target }} --features "${{ matrix.features }}" --bundles app && exit 0
+            tauri build --target ${{ matrix.target }} --features "${{ matrix.features }}" --bundles app \
+              --config '{"bundle":{"macOS":{"minimumSystemVersion":"${{ matrix.min_macos }}"}}}' && exit 0
             echo "::warning::desktop build attempt $attempt failed; retrying in 20s"
             sleep 20
           done

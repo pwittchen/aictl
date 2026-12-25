@@ -36,7 +36,7 @@
     "shortDescription": "AI agent on the desktop",
     "longDescription": "aictl-desktop is the native macOS frontend for aictl, sharing config and sessions with the CLI.",
     "macOS": {
-      "minimumSystemVersion": "13.0",
+      "minimumSystemVersion": "14.0",
       "frameworks": [],
       "entitlements": "entitlements.plist"
     }
