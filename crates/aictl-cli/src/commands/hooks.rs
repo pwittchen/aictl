@@ -57,7 +57,7 @@ fn header_status_line() {
         hooks::hooks_file().map_or_else(|| "(unset)".to_string(), |p| p.display().to_string());
     println!(
         "  {} {} hooks across {} events  {}",
-        "hooks:".with(Color::Cyan),
+        "hooks:".with(Color::DarkGrey),
         format!("{total}").with(if total == 0 {
             Color::Yellow
         } else {
@@ -85,7 +85,7 @@ fn view_all_hooks() {
         }
         any = true;
         println!();
-        println!("  {}", ev.as_str().with(Color::Cyan));
+        println!("  {}", ev.as_str().bold());
         for h in &hooks {
             print_hook_row(h);
         }
@@ -101,13 +101,13 @@ fn view_all_hooks() {
 
 fn print_hook_row(h: &Hook) {
     let status = if h.enabled {
-        "on".with(Color::Green)
+        "on".with(Color::Cyan)
     } else {
         "off".with(Color::DarkGrey)
     };
     println!(
         "    [{status}] {}  {}  ({}s)",
-        h.matcher.as_str().with(Color::Magenta),
+        h.matcher.as_str().bold(),
         h.command.as_str().with(Color::DarkGrey),
         h.timeout_secs,
     );
@@ -278,7 +278,7 @@ fn test_fire_hook(show_error: &dyn Fn(&str)) {
             println!(
                 "  {} hook returned {}:",
                 "✓".with(Color::Green),
-                "rewrittenPrompt".with(Color::Magenta)
+                "rewrittenPrompt".bold()
             );
             for line in text.lines() {
                 println!("    {}", line.with(Color::DarkGrey));

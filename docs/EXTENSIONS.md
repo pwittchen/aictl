@@ -22,7 +22,7 @@ Use `/agent` to open the agent menu:
 
 Agents can also be loaded from the command line with `--agent <name>`, which works in both single-shot and interactive modes.
 
-Agent names may contain only letters, numbers, underscores, and dashes. When an agent is loaded, its prompt is appended to the system prompt and the agent name appears in magenta brackets before the input prompt (e.g. `[my-agent] ❯`).
+Agent names may contain only letters, numbers, underscores, and dashes. When an agent is loaded, its prompt is appended to the system prompt and the agent name appears in brackets before the input prompt (e.g. `[my-agent] ❯`).
 
 ### Official catalogue
 

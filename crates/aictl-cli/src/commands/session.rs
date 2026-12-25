@@ -24,12 +24,7 @@ fn build_session_menu_lines(selected: usize) -> Vec<String> {
         let is_selected = i == selected;
         let padded = format!("{:<max_name$}", *name);
         let name_styled = if is_selected {
-            format!(
-                "  {}",
-                padded
-                    .with(Color::White)
-                    .attribute(crossterm::style::Attribute::Bold)
-            )
+            format!("  {}", padded.bold())
         } else {
             format!("  {}", padded.with(Color::DarkGrey))
         };
@@ -53,14 +48,18 @@ fn show_current_session_info(messages_len: usize) {
     };
     let size = crate::session::current_file_size();
     println!();
-    println!("  {} {id}", "id:      ".with(Color::Cyan));
+    println!("  {} {id}", "id:      ".with(Color::DarkGrey));
     println!(
         "  {} {}",
-        "name:    ".with(Color::Cyan),
+        "name:    ".with(Color::DarkGrey),
         name.as_deref().unwrap_or("(unset)")
     );
-    println!("  {} {messages_len}", "messages:".with(Color::Cyan));
-    println!("  {} {}", "size:    ".with(Color::Cyan), format_size(size));
+    println!("  {} {messages_len}", "messages:".with(Color::DarkGrey));
+    println!(
+        "  {} {}",
+        "size:    ".with(Color::DarkGrey),
+        format_size(size)
+    );
     println!();
 }
 
@@ -69,7 +68,7 @@ fn set_session_name_interactive(show_error: &dyn Fn(&str)) {
         show_error("no active session");
         return;
     };
-    print!("  {} ", "enter session name:".with(Color::Cyan));
+    print!("  {} ", "enter session name:".with(Color::DarkGrey));
     let _ = std::io::stdout().flush();
     let mut buf = String::new();
     if std::io::stdin().read_line(&mut buf).is_err() {
@@ -117,16 +116,11 @@ fn build_saved_sessions_lines(
         let meta = format!(" {} · {}", format_size(e.size), format_mtime(e.mtime));
         let body = format!("{}{}{}", e.id, name_part, meta);
         let styled = if is_selected {
-            format!(
-                "{} {}",
-                marker.with(Color::Green),
-                body.with(Color::White)
-                    .attribute(crossterm::style::Attribute::Bold)
-            )
+            format!("{} {}", marker.with(Color::Cyan), body.bold())
         } else {
             format!(
                 "{} {}",
-                marker.with(Color::Green),
+                marker.with(Color::Cyan),
                 body.with(Color::DarkGrey)
             )
         };

@@ -1,8 +1,9 @@
 # Design
 
-One design language for the desktop app and the website. It is the one nodio, kayet, zora, horin and nox use, so the apps look like a family. Quiet, macOS-native, text first: neutral surfaces, hairlines, one accent, no decoration.
+One design language for the desktop app, the terminal app and the website. It is the one nodio, kayet, zora, horin and nox use, so the apps look like a family. Quiet, macOS-native, text first: neutral surfaces, hairlines, one accent, no decoration.
 
 - App: [`tokens.css`](../crates/aictl-desktop/webview/src/styles/tokens.css) (palette, base elements), [`shell.css`](../crates/aictl-desktop/webview/src/styles/shell.css) (window, sidebar, chat, composer, menus), [`components.css`](../crates/aictl-desktop/webview/src/styles/components.css) (shared buttons, fields and dialogs first, then settings, files, editor, maps).
+- Terminal: [`ui.rs`](../crates/aictl-cli/src/ui.rs) (header, tool lines, answers, usage line), `prompt_string` in [`repl.rs`](../crates/aictl-cli/src/repl.rs), [`menu.rs`](../crates/aictl-cli/src/commands/menu.rs).
 - Website: [`style.css`](../website/style.css) (tokens and shared), [`docs.css`](../website/docs.css).
 
 ## Color
@@ -57,6 +58,15 @@ The accent means "on" or "link": active toggles, the focus ring, meters, links. 
 - Fields are 28px high with a 2px accent focus ring at 60%.
 - Icons are 16px line drawings, 1.5px stroke, in `currentColor`. They live in [`Icon.tsx`](../crates/aictl-desktop/webview/src/components/Icon.tsx); add one there instead of inlining an SVG. Every icon-only button needs a `title` and an `aria-label`.
 - State is never color alone: a toggle also says its state in the tooltip and in `aria-pressed`.
+
+## Terminal
+
+- The terminal's own 16 colors, so it follows the user's theme. Never a background color, and never white text: use the default color in bold.
+- Cyan is the accent: the mascot, the `❯` prompt, the `›` selection, the current item, "on", inline code, commands to type. Dark grey is secondary text: labels, tool lines and their results, the usage line. Yellow, red and green are for attention, errors and success only.
+- No boxes and no rules. A blank line separates parts. The header, the prompt, tool lines and the usage line start at the left edge; everything else is indented by two.
+- The header has three lines. More appear only when there is something to say: an update, incognito, a named session, plugins, MCP servers.
+- One usage line per turn, under the answer.
+- The preview on the website shows this output exactly. The test `website_preview_matches_output` fails when they drift apart.
 
 ## Motion
 

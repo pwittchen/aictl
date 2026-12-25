@@ -15,7 +15,10 @@ use crate::llm::balance::{self, Balance, BalanceStatus};
 /// Run the `/balance` (and `--balance`) sweep and print results to stdout.
 pub async fn run_balance() {
     println!();
-    println!("  {} fetching provider balances...", "↻".with(Color::Cyan),);
+    println!(
+        "  {} fetching provider balances...",
+        "↻".with(Color::DarkGrey),
+    );
     println!();
 
     let results = balance::fetch_all().await;
@@ -47,7 +50,7 @@ pub async fn run_balance() {
     println!();
     println!(
         "  {} {known} reported · {unknown} unknown · {no_key} no key · {errors} error",
-        "summary:".with(Color::Cyan),
+        "summary:".with(Color::DarkGrey),
     );
     println!();
 }
@@ -112,7 +115,7 @@ fn print_row(r: &Balance, detail: &str, max_name: usize, max_detail: usize) {
     println!(
         "  {} {}{:name_pad$}{}{:detail_pad$}{}",
         icon.with(color),
-        r.provider.with(Color::Cyan),
+        r.provider.bold(),
         "",
         detail.with(color),
         "",

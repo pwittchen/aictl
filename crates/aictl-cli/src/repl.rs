@@ -30,21 +30,35 @@ use crate::{
 };
 use aictl_core::coding::{self, WorkflowPhase};
 
-// Codex-style prompt block uses raw SGR codes so the dark-gray bg stays
-// active across labels and the typing area. Crossterm's `Stylize` injects a
-// full SGR reset after each span which would knock the bg off mid-row.
-//   `\x1b[48;5;236m` — 256-color dark gray bg (darker than bright-black).
-//   `\x1b[K` — erase from cursor to EOL, painting with the current bg so
-//              the row fills to the full terminal width.
-//   `\x1b[2A` — move cursor up 2 rows; used to drop rustyline's prompt onto
-//               the middle row of the pre-painted 3-row block so the bottom
-//               padding is visible while the user is still typing.
-//   `\x1b[39m` / `\x1b[22m` — reset only fg / bold so the bg survives.
-//   `\x1b[0m` — full reset, used between the block and surrounding output.
-const PROMPT_BG: &str = "\x1b[48;5;236m";
-const PROMPT_FILL: &str = "\x1b[K";
-const PROMPT_RESET: &str = "\x1b[0m";
-const CURSOR_UP_2: &str = "\x1b[2A";
+/// The input prompt: `❯`, preceded by whatever is switched on. Phase muted,
+/// agent in the accent, auto-accept yellow, unrestricted red.
+fn prompt_string(
+    phase: Option<&str>,
+    agent: Option<&str>,
+    auto: bool,
+    unrestricted: bool,
+) -> String {
+    let mut out = String::new();
+    let mut label = |text: &str, color: Color| {
+        out.push_str(&format!("[{text}]").with(color).to_string());
+        out.push(' ');
+    };
+    if let Some(phase) = phase {
+        label(phase, Color::DarkGrey);
+    }
+    if let Some(agent) = agent {
+        label(agent, Color::Cyan);
+    }
+    if auto {
+        label("auto", Color::Yellow);
+    }
+    if unrestricted {
+        label("unrestricted", Color::Red);
+    }
+    out.push_str(&"❯".with(Color::Cyan).to_string());
+    out.push(' ');
+    out
+}
 
 // --- Persistence-redacted history ---
 
@@ -884,24 +898,16 @@ async fn run_and_display_turn(
             ui.show_answer(&turn.answer);
             *last_answer = turn.answer;
             *last_input_tokens = turn.last_input_tokens;
-            if turn.llm_calls > 1 {
-                let tp = llm::pct(turn.last_input_tokens, llm::context_limit(model));
-                let mp = llm::pct_usize(messages.len(), MAX_MESSAGES);
-                let cp = tp.max(mp);
-                ui.show_summary(
-                    &turn.usage,
-                    model,
-                    turn.llm_calls,
-                    turn.tool_calls,
-                    turn.elapsed,
-                    cp,
-                );
-            } else {
-                // First LLM response was the final answer — no summary will
-                // run to add the trailing blank line, so emit one here so the
-                // next prompt isn't glued to the status line.
-                eprintln!();
-            }
+            let tp = llm::pct(turn.last_input_tokens, llm::context_limit(model));
+            let mp = llm::pct_usize(messages.len(), MAX_MESSAGES);
+            ui.show_summary(
+                &turn.usage,
+                model,
+                turn.llm_calls,
+                turn.tool_calls,
+                turn.elapsed,
+                tp.max(mp),
+            );
         }
         Err(e) => {
             if matches!(e, AictlError::Interrupted) {
@@ -1051,59 +1057,14 @@ pub(crate) async fn run_interactive(
     loop {
         let unrestricted = !security::policy().enabled;
         let coding_on = config::coding_agent_enabled();
-        let agent_prefix =
-            agents::loaded_agent_name().map(|name| format!("\x1b[35m[{name}]\x1b[39m "));
-        let ap = agent_prefix.as_deref().unwrap_or("");
-        let chevron = "\x1b[1;36m❯\x1b[22;39m";
-        let auto_label = "\x1b[33m[auto]\x1b[39m";
-        let unrestricted_label = "\x1b[31m[unrestricted]\x1b[39m";
-        // Dim `[phase]` indicator, only when coding mode is on.
-        // SGR 2 = faint; 22 resets faint without clobbering the bg.
-        let phase_label_owned = if coding_on {
-            Some(format!("\x1b[2;36m[{}]\x1b[22;39m", phase.as_str()))
-        } else {
-            None
-        };
-        let phase_prefix = phase_label_owned
-            .as_deref()
-            .map(|s| format!("{s} "))
-            .unwrap_or_default();
-        let pp = phase_prefix.as_str();
-
-        // Pre-paint a 3-row dark-gray block (top padding, blank middle row,
-        // bottom padding) and move the cursor up 2 rows. Rustyline then writes
-        // the prompt onto the middle row, so the bottom padding is visible
-        // while the user is still typing — the user wanted the whole block,
-        // including its bottom edge, framed before submission.
-        print!(
-            "{PROMPT_BG}{PROMPT_FILL}{PROMPT_RESET}\r\n\
-             \r\n\
-             {PROMPT_BG}{PROMPT_FILL}{PROMPT_RESET}\r\n\
-             {CURSOR_UP_2}"
+        let agent = agents::loaded_agent_name();
+        let prompt = prompt_string(
+            coding_on.then(|| phase.as_str()),
+            agent.as_deref(),
+            auto,
+            unrestricted,
         );
-        let _ = std::io::Write::flush(&mut std::io::stdout());
-
-        // Prompt: bg active, line filled with bg, content rendered, no
-        // trailing reset so typed chars inherit the dark-gray bg.
-        let prompt = match (auto, unrestricted) {
-            (true, true) => format!(
-                "{PROMPT_BG}{PROMPT_FILL}  {pp}{ap}{auto_label} {unrestricted_label} {chevron}  "
-            ),
-            (true, false) => {
-                format!("{PROMPT_BG}{PROMPT_FILL}  {pp}{ap}{auto_label} {chevron}  ")
-            }
-            (false, true) => {
-                format!("{PROMPT_BG}{PROMPT_FILL}  {pp}{ap}{unrestricted_label} {chevron}  ")
-            }
-            (false, false) => format!("{PROMPT_BG}{PROMPT_FILL}  {pp}{ap}{chevron}  "),
-        };
         let line = rl.readline(&prompt);
-
-        // After Enter, cursor sits at column 0 of the bottom-padding row.
-        // Reset SGR and step past it onto a fresh line, plus one extra blank
-        // row so the spinner / agent reply isn't glued to the prompt block.
-        print!("{PROMPT_RESET}\r\n\r\n");
-        let _ = std::io::Write::flush(&mut std::io::stdout());
         match line {
             Ok(input) => {
                 let input = input.trim().to_string();
@@ -1257,7 +1218,7 @@ pub(crate) async fn run_interactive(
         println!("  {} session saved: {label}", "✓".with(Color::Green));
         println!(
             "  {} resume with: {} {}",
-            "→".with(Color::Cyan),
+            "→".with(Color::DarkGrey),
             "aictl --session".with(Color::Cyan),
             resume_arg.with(Color::Cyan)
         );
@@ -1360,5 +1321,20 @@ mod tests {
         let mut sorted = names.clone();
         sorted.sort();
         assert_eq!(names, sorted);
+    }
+
+    #[test]
+    fn prompt_shows_only_what_is_on() {
+        let strip = |s: String| {
+            regex::Regex::new("\x1b\\[[0-9;]*m")
+                .unwrap()
+                .replace_all(&s, "")
+                .into_owned()
+        };
+        assert_eq!(strip(prompt_string(None, None, false, false)), "❯ ");
+        assert_eq!(
+            strip(prompt_string(Some("code"), Some("dev"), true, true)),
+            "[code] [dev] [auto] [unrestricted] ❯ "
+        );
     }
 }

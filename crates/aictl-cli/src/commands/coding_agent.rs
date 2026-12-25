@@ -121,7 +121,7 @@ fn run_menu() {
     };
     println!(
         "  {} coding-agent is currently {coloured_state} {}",
-        "·".with(Color::Cyan),
+        "·".with(Color::DarkGrey),
         "[experimental]".with(Color::Yellow),
     );
     print_experimental_note();
@@ -161,7 +161,7 @@ fn apply(current: bool, next: bool) {
         );
     } else {
         let label = if next {
-            "on".with(Color::Green).to_string()
+            "on".with(Color::Cyan).to_string()
         } else {
             "off".with(Color::DarkGrey).to_string()
         };
@@ -174,7 +174,7 @@ fn apply(current: bool, next: bool) {
     }
     println!(
         "  {} {}",
-        "→".with(Color::Cyan),
+        "→".with(Color::DarkGrey),
         "the next turn uses the new base system prompt".with(Color::DarkGrey)
     );
     println!();
@@ -182,14 +182,14 @@ fn apply(current: bool, next: bool) {
 
 fn print_status(enabled: bool) {
     let label = if enabled {
-        "on".with(Color::Green).to_string()
+        "on".with(Color::Cyan).to_string()
     } else {
         "off".with(Color::DarkGrey).to_string()
     };
     println!();
     println!(
         "  {} coding-agent: {label} {}",
-        "·".with(Color::Cyan),
+        "·".with(Color::DarkGrey),
         "[experimental]".with(Color::Yellow),
     );
     print_experimental_note();
@@ -204,37 +204,37 @@ fn print_status(enabled: bool) {
 
     println!(
         "  {} build: {}",
-        "·".with(Color::Cyan),
+        "·".with(Color::DarkGrey),
         build
             .unwrap_or_else(|| "(none detected)".to_string())
             .with(Color::DarkGrey),
     );
     println!(
         "  {} lint:  {}",
-        "·".with(Color::Cyan),
+        "·".with(Color::DarkGrey),
         lint.unwrap_or_else(|| "(none detected)".to_string())
             .with(Color::DarkGrey),
     );
     println!(
         "  {} test:  {}",
-        "·".with(Color::Cyan),
+        "·".with(Color::DarkGrey),
         test.unwrap_or_else(|| "(none detected)".to_string())
             .with(Color::DarkGrey),
     );
     println!(
         "  {} retries — test: {test_retries}, review: {review_retries}",
-        "·".with(Color::Cyan),
+        "·".with(Color::DarkGrey),
     );
     if !changed.is_empty() {
         println!(
             "  {} workspace changes this session: {} file(s)",
-            "·".with(Color::Cyan),
+            "·".with(Color::DarkGrey),
             changed.len(),
         );
     }
     println!(
         "  {} flip with: {}",
-        "→".with(Color::Cyan),
+        "→".with(Color::DarkGrey),
         "/coding on | off | toggle | refresh | status".with(Color::DarkGrey)
     );
     println!();

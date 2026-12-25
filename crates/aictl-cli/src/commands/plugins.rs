@@ -46,13 +46,13 @@ fn header_status_line() {
         let n = plugins::list().len();
         println!(
             "  {} {} loaded",
-            "plugins:".with(Color::Cyan),
+            "plugins:".with(Color::DarkGrey),
             format!("{n}").with(Color::Green)
         );
     } else {
         println!(
             "  {} {} (set AICTL_PLUGINS_ENABLED=true and restart)",
-            "plugins:".with(Color::Cyan),
+            "plugins:".with(Color::DarkGrey),
             "disabled".with(Color::Yellow)
         );
     }
@@ -64,7 +64,7 @@ fn print_plugins_dir() {
     header_status_line();
     println!(
         "  {} {}",
-        "directory:".with(Color::Cyan),
+        "directory:".with(Color::DarkGrey),
         dir.display().to_string().with(Color::DarkGrey)
     );
     println!();
@@ -77,7 +77,7 @@ fn toggle_enabled(on: bool) {
         println!(
             "  {} plugins {}. Restart aictl to pick up plugins on disk.",
             "✓".with(Color::Green),
-            "enabled".with(Color::Green)
+            "enabled".with(Color::Cyan)
         );
     } else {
         config_unset("AICTL_PLUGINS_ENABLED");
@@ -130,13 +130,7 @@ fn build_plugins_list_lines(selected: usize, entries: &[Plugin]) -> Vec<String> 
         let is_selected = i == selected;
         let padded = format!("{:<max_name$}", e.name);
         let name_styled = if is_selected {
-            format!(
-                "{}",
-                padded
-                    .as_str()
-                    .with(Color::White)
-                    .attribute(crossterm::style::Attribute::Bold)
-            )
+            format!("{}", padded.as_str().bold())
         } else {
             format!("{}", padded.as_str().with(Color::DarkGrey))
         };
@@ -232,22 +226,22 @@ fn view_plugin(plugin: &Plugin, show_error: &dyn Fn(&str)) {
     println!();
     println!(
         "  {} {}",
-        "plugin:".with(Color::Cyan),
-        plugin.name.as_str().with(Color::Magenta)
+        "plugin:".with(Color::DarkGrey),
+        plugin.name.as_str().bold()
     );
     println!(
         "  {} {}",
-        "description:".with(Color::Cyan),
+        "description:".with(Color::DarkGrey),
         plugin.description.as_str().with(Color::DarkGrey)
     );
     println!(
         "  {} {}",
-        "directory:  ".with(Color::Cyan),
+        "directory:  ".with(Color::DarkGrey),
         plugin.dir.display().to_string().with(Color::DarkGrey)
     );
     println!(
         "  {} {}",
-        "entrypoint: ".with(Color::Cyan),
+        "entrypoint: ".with(Color::DarkGrey),
         plugin
             .entrypoint
             .display()
@@ -256,13 +250,13 @@ fn view_plugin(plugin: &Plugin, show_error: &dyn Fn(&str)) {
     );
     println!(
         "  {} {}",
-        "confirm:    ".with(Color::Cyan),
+        "confirm:    ".with(Color::DarkGrey),
         format!("{}", plugin.requires_confirmation).with(Color::DarkGrey)
     );
     if let Some(t) = plugin.timeout_secs {
         println!(
             "  {} {}",
-            "timeout:    ".with(Color::Cyan),
+            "timeout:    ".with(Color::DarkGrey),
             format!("{t}s").with(Color::DarkGrey)
         );
     }

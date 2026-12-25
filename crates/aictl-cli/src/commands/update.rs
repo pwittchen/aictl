@@ -11,7 +11,7 @@ pub const SERVER_UPDATE_CMD: &str = "curl -fsSL https://aictl.app/server/install
 /// Check the current version against the latest available (REPL `/version`).
 pub async fn run_version(show_error: &dyn Fn(&str)) {
     println!();
-    println!("  {} checking latest version...", "↓".with(Color::Cyan),);
+    println!("  {} checking latest version...", "↓".with(Color::DarkGrey),);
 
     let remote = crate::fetch_remote_version().await;
     match &remote {
@@ -41,7 +41,7 @@ pub async fn run_version(show_error: &dyn Fn(&str)) {
 /// Returns `true` if the binary was updated and the REPL should exit.
 pub async fn run_update(show_error: &dyn Fn(&str)) -> bool {
     println!();
-    println!("  {} checking for updates...", "↓".with(Color::Cyan),);
+    println!("  {} checking for updates...", "↓".with(Color::DarkGrey),);
 
     let remote = crate::fetch_remote_version().await;
     match &remote {
@@ -57,7 +57,7 @@ pub async fn run_update(show_error: &dyn Fn(&str)) -> bool {
         Some(v) => {
             println!(
                 "  {} updating {} → {v}...",
-                "↓".with(Color::Cyan),
+                "↓".with(Color::DarkGrey),
                 crate::VERSION,
             );
             println!();
@@ -159,7 +159,7 @@ async fn maybe_update_server(show_error: &dyn Fn(&str)) {
     println!();
     println!(
         "  {} aictl-server detected at {}",
-        "ℹ".with(Color::Cyan),
+        "ℹ".with(Color::DarkGrey),
         server_bin.display(),
     );
     if !super::menu::confirm_yn("update aictl-server as well?") {
@@ -168,7 +168,7 @@ async fn maybe_update_server(show_error: &dyn Fn(&str)) {
     }
 
     println!();
-    println!("  {} updating aictl-server...", "↓".with(Color::Cyan),);
+    println!("  {} updating aictl-server...", "↓".with(Color::DarkGrey),);
     println!();
 
     let status = tokio::process::Command::new("sh")

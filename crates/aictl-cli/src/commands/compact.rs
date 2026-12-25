@@ -68,15 +68,14 @@ pub async fn compact(
 
     match result {
         Ok(usage) => {
-            println!();
-            ui.show_token_usage(&usage, model, false, 0, std::time::Duration::ZERO, 0);
             if is_auto {
                 AUTO_COMPACTIONS.fetch_add(1, Ordering::Relaxed);
             } else {
                 MANUAL_COMPACTIONS.fetch_add(1, Ordering::Relaxed);
             }
-            println!("  {} context compacted", "✓".with(Color::Green));
             println!();
+            println!("  {} context compacted", "✓".with(Color::Green));
+            ui.show_summary(&usage, model, 1, 0, std::time::Duration::ZERO, 0);
         }
         Err(AictlError::Timeout { secs }) => {
             println!(
@@ -113,7 +112,7 @@ pub fn print_context(
     println!();
     println!(
         "  {} {}{} {context_pct}%",
-        format!("{:<13}", "context:").with(Color::Cyan),
+        format!("{:<13}", "context:").with(Color::DarkGrey),
         "█".repeat(filled).with(bar_color),
         "░".repeat(empty).with(Color::DarkGrey),
     );

@@ -30,12 +30,7 @@ fn build_mlx_menu_lines(selected: usize) -> Vec<String> {
             let is_selected = i == selected;
             let padded = format!("{name:<max$}");
             let name_styled = if is_selected {
-                format!(
-                    "{}",
-                    padded
-                        .with(Color::White)
-                        .attribute(crossterm::style::Attribute::Bold)
-                )
+                format!("{}", padded.bold())
             } else {
                 format!("{}", padded.with(Color::DarkGrey))
             };
@@ -73,8 +68,8 @@ fn print_mlx_models() {
         let size = format_size(crate::llm::mlx::model_size(m));
         println!(
             "  {} {}  {}",
-            "●".with(Color::Green),
-            m.as_str().with(Color::White),
+            "●".with(Color::Cyan),
+            m.as_str().bold(),
             size.with(Color::DarkGrey),
         );
     }
@@ -99,12 +94,7 @@ fn build_mlx_catalog_menu_lines(selected: usize) -> Vec<String> {
             let padded_label = format!("{label:<max_label$}");
             let padded_size = format!("{size:<max_size$}");
             let label_styled = if is_selected {
-                format!(
-                    "{}",
-                    padded_label
-                        .with(Color::White)
-                        .attribute(crossterm::style::Attribute::Bold)
-                )
+                format!("{}", padded_label.bold())
             } else {
                 format!("{}", padded_label.with(Color::DarkGrey))
             };
@@ -124,13 +114,7 @@ fn build_mlx_catalog_menu_lines(selected: usize) -> Vec<String> {
             let is_selected = selected == MLX_CATALOG.len();
             let padded_label = format!("{label:<max_label$}");
             if is_selected {
-                format!(
-                    "  {} {}",
-                    "›".with(Color::Cyan),
-                    padded_label
-                        .with(Color::White)
-                        .attribute(crossterm::style::Attribute::Bold)
-                )
+                format!("  {} {}", "›".with(Color::Cyan), padded_label.bold())
             } else {
                 format!("    {}", padded_label.with(Color::DarkGrey))
             }
@@ -190,11 +174,7 @@ async fn pull_mlx_model(ui: &dyn AgentUI, show_error: &dyn Fn(&str)) {
     match crate::with_esc_cancel(ui, download).await {
         Ok(Ok(name)) => {
             println!();
-            println!(
-                "  {} downloaded {}",
-                "✓".with(Color::Green),
-                name.with(Color::White)
-            );
+            println!("  {} downloaded {}", "✓".with(Color::Green), name.bold());
             println!();
         }
         Ok(Err(e)) => show_error(&format!("download failed: {e}")),
@@ -224,13 +204,7 @@ fn remove_mlx_model_interactive(show_error: &dyn Fn(&str)) {
             .map(|(i, m)| {
                 let is_selected = i == sel;
                 if is_selected {
-                    format!(
-                        "  {} {}",
-                        "›".with(Color::Cyan),
-                        m.as_str()
-                            .with(Color::White)
-                            .attribute(crossterm::style::Attribute::Bold)
-                    )
+                    format!("  {} {}", "›".with(Color::Cyan), m.as_str().bold())
                 } else {
                     format!("    {}", m.as_str().with(Color::DarkGrey))
                 }
@@ -251,7 +225,7 @@ fn remove_mlx_model_interactive(show_error: &dyn Fn(&str)) {
             println!(
                 "  {} removed {}",
                 "✓".with(Color::Green),
-                name.as_str().with(Color::White)
+                name.as_str().bold()
             );
             println!();
         }

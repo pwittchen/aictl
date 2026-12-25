@@ -18,7 +18,12 @@ pub fn print_security() {
     println!();
     for (key, value) in &summary {
         let pad = max_label - key.len() + 2;
-        println!("  {}:{:pad$}{}", key.as_str().with(Color::Cyan), "", value);
+        println!(
+            "  {}:{:pad$}{}",
+            key.as_str().with(Color::DarkGrey),
+            "",
+            value
+        );
     }
     print_redaction_block(max_label);
     print_key_storage(max_label);
@@ -34,7 +39,12 @@ fn print_redaction_block(max_label: usize) {
 
     let label = "redaction";
     let pad = max_label - label.len() + 2;
-    println!("  {}:{:pad$}{}", label.with(Color::Cyan), "", pol.summary(),);
+    println!(
+        "  {}:{:pad$}{}",
+        label.with(Color::DarkGrey),
+        "",
+        pol.summary(),
+    );
 
     if is_off {
         return;
@@ -162,7 +172,7 @@ fn print_key_storage(max_label: usize) {
     let pad = max_label - key.len() + 2;
     println!(
         "  {}:{:pad$}{} {}",
-        key.with(Color::Cyan),
+        key.with(Color::DarkGrey),
         "",
         backend.with(Color::Green),
         format!("({locked} locked · {plain} plain · {both} both)").with(Color::DarkGrey),

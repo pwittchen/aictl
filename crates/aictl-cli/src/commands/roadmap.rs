@@ -53,7 +53,7 @@ async fn fetch() -> Result<String, String> {
 /// is printed.
 pub async fn run_roadmap(section: Option<&str>, show_error: &dyn Fn(&str)) {
     println!();
-    println!("  {} fetching roadmap...", "↓".with(Color::Cyan));
+    println!("  {} fetching roadmap...", "↓".with(Color::DarkGrey));
 
     let body = match CACHE.get_or_try_init(fetch).await {
         Ok(b) => b,

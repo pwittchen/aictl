@@ -77,7 +77,7 @@ Ollama, native GGUF, and native MLX run locally and require no API key.
 
 By default, API keys live as plain text in `~/.aictl/config`. aictl can also store them in the OS-native keyring — macOS Keychain or Linux Secret Service (gnome-keyring / KWallet via D-Bus) — and reads them transparently from whichever store has them.
 
-The active backend appears in the welcome banner (`keys: Keychain (2 locked · 1 plain · 0 both)`) and `/security` shows the per-key location.
+The welcome header says where the keys are (`keys in keychain`, or `1 of 3 keys in plain text` in yellow) and `/security` shows the per-key location.
 
 Migration is done from inside the REPL via the `/keys` interactive menu:
 
@@ -87,7 +87,7 @@ Migration is done from inside the REPL via the `/keys` interactive menu:
 
 The same operations are available as one-shot CLI flags: `--lock-keys`, `--unlock-keys`, `--clear-keys`.
 
-When the keyring backend is unavailable (e.g. headless Linux without a Secret Service daemon), aictl falls back to plain-text storage automatically and the banner shows `keys: plain text` in yellow.
+When the keyring backend is unavailable (e.g. headless Linux without a Secret Service daemon), aictl falls back to plain-text storage automatically and the header shows `keys in plain text` in yellow.
 
 On macOS, each signed aictl binary (CLI, server, desktop) has its own Keychain ACL. The first time a different binary reads a key that another locked, macOS prompts for your login password to authorize access — click *Always Allow* to suppress future prompts for that key/binary pair. The prompt is the system asking you to grant cross-binary access, not aictl itself.
 

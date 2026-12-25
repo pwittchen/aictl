@@ -20,17 +20,11 @@ fn build_behavior_menu_lines(selected: usize, current_auto: bool) -> Vec<String>
         let marker = if is_current { "●" } else { " " };
         let padded = format!("{:<max_name$}", *name);
         let name_styled = if is_selected {
-            format!(
-                "{} {}",
-                marker.with(Color::Green),
-                padded
-                    .with(Color::White)
-                    .attribute(crossterm::style::Attribute::Bold)
-            )
+            format!("{} {}", marker.with(Color::Cyan), padded.bold())
         } else {
             format!(
                 "{} {}",
-                marker.with(Color::Green),
+                marker.with(Color::Cyan),
                 padded.with(Color::DarkGrey)
             )
         };

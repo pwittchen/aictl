@@ -71,11 +71,11 @@ fn role_matches(filter: RoleFilter, role: &Role) -> bool {
 fn label_and_color(msg: &Message) -> (&'static str, Color) {
     match msg.role {
         Role::System => ("system", Color::DarkGrey),
-        Role::Assistant => ("assistant", Color::Green),
+        Role::Assistant => ("assistant", Color::Reset),
         Role::User => {
             let content = msg.content.trim_start();
             if content.starts_with("<tool_result>") {
-                ("tool", Color::Magenta)
+                ("tool", Color::DarkGrey)
             } else if content.starts_with("Tool call denied") {
                 ("denied", Color::Yellow)
             } else {

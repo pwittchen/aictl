@@ -83,11 +83,11 @@ fn print_uninstall_footer(candidates: &[std::path::PathBuf], removed: u32, error
         println!();
         println!(
             "  {} ~/.aictl/ (config, sessions, models) was left untouched.",
-            "→".with(Color::Cyan)
+            "→".with(Color::DarkGrey)
         );
         println!(
             "  {} run {} to remove it as well.",
-            "→".with(Color::Cyan),
+            "→".with(Color::DarkGrey),
             "rm -rf ~/.aictl".with(Color::Cyan)
         );
     }
@@ -132,9 +132,9 @@ pub fn run_uninstall_repl(show_error: &dyn Fn(&str)) -> bool {
         return false;
     }
 
-    println!("  {} would remove:", "→".with(Color::Cyan));
+    println!("  {} would remove:", "→".with(Color::DarkGrey));
     for path in &existing {
-        println!("    {}", path.display().to_string().with(Color::White));
+        println!("    {}", path.display().to_string().bold());
     }
     println!();
 

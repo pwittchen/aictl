@@ -20,12 +20,7 @@ fn build_agent_menu_lines(selected: usize) -> Vec<String> {
         let is_selected = i == selected;
         let padded = format!("{:<max_name$}", *name);
         let name_styled = if is_selected {
-            format!(
-                "  {}",
-                padded
-                    .with(Color::White)
-                    .attribute(crossterm::style::Attribute::Bold)
-            )
+            format!("  {}", padded.bold())
         } else {
             format!("  {}", padded.with(Color::DarkGrey))
         };
@@ -131,7 +126,7 @@ fn create_agent_manually(show_error: &dyn Fn(&str)) -> bool {
     println!(
         "  {} agent \"{}\" created",
         "✓".with(Color::Green),
-        name.with(Color::Magenta)
+        name.bold()
     );
     println!();
     false
@@ -357,7 +352,7 @@ async fn create_agent_with_ai(
 
     let prompt = prompt.trim().to_string();
     println!();
-    println!("  {}", "Generated agent prompt:".with(Color::Cyan));
+    println!("  {}", "Generated agent prompt:".with(Color::DarkGrey));
     println!();
     for line in prompt.lines() {
         println!("  {}", line.with(Color::DarkGrey));
@@ -376,7 +371,7 @@ async fn create_agent_with_ai(
     println!(
         "  {} agent \"{}\" created",
         "✓".with(Color::Green),
-        name.with(Color::Magenta)
+        name.bold()
     );
     println!();
     false
@@ -398,17 +393,11 @@ fn build_agents_list_lines(
         let marker = if is_loaded { "●" } else { " " };
         let padded = format!("{:<max_name$}", e.name);
         let name_styled = if is_selected {
-            format!(
-                "{} {}",
-                marker.with(Color::Green),
-                padded
-                    .with(Color::White)
-                    .attribute(crossterm::style::Attribute::Bold)
-            )
+            format!("{} {}", marker.with(Color::Cyan), padded.bold())
         } else {
             format!(
                 "{} {}",
-                marker.with(Color::Green),
+                marker.with(Color::Cyan),
                 padded.with(Color::DarkGrey)
             )
         };
@@ -561,7 +550,7 @@ fn view_all_agents(messages: &mut [Message], show_error: &dyn Fn(&str)) -> bool 
                 println!(
                     "  {} agent \"{}\" loaded",
                     "✓".with(Color::Green),
-                    entry.name.as_str().with(Color::Magenta)
+                    entry.name.as_str().bold()
                 );
                 println!();
                 return true;
@@ -579,25 +568,25 @@ fn view_all_agents(messages: &mut [Message], show_error: &dyn Fn(&str)) -> bool 
                 let title = if entry.is_official() {
                     format!(
                         "  {} {}  {}  {}",
-                        "agent:".with(Color::Cyan),
-                        entry.name.as_str().with(Color::Magenta),
+                        "agent:".with(Color::DarkGrey),
+                        entry.name.as_str().bold(),
                         origin_tag,
                         "[official]".with(Color::Cyan)
                     )
                 } else {
                     format!(
                         "  {} {}  {}",
-                        "agent:".with(Color::Cyan),
-                        entry.name.as_str().with(Color::Magenta),
+                        "agent:".with(Color::DarkGrey),
+                        entry.name.as_str().bold(),
                         origin_tag
                     )
                 };
                 println!("{title}");
                 if let Some(desc) = meta.description.as_deref() {
-                    println!("  {} {desc}", "description:".with(Color::Cyan));
+                    println!("  {} {desc}", "description:".with(Color::DarkGrey));
                 }
                 if let Some(cat) = meta.category.as_deref() {
-                    println!("  {} {cat}", "category:   ".with(Color::Cyan));
+                    println!("  {} {cat}", "category:   ".with(Color::DarkGrey));
                 }
                 println!();
                 for line in meta.body.lines() {
@@ -658,8 +647,8 @@ fn edit_agent_prompt(
     println!();
     println!(
         "  {} {}  {}",
-        "editing agent:".with(Color::Cyan),
-        entry.name.as_str().with(Color::Magenta),
+        "editing agent:".with(Color::DarkGrey),
+        entry.name.as_str().bold(),
         format!("[{}]", entry.origin.label()).with(Color::DarkGrey)
     );
     println!();
@@ -691,7 +680,7 @@ fn edit_agent_prompt(
     println!(
         "  {} agent \"{}\" updated",
         "✓".with(Color::Green),
-        entry.name.as_str().with(Color::Magenta)
+        entry.name.as_str().bold()
     );
     println!();
     Some(rebuilt)
@@ -716,7 +705,7 @@ pub fn load_agent_by_name(name: &str, messages: &mut [Message], show_error: &dyn
     println!(
         "  {} agent \"{}\" loaded",
         "✓".with(Color::Green),
-        name.with(Color::Magenta)
+        name.bold()
     );
     println!();
     true
@@ -863,7 +852,7 @@ fn pull_from_browse(agents: &[&RemoteAgent], show_error: &dyn Fn(&str)) {
                         println!(
                             "  {} agent \"{}\" pulled",
                             "✓".with(Color::Green),
-                            agent.name.as_str().with(Color::Magenta)
+                            agent.name.as_str().bold()
                         );
                         println!();
                     }
@@ -872,7 +861,7 @@ fn pull_from_browse(agents: &[&RemoteAgent], show_error: &dyn Fn(&str)) {
                         println!(
                             "  {} agent \"{}\" updated",
                             "✓".with(Color::Green),
-                            agent.name.as_str().with(Color::Magenta)
+                            agent.name.as_str().bold()
                         );
                         println!();
                     }
@@ -881,7 +870,7 @@ fn pull_from_browse(agents: &[&RemoteAgent], show_error: &dyn Fn(&str)) {
                         println!(
                             "  {} keeping existing \"{}\"",
                             "·".with(Color::DarkGrey),
-                            agent.name.as_str().with(Color::Magenta)
+                            agent.name.as_str().bold()
                         );
                         println!();
                     }
@@ -894,15 +883,15 @@ fn pull_from_browse(agents: &[&RemoteAgent], show_error: &dyn Fn(&str)) {
                 println!();
                 println!(
                     "  {} {}  {}",
-                    "agent:".with(Color::Cyan),
-                    agent.name.as_str().with(Color::Magenta),
+                    "agent:".with(Color::DarkGrey),
+                    agent.name.as_str().bold(),
                     "[official]".with(Color::Cyan)
                 );
                 if let Some(desc) = agent.description.as_deref() {
-                    println!("  {} {desc}", "description:".with(Color::Cyan));
+                    println!("  {} {desc}", "description:".with(Color::DarkGrey));
                 }
                 if let Some(cat) = agent.category.as_deref() {
-                    println!("  {} {cat}", "category:   ".with(Color::Cyan));
+                    println!("  {} {cat}", "category:   ".with(Color::DarkGrey));
                 }
                 println!();
                 let body = crate::agents::parse(&agent.body).body;
@@ -953,13 +942,7 @@ fn build_remote_agents_list_lines(selected: usize, entries: &[&RemoteAgent]) -> 
         let (mark, mark_color) = state_marker(e.state);
         let padded = format!("{:<max_name$}", e.name);
         let name_styled = if is_selected {
-            format!(
-                "{} {}",
-                mark.with(mark_color),
-                padded
-                    .with(Color::White)
-                    .attribute(crossterm::style::Attribute::Bold)
-            )
+            format!("{} {}", mark.with(mark_color), padded.bold())
         } else {
             format!("{} {}", mark.with(mark_color), padded.with(Color::DarkGrey))
         };

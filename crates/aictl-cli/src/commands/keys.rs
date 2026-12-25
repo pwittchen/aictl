@@ -29,7 +29,7 @@ pub fn run_lock_keys(show_error: &dyn Fn(&str)) {
     println!();
     println!(
         "  {} migrating keys to {}...",
-        "→".with(Color::Cyan),
+        "→".with(Color::DarkGrey),
         keys::backend_name().with(Color::Green),
     );
     println!();
@@ -39,11 +39,7 @@ pub fn run_lock_keys(show_error: &dyn Fn(&str)) {
         match keys::lock_key(name) {
             LockOutcome::Locked => {
                 any = true;
-                println!(
-                    "  {} {} → keyring",
-                    "✓".with(Color::Green),
-                    name.with(Color::White),
-                );
+                println!("  {} {} → keyring", "✓".with(Color::Green), name.bold(),);
             }
             LockOutcome::AlreadyLocked => {
                 any = true;
@@ -58,7 +54,7 @@ pub fn run_lock_keys(show_error: &dyn Fn(&str)) {
                 println!(
                     "  {} {} ({})",
                     "✗".with(Color::Red),
-                    name.with(Color::White),
+                    name.bold(),
                     e.with(Color::Red),
                 );
             }
@@ -85,7 +81,7 @@ pub fn run_unlock_keys(show_error: &dyn Fn(&str)) {
     println!();
     println!(
         "  {} migrating keys from keyring to config...",
-        "→".with(Color::Cyan),
+        "→".with(Color::DarkGrey),
     );
     println!();
 
@@ -94,11 +90,7 @@ pub fn run_unlock_keys(show_error: &dyn Fn(&str)) {
         match keys::unlock_key(name) {
             UnlockOutcome::Unlocked => {
                 any = true;
-                println!(
-                    "  {} {} → config",
-                    "✓".with(Color::Green),
-                    name.with(Color::White),
-                );
+                println!("  {} {} → config", "✓".with(Color::Green), name.bold(),);
             }
             UnlockOutcome::AlreadyUnlocked => {
                 any = true;
@@ -113,7 +105,7 @@ pub fn run_unlock_keys(show_error: &dyn Fn(&str)) {
                 println!(
                     "  {} {} ({})",
                     "✗".with(Color::Red),
-                    name.with(Color::White),
+                    name.bold(),
                     e.with(Color::Red),
                 );
             }
@@ -135,18 +127,14 @@ fn clear_keys_inner() {
         match keys::clear_key(name) {
             ClearOutcome::Cleared => {
                 any = true;
-                println!(
-                    "  {} {} cleared",
-                    "✓".with(Color::Green),
-                    name.with(Color::White),
-                );
+                println!("  {} {} cleared", "✓".with(Color::Green), name.bold(),);
             }
             ClearOutcome::NotPresent => {}
             ClearOutcome::Error(e) => {
                 println!(
                     "  {} {} ({})",
                     "✗".with(Color::Red),
-                    name.with(Color::White),
+                    name.bold(),
                     e.with(Color::Red),
                 );
             }

@@ -30,12 +30,7 @@ fn build_gguf_menu_lines(selected: usize) -> Vec<String> {
             let is_selected = i == selected;
             let padded = format!("{name:<max$}");
             let name_styled = if is_selected {
-                format!(
-                    "{}",
-                    padded
-                        .with(Color::White)
-                        .attribute(crossterm::style::Attribute::Bold)
-                )
+                format!("{}", padded.bold())
             } else {
                 format!("{}", padded.with(Color::DarkGrey))
             };
@@ -71,8 +66,8 @@ fn print_gguf_models() {
             .map_or_else(|| "?".to_string(), |meta| format_size(meta.len()));
         println!(
             "  {} {}  {}",
-            "●".with(Color::Green),
-            m.as_str().with(Color::White),
+            "●".with(Color::Cyan),
+            m.as_str().bold(),
             size.with(Color::DarkGrey),
         );
     }
@@ -100,10 +95,7 @@ fn build_lmstudio_catalog_menu_lines(selected: usize) -> Vec<String> {
             };
             let padded = format!("{label:<max_label$}");
             let name_styled = if is_selected {
-                padded
-                    .with(Color::White)
-                    .attribute(crossterm::style::Attribute::Bold)
-                    .to_string()
+                padded.bold().to_string()
             } else {
                 padded.with(Color::DarkGrey).to_string()
             };
@@ -174,11 +166,7 @@ async fn pull_gguf_model(ui: &dyn AgentUI, show_error: &dyn Fn(&str)) {
     match crate::with_esc_cancel(ui, download).await {
         Ok(Ok(name)) => {
             println!();
-            println!(
-                "  {} downloaded {}",
-                "✓".with(Color::Green),
-                name.with(Color::White)
-            );
+            println!("  {} downloaded {}", "✓".with(Color::Green), name.bold());
             println!();
         }
         Ok(Err(e)) => show_error(&format!("download failed: {e}")),
@@ -240,13 +228,7 @@ fn remove_gguf_model_interactive(show_error: &dyn Fn(&str)) {
             .map(|(i, m)| {
                 let is_selected = i == sel;
                 if is_selected {
-                    format!(
-                        "  {} {}",
-                        "›".with(Color::Cyan),
-                        m.as_str()
-                            .with(Color::White)
-                            .attribute(crossterm::style::Attribute::Bold)
-                    )
+                    format!("  {} {}", "›".with(Color::Cyan), m.as_str().bold())
                 } else {
                     format!("    {}", m.as_str().with(Color::DarkGrey))
                 }
@@ -267,7 +249,7 @@ fn remove_gguf_model_interactive(show_error: &dyn Fn(&str)) {
             println!(
                 "  {} removed {}",
                 "✓".with(Color::Green),
-                name.as_str().with(Color::White)
+                name.as_str().bold()
             );
             println!();
         }

@@ -43,12 +43,7 @@ fn build_skills_menu_lines(selected: usize) -> Vec<String> {
             let is_selected = i == selected;
             let padded = format!("{name:<max_name$}");
             let name_styled = if is_selected {
-                format!(
-                    "  {}",
-                    padded
-                        .with(Color::White)
-                        .attribute(crossterm::style::Attribute::Bold)
-                )
+                format!("  {}", padded.bold())
             } else {
                 format!("  {}", padded.with(Color::DarkGrey))
             };
@@ -149,7 +144,7 @@ fn create_skill_manually(show_error: &dyn Fn(&str)) {
     println!(
         "  {} skill \"{}\" created",
         "✓".with(Color::Green),
-        name.with(Color::Magenta)
+        name.bold()
     );
     println!();
 }
@@ -348,7 +343,7 @@ async fn create_skill_with_ai(
 
     let body = body.trim().to_string();
     println!();
-    println!("  {}", "Generated skill body:".with(Color::Cyan));
+    println!("  {}", "Generated skill body:".with(Color::DarkGrey));
     println!();
     for line in body.lines() {
         println!("  {}", line.with(Color::DarkGrey));
@@ -367,7 +362,7 @@ async fn create_skill_with_ai(
     println!(
         "  {} skill \"{}\" created",
         "✓".with(Color::Green),
-        name.with(Color::Magenta)
+        name.bold()
     );
     println!();
 }
@@ -382,13 +377,7 @@ fn build_skills_list_lines(selected: usize, entries: &[skills::SkillEntry]) -> V
         let is_selected = i == selected;
         let padded = format!("{:<max_name$}", e.name);
         let name_styled = if is_selected {
-            format!(
-                "{}",
-                padded
-                    .as_str()
-                    .with(Color::White)
-                    .attribute(crossterm::style::Attribute::Bold)
-            )
+            format!("{}", padded.as_str().bold())
         } else {
             format!("{}", padded.as_str().with(Color::DarkGrey))
         };
@@ -547,27 +536,27 @@ fn view_all_skills(show_error: &dyn Fn(&str)) -> SkillsMenuOutcome {
                 let title = if entry.is_official() {
                     format!(
                         "  {} {}  {}  {}",
-                        "skill:".with(Color::Cyan),
-                        skill.name.as_str().with(Color::Magenta),
+                        "skill:".with(Color::DarkGrey),
+                        skill.name.as_str().bold(),
                         origin_tag,
                         "[official]".with(Color::Cyan)
                     )
                 } else {
                     format!(
                         "  {} {}  {}",
-                        "skill:".with(Color::Cyan),
-                        skill.name.as_str().with(Color::Magenta),
+                        "skill:".with(Color::DarkGrey),
+                        skill.name.as_str().bold(),
                         origin_tag
                     )
                 };
                 println!("{title}");
                 println!(
                     "  {} {}",
-                    "description:".with(Color::Cyan),
+                    "description:".with(Color::DarkGrey),
                     skill.description.as_str().with(Color::DarkGrey)
                 );
                 if let Some(cat) = entry.category.as_deref() {
-                    println!("  {} {cat}", "category:   ".with(Color::Cyan));
+                    println!("  {} {cat}", "category:   ".with(Color::DarkGrey));
                 }
                 println!();
                 for line in skill.body.lines() {
@@ -750,7 +739,7 @@ fn pull_from_browse(skills_list: &[&RemoteSkill], show_error: &dyn Fn(&str)) {
                         println!(
                             "  {} skill \"{}\" pulled",
                             "✓".with(Color::Green),
-                            skill.name.as_str().with(Color::Magenta)
+                            skill.name.as_str().bold()
                         );
                         println!();
                     }
@@ -759,7 +748,7 @@ fn pull_from_browse(skills_list: &[&RemoteSkill], show_error: &dyn Fn(&str)) {
                         println!(
                             "  {} skill \"{}\" updated",
                             "✓".with(Color::Green),
-                            skill.name.as_str().with(Color::Magenta)
+                            skill.name.as_str().bold()
                         );
                         println!();
                     }
@@ -768,7 +757,7 @@ fn pull_from_browse(skills_list: &[&RemoteSkill], show_error: &dyn Fn(&str)) {
                         println!(
                             "  {} keeping existing \"{}\"",
                             "·".with(Color::DarkGrey),
-                            skill.name.as_str().with(Color::Magenta)
+                            skill.name.as_str().bold()
                         );
                         println!();
                     }
@@ -781,15 +770,15 @@ fn pull_from_browse(skills_list: &[&RemoteSkill], show_error: &dyn Fn(&str)) {
                 println!();
                 println!(
                     "  {} {}  {}",
-                    "skill:".with(Color::Cyan),
-                    skill.name.as_str().with(Color::Magenta),
+                    "skill:".with(Color::DarkGrey),
+                    skill.name.as_str().bold(),
                     "[official]".with(Color::Cyan)
                 );
                 if let Some(desc) = skill.description.as_deref() {
-                    println!("  {} {desc}", "description:".with(Color::Cyan));
+                    println!("  {} {desc}", "description:".with(Color::DarkGrey));
                 }
                 if let Some(cat) = skill.category.as_deref() {
-                    println!("  {} {cat}", "category:   ".with(Color::Cyan));
+                    println!("  {} {cat}", "category:   ".with(Color::DarkGrey));
                 }
                 println!();
                 // Strip frontmatter before displaying so the preview matches
@@ -842,13 +831,7 @@ fn build_remote_skills_list_lines(selected: usize, entries: &[&RemoteSkill]) -> 
         let (mark, mark_color) = state_marker(e.state);
         let padded = format!("{:<max_name$}", e.name);
         let name_styled = if is_selected {
-            format!(
-                "{} {}",
-                mark.with(mark_color),
-                padded
-                    .with(Color::White)
-                    .attribute(crossterm::style::Attribute::Bold)
-            )
+            format!("{} {}", mark.with(mark_color), padded.bold())
         } else {
             format!("{} {}", mark.with(mark_color), padded.with(Color::DarkGrey))
         };

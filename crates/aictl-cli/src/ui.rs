@@ -30,8 +30,7 @@ use aictl_core::tools::ToolCall;
 pub use aictl_core::ui::{AgentUI, ProgressBackend, ProgressHandle, ToolApproval};
 
 const PAD: &str = "  ";
-const PIPE: &str = "│";
-const WELCOME_TEXT: &str = "Type a message or /help for commands. Exit with \"exit\" or Ctrl+D";
+const WELCOME_TEXT: &str = "/help for commands · ctrl+d to exit";
 const MAX_RESULT_LINES: usize = 15;
 const MAX_ANSWER_WIDTH: usize = 76;
 const FALLBACK_WIDTH: u16 = 80;
@@ -47,12 +46,6 @@ fn term_width() -> usize {
 fn max_content_width() -> usize {
     // "  │ " = 5 visible prefix chars
     term_width().saturating_sub(5)
-}
-
-/// Number of ─ chars in box rules.
-/// Align right edge with content: PAD(2)+╭(1)+dashes = PAD(2)+│(1)+space(1)+content.
-fn rule_width() -> usize {
-    max_content_width().min(MAX_ANSWER_WIDTH) + 1
 }
 
 fn truncate_line(line: &str, max: usize) -> String {
@@ -96,6 +89,237 @@ fn write_with_crlf<W: Write>(out: &mut W, text: &str) {
     }
     if last < bytes.len() {
         let _ = out.write_all(&bytes[last..]);
+    }
+}
+
+/// Token count for the usage line: `840`, `14.0k`, `1.2M`.
+#[allow(clippy::cast_precision_loss)]
+fn compact_count(n: u64) -> String {
+    match n {
+        0..1_000 => n.to_string(),
+        1_000..999_950 => format!("{:.1}k", n as f64 / 1_000.0),
+        _ => format!("{:.1}M", n as f64 / 1_000_000.0),
+    }
+}
+
+/// Model id without a trailing release date (`claude-haiku-4-5-20251001`).
+fn short_model(model: &str) -> &str {
+    match model.rsplit_once('-') {
+        Some((name, date)) if date.len() == 8 && date.bytes().all(|b| b.is_ascii_digit()) => name,
+        _ => model,
+    }
+}
+
+/// The line under an answer: model, work done, tokens, cost, time, context.
+/// `elapsed` of zero means "not measured" and drops the time and context.
+fn usage_line(
+    usage: &TokenUsage,
+    model: &str,
+    llm_calls: u32,
+    tool_calls: u32,
+    elapsed: Duration,
+    context_pct: u8,
+) -> String {
+    let mut parts = vec![short_model(model).to_string()];
+    if llm_calls > 1 {
+        parts.push(format!("{llm_calls} requests"));
+    }
+    match tool_calls {
+        0 => {}
+        1 => parts.push("1 tool".to_string()),
+        n => parts.push(format!("{n} tools")),
+    }
+    parts.push(format!(
+        "{}↑ {}↓",
+        compact_count(usage.input_tokens),
+        compact_count(usage.output_tokens)
+    ));
+    if usage.cache_read_input_tokens > 0 {
+        parts.push(format!(
+            "{} cached",
+            compact_count(usage.cache_read_input_tokens)
+        ));
+    }
+    if let Some(cost) = usage.estimate_cost(model) {
+        parts.push(format!("${cost:.4}"));
+    }
+    if !elapsed.is_zero() {
+        parts.push(format!("{:.1}s", elapsed.as_secs_f64()));
+        parts.push(format!("ctx {context_pct}%"));
+    }
+    parts.join(" · ")
+}
+
+/// `── name input`, cut to `width` columns.
+fn tool_line(tool_call: &ToolCall, auto: bool, width: usize) -> String {
+    let suffix = if auto { " · auto" } else { "" };
+    let text = format!("{} {}", tool_call.name, first_input_line(&tool_call.input));
+    let budget = width.saturating_sub(3 + suffix.chars().count());
+    format!("── {}{suffix}", truncate_line(text.trim_end(), budget))
+}
+
+/// Markdown styles for rendered answers: weight for structure, the accent for
+/// inline code, no backgrounds so it reads on light and dark terminals.
+fn markdown_skin() -> termimad::MadSkin {
+    use termimad::{Alignment, CompoundStyle, StyledChar};
+
+    let mut skin = termimad::MadSkin::default();
+    for header in &mut skin.headers {
+        header.compound_style = CompoundStyle::with_attr(Attribute::Bold);
+        header.align = Alignment::Left;
+    }
+    skin.bold = CompoundStyle::with_attr(Attribute::Bold);
+    skin.italic = CompoundStyle::with_attr(Attribute::Italic);
+    skin.inline_code = CompoundStyle::with_fg(Color::Cyan);
+    skin.code_block.compound_style = CompoundStyle::default();
+    skin.table.compound_style = CompoundStyle::with_fg(Color::DarkGrey);
+    skin.bullet = StyledChar::from_fg_char(Color::DarkGrey, '•');
+    skin.quote_mark = StyledChar::from_fg_char(Color::DarkGrey, '▐');
+    skin.horizontal_rule = StyledChar::from_fg_char(Color::DarkGrey, '─');
+    skin
+}
+
+// ── Welcome header ───────────────────────────────────────────────────
+
+/// One `·`-separated fact in the header, with the color it needs.
+type Fact = (String, Color);
+
+/// What the header says. Collected by [`WelcomeInfo::collect`], printed by
+/// [`WelcomeInfo::lines`].
+struct WelcomeInfo {
+    provider: String,
+    model: String,
+    /// Always shown next to the mascot's body.
+    facts: Vec<Fact>,
+    /// Shown below, one per line, only when there is something to say.
+    notices: Vec<Fact>,
+}
+
+/// Where the API keys are. Anything readable on disk needs attention.
+fn keys_fact(backend: &str, locked: usize, plain: usize, both: usize) -> Fact {
+    let on_disk = plain + both;
+    if locked + on_disk == 0 {
+        ("no keys yet".to_string(), Color::DarkGrey)
+    } else if on_disk == 0 {
+        (format!("keys in {backend}"), Color::DarkGrey)
+    } else if locked == 0 {
+        ("keys in plain text".to_string(), Color::Yellow)
+    } else {
+        (
+            format!("{on_disk} of {} keys in plain text", locked + on_disk),
+            Color::Yellow,
+        )
+    }
+}
+
+impl WelcomeInfo {
+    fn collect(provider: &str, model: &str, version_info: &str) -> Self {
+        let pol = aictl_core::security::policy();
+        let mut facts: Vec<Fact> = Vec::new();
+
+        if let Some(dir) = std::env::current_dir()
+            .ok()
+            .and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
+        {
+            facts.push((format!("{dir}/"), Color::DarkGrey));
+        }
+        facts.push(if aictl_core::tools::tools_enabled() {
+            let n = aictl_core::tools::TOOL_COUNT.saturating_sub(pol.disabled_tools.len());
+            (format!("{n} tools"), Color::DarkGrey)
+        } else {
+            ("tools off".to_string(), Color::Yellow)
+        });
+        facts.push(if !pol.enabled {
+            ("unrestricted".to_string(), Color::Red)
+        } else if pol.paths.restrict_to_cwd {
+            ("cwd jail on".to_string(), Color::DarkGrey)
+        } else {
+            ("cwd jail off".to_string(), Color::Yellow)
+        });
+        let (locked, plain, both, _unset) = aictl_core::keys::counts();
+        facts.push(keys_fact(
+            aictl_core::keys::backend_name(),
+            locked,
+            plain,
+            both,
+        ));
+
+        let mut notices: Vec<Fact> = Vec::new();
+        let plugins = aictl_core::plugins::list().len();
+        if plugins > 0 {
+            notices.push((format!("plugins: {plugins} loaded"), Color::DarkGrey));
+        }
+        if aictl_core::mcp::enabled() {
+            let servers = aictl_core::mcp::list().len();
+            let failed = aictl_core::mcp::failed_count();
+            if failed > 0 {
+                notices.push((
+                    format!("mcp: {servers} servers, {failed} failed · /mcp"),
+                    Color::Yellow,
+                ));
+            } else if servers > 0 {
+                notices.push((format!("mcp: {servers} servers"), Color::DarkGrey));
+            }
+        }
+        if aictl_core::session::is_incognito() {
+            notices.push((
+                "incognito: this session is not saved".to_string(),
+                Color::Yellow,
+            ));
+        } else if let Some((_, Some(name))) = aictl_core::session::current_info() {
+            notices.push((format!("session: {name}"), Color::DarkGrey));
+        }
+        if version_info.contains("available") {
+            let version = version_info.trim_matches(['(', ')']);
+            notices.push((format!("{version} · run /update"), Color::Yellow));
+        }
+
+        Self {
+            provider: provider.to_string(),
+            model: model.to_string(),
+            facts,
+            notices,
+        }
+    }
+
+    /// The header, ready to print. `mascot` is the face, the body and
+    /// whatever floats below them, each padded to six columns.
+    fn lines(&self, mascot: &[&str], face: Color, body: Color) -> Vec<String> {
+        const BLANK: &str = "      ";
+        let muted = |s: &str| s.with(Color::DarkGrey).to_string();
+
+        let mut texts = vec![
+            format!(
+                "{} {}",
+                "aictl".bold(),
+                muted(&format!(
+                    "{} · {} · {}",
+                    crate::VERSION,
+                    self.provider,
+                    self.model
+                )),
+            ),
+            self.facts
+                .iter()
+                .map(|(text, color)| text.as_str().with(*color).to_string())
+                .collect::<Vec<_>>()
+                .join(&muted(" · ")),
+        ];
+        texts.extend(
+            self.notices
+                .iter()
+                .map(|(text, color)| text.as_str().with(*color).to_string()),
+        );
+        texts.push(muted(WELCOME_TEXT));
+
+        (0..texts.len().max(mascot.len()))
+            .map(|i| {
+                let art = mascot.get(i).copied().unwrap_or(BLANK);
+                let color = if i == 0 { face } else { body };
+                let text = texts.get(i).map_or("", String::as_str);
+                format!("{}{text}", art.with(color))
+            })
+            .collect()
     }
 }
 
@@ -357,6 +581,9 @@ pub struct InteractiveUI {
     /// final answer. `Mutex` (not `Cell`) because the streaming sink
     /// runs on a tokio task and writes from a non-REPL thread.
     latest_phase: Mutex<Option<aictl_core::coding::WorkflowPhase>>,
+    /// `true` right after a `── tool` line, so its result (or the next tool
+    /// of a batch) follows without a blank line.
+    after_tool_line: Cell<bool>,
 }
 
 impl InteractiveUI {
@@ -371,6 +598,7 @@ impl InteractiveUI {
             stream_spaces: Cell::new(0),
             suspend_spinner: Cell::new(false),
             latest_phase: Mutex::new(None),
+            after_tool_line: Cell::new(false),
         }
     }
 
@@ -384,9 +612,7 @@ impl InteractiveUI {
         self.latest_phase.lock().ok().and_then(|mut g| g.take())
     }
 
-    #[allow(clippy::too_many_lines)]
     pub fn print_welcome(provider: &str, model: &str, version_info: &str) {
-        const BLANK: &str = "      ";
         const MASCOTS: [[&str; 2]; 6] = [
             ["[o_o] ", " |_|  "],
             ["[^_^] ", " |_|  "],
@@ -421,238 +647,28 @@ impl InteractiveUI {
             MASCOTS[pick]
         };
         let face_color = if eol { Color::Yellow } else { Color::Cyan };
-        let body_color = if eol { Color::White } else { Color::Cyan };
-        let m = if sleepy {
-            [
-                face[0],
-                face[1],
-                BLANK,
-                SLEEPY_SPIRAL[0],
-                SLEEPY_SPIRAL[1],
-                SLEEPY_SPIRAL[2],
-                BLANK,
-                BLANK,
-            ]
-        } else {
-            [face[0], face[1], BLANK, BLANK, BLANK, BLANK, BLANK, BLANK]
-        };
+        let body_color = if eol { Color::Reset } else { Color::Cyan };
+        let mut mascot = face.to_vec();
+        if sleepy {
+            mascot.extend(SLEEPY_SPIRAL);
+        }
 
-        let dashes = "─".repeat(rule_width());
         eprintln!();
-        eprintln!(
-            "{PAD}{}{}",
-            "╭".with(Color::DarkGrey),
-            dashes.as_str().with(Color::DarkGrey),
-        );
-        let version_color = if version_info.contains("latest") {
-            Color::Green
-        } else {
-            Color::Yellow
-        };
-
-        // Line 0: title
-        if version_info.is_empty() {
-            eprintln!(
-                "{PAD}{} {}{} {} {}",
-                PIPE.with(Color::DarkGrey),
-                m[0].with(face_color),
-                "aictl".with(Color::Cyan).attribute(Attribute::Bold),
-                crate::VERSION.with(Color::DarkGrey),
-                "— AI agent in your terminal".with(Color::DarkGrey),
-            );
-        } else {
-            eprintln!(
-                "{PAD}{} {}{} {} {} {}",
-                PIPE.with(Color::DarkGrey),
-                m[0].with(face_color),
-                "aictl".with(Color::Cyan).attribute(Attribute::Bold),
-                crate::VERSION.with(Color::DarkGrey),
-                version_info.with(version_color),
-                "— AI agent in your terminal".with(Color::DarkGrey),
-            );
+        for line in WelcomeInfo::collect(provider, model, version_info)
+            .lines(&mascot, face_color, body_color)
+        {
+            eprintln!("{line}");
         }
-
-        // Line 1: provider · model
-        eprintln!(
-            "{PAD}{} {}{} {} {}",
-            PIPE.with(Color::DarkGrey),
-            m[1].with(body_color),
-            provider.with(Color::Green),
-            "·".with(Color::DarkGrey),
-            model.with(Color::Yellow),
-        );
-
-        // Line 2: tools · dir
-        let cwd = std::env::current_dir()
-            .ok()
-            .and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
-            .unwrap_or_default();
-        let tools_info = if aictl_core::tools::tools_enabled() {
-            let tools_count =
-                aictl_core::tools::TOOL_COUNT - aictl_core::security::policy().disabled_tools.len();
-            format!("{tools_count} tools")
-        } else {
-            "tools disabled".to_string()
-        };
-        eprintln!(
-            "{PAD}{} {}{} {} {}",
-            PIPE.with(Color::DarkGrey),
-            m[2].with(Color::Cyan),
-            tools_info
-                .as_str()
-                .with(if aictl_core::tools::tools_enabled() {
-                    Color::DarkGrey
-                } else {
-                    Color::Yellow
-                }),
-            "·".with(Color::DarkGrey),
-            format!("dir: {cwd}/").as_str().with(Color::DarkGrey),
-        );
-
-        // Line 3: security info
-        let mut next = 3;
-        if aictl_core::security::policy().enabled {
-            let pol = aictl_core::security::policy();
-            let cwd_jail = if pol.paths.restrict_to_cwd {
-                "on"
-            } else {
-                "off"
-            };
-            let subshell = if pol.shell.block_subshell {
-                "blocked"
-            } else {
-                "allowed"
-            };
-            let timeout = if pol.resources.shell_timeout_secs == 0 {
-                "none".to_string()
-            } else {
-                format!("{}s", pol.resources.shell_timeout_secs)
-            };
-            let disabled = if aictl_core::tools::tools_enabled() {
-                pol.disabled_tools.len().to_string()
-            } else {
-                "all".to_string()
-            };
-            eprintln!(
-                "{PAD}{} {}{}",
-                PIPE.with(Color::DarkGrey),
-                m[next].with(Color::Cyan),
-                format!(
-                    "cwd jail: {cwd_jail} · subshell: {subshell} · timeout: {timeout} · disabled tools: {disabled}"
-                ).with(Color::DarkGrey),
-            );
-        } else {
-            eprintln!(
-                "{PAD}{} {}{}",
-                PIPE.with(Color::DarkGrey),
-                m[next].with(Color::Cyan),
-                "security restrictions disabled (--unrestricted)".with(Color::Red),
-            );
-        }
-        next += 1;
-
-        // Key storage backend line
-        let backend = aictl_core::keys::backend_name();
-        let (locked, plain, both, _unset) = aictl_core::keys::counts();
-        let backend_color = if backend == "plain text" {
-            Color::Yellow
-        } else {
-            Color::Green
-        };
-        eprintln!(
-            "{PAD}{} {}{} {}",
-            PIPE.with(Color::DarkGrey),
-            m[next].with(Color::Cyan),
-            format!(
-                "{backend} {}",
-                if plain == 0 && both == 0 {
-                    "●"
-                } else {
-                    "○"
-                }
-            )
-            .with(backend_color),
-            format!("({locked} locked · {plain} plain · {both} both)").with(Color::DarkGrey),
-        );
-        next += 1;
-
-        // Plugins / MCP line — emitted when either has something to report.
-        let mut extras: Vec<String> = Vec::new();
-        let plugin_list = aictl_core::plugins::list();
-        if !plugin_list.is_empty() {
-            extras.push(format!("plugins: {} loaded", plugin_list.len()));
-        }
-        if aictl_core::mcp::enabled() {
-            let n_servers = aictl_core::mcp::list().len();
-            if n_servers > 0 {
-                let n_failed = aictl_core::mcp::failed_count();
-                if n_failed > 0 {
-                    extras.push(format!("mcp: {n_servers} servers ({n_failed} failed)"));
-                } else {
-                    extras.push(format!("mcp: {n_servers} servers"));
-                }
-            }
-        }
-        if !extras.is_empty() {
-            eprintln!(
-                "{PAD}{} {}{}",
-                PIPE.with(Color::DarkGrey),
-                BLANK.with(Color::Cyan),
-                extras.join(" · ").with(Color::DarkGrey),
-            );
-        }
-
-        // Line 4: session / incognito info
-        if aictl_core::session::is_incognito() {
-            eprintln!(
-                "{PAD}{} {}{}",
-                PIPE.with(Color::DarkGrey),
-                m[next].with(Color::Cyan),
-                "incognito mode: sessions are not saved".with(Color::Yellow),
-            );
-        } else if let Some((id, name)) = aictl_core::session::current_info() {
-            let label = name
-                .as_deref()
-                .map_or_else(|| id.clone(), |n| format!("{id} ({n})"));
-            eprintln!(
-                "{PAD}{} {}{}",
-                PIPE.with(Color::DarkGrey),
-                m[next].with(Color::Cyan),
-                format!("session: {label}").with(Color::DarkGrey),
-            );
-        }
-        next += 1;
-
-        // Welcome text
-        eprintln!(
-            "{PAD}{} {}{}",
-            PIPE.with(Color::DarkGrey),
-            m[next].with(Color::Cyan),
-            WELCOME_TEXT.with(Color::DarkGrey)
-        );
-        next += 1;
-
-        // Optional update hint
-        if version_info.contains("available") {
-            eprintln!(
-                "{PAD}{} {}{}",
-                PIPE.with(Color::DarkGrey),
-                m[next].with(Color::Cyan),
-                "Run /update or aictl --update to upgrade".with(Color::Yellow),
-            );
-        }
-        eprintln!(
-            "{PAD}{}{}",
-            "╰".with(Color::DarkGrey),
-            dashes.as_str().with(Color::DarkGrey),
-        );
         eprintln!();
     }
 
-    /// Horizontal rule drawn above status / summary lines.
-    fn status_rule() {
-        let dashes = "─".repeat(rule_width());
-        eprintln!("{PAD}{}", dashes.as_str().with(Color::DarkGrey));
+    /// Print a tool line. Consecutive ones (a parallel batch) stay together.
+    fn print_tool_line(&self, tool_call: &ToolCall, auto: bool) {
+        if !self.after_tool_line.replace(true) {
+            eprintln!();
+        }
+        let line = tool_line(tool_call, auto, max_content_width());
+        eprintln!("{}", line.with(Color::DarkGrey));
     }
 
     fn pad_line(text: &str, color: Color) {
@@ -741,27 +757,19 @@ impl AgentUI for InteractiveUI {
     }
 
     fn show_reasoning(&self, text: &str) {
+        self.after_tool_line.set(false);
         eprintln!();
         Self::print_block(text, Color::DarkGrey);
     }
 
     fn show_auto_tool(&self, tool_call: &ToolCall) {
-        let max_w = max_content_width();
-        let input = first_input_line(&tool_call.input);
-        let budget = max_w.saturating_sub(tool_call.name.len() + 13);
-        let input = truncate_line(&input, budget);
-        eprintln!();
-        eprintln!(
-            "{PAD}{} {} {} {}",
-            tool_call.name.as_str().with(Color::Cyan),
-            "──".with(Color::DarkGrey),
-            input.with(Color::DarkGrey),
-            "(auto)".with(Color::Yellow),
-        );
+        self.print_tool_line(tool_call, true);
     }
 
     fn show_tool_result(&self, result: &str) {
-        eprintln!();
+        if !self.after_tool_line.replace(false) {
+            eprintln!();
+        }
         if result.starts_with("Security policy denied:") || result.starts_with("Error:") {
             Self::print_block(result, Color::Red);
         } else {
@@ -777,17 +785,7 @@ impl AgentUI for InteractiveUI {
             terminal::{self, ClearType},
         };
 
-        let max_w = max_content_width();
-        let input = first_input_line(&tool_call.input);
-        let budget = max_w.saturating_sub(tool_call.name.len() + 5);
-        let input = truncate_line(&input, budget);
-        eprintln!();
-        eprintln!(
-            "{PAD}{} {} {}",
-            tool_call.name.as_str().with(Color::Cyan),
-            "──".with(Color::DarkGrey),
-            input.with(Color::DarkGrey),
-        );
+        self.print_tool_line(tool_call, false);
 
         let mut selected: usize = 0;
         let options = ["Allow", "Deny", "Auto-accept"];
@@ -795,12 +793,7 @@ impl AgentUI for InteractiveUI {
         let draw = |sel: usize, out: &mut std::io::Stdout| {
             for (i, label) in options.iter().enumerate() {
                 if i == sel {
-                    let _ = write!(
-                        out,
-                        "  {} {}\r\n",
-                        "›".with(Color::Green).attribute(Attribute::Bold),
-                        label.with(Color::White).attribute(Attribute::Bold),
-                    );
+                    let _ = write!(out, "  {} {}\r\n", "›".with(Color::Cyan), label.bold());
                 } else {
                     let _ = write!(out, "    {}\r\n", label.with(Color::DarkGrey));
                 }
@@ -876,10 +869,11 @@ impl AgentUI for InteractiveUI {
 
     fn show_answer(&self, text: &str) {
         self.first_spinner.set(true);
+        self.after_tool_line.set(false);
         if self.streamed.replace(false) {
             return;
         }
-        let skin = termimad::MadSkin::default();
+        let skin = markdown_skin();
         let width = max_content_width().min(MAX_ANSWER_WIDTH);
         let rendered = format!(
             "{}",
@@ -894,12 +888,13 @@ impl AgentUI for InteractiveUI {
     fn show_error(&self, text: &str) {
         self.first_spinner.set(true);
         eprintln!();
-        eprintln!("{PAD}{}", text.with(Color::Red).attribute(Attribute::Bold));
+        eprintln!("{PAD}{}", text.with(Color::Red));
         eprintln!();
     }
 
     fn stream_begin(&self) {
         self.first_spinner.set(true);
+        self.after_tool_line.set(false);
         self.streamed.set(true);
         self.at_line_start.set(true);
         self.stream_col.set(0);
@@ -965,38 +960,17 @@ impl AgentUI for InteractiveUI {
         let _ = out.flush();
     }
 
+    /// Usage per provider call is not printed: [`Self::show_summary`] gives
+    /// the totals once, under the answer.
     fn show_token_usage(
         &self,
-        usage: &TokenUsage,
-        model: &str,
+        _usage: &TokenUsage,
+        _model: &str,
         _final_answer: bool,
-        tool_calls: u32,
-        elapsed: Duration,
-        context_pct: u8,
+        _tool_calls: u32,
+        _elapsed: Duration,
+        _context_pct: u8,
     ) {
-        let display_model = if model.starts_with("claude-") {
-            model.rsplit_once('-').map_or(model, |(prefix, _)| prefix)
-        } else {
-            model
-        };
-        let cost_str = match usage.estimate_cost(model) {
-            Some(cost) => format!(" · ${cost:.4}"),
-            None => String::new(),
-        };
-        let cache_str = if usage.cache_read_input_tokens > 0 {
-            format!(" ({}⚡)", usage.cache_read_input_tokens)
-        } else {
-            String::new()
-        };
-        let text = format!(
-            "{display_model} · {}↑{cache_str} · {}↓ · {} tool(s){cost_str} · {:.1}s · ctx {context_pct}%",
-            usage.input_tokens,
-            usage.output_tokens,
-            tool_calls,
-            elapsed.as_secs_f64(),
-        );
-        Self::status_rule();
-        eprintln!("{PAD}{}", text.with(Color::Green).attribute(Attribute::Dim));
     }
 
     fn show_summary(
@@ -1008,18 +982,9 @@ impl AgentUI for InteractiveUI {
         elapsed: Duration,
         context_pct: u8,
     ) {
-        let cost_str = match usage.estimate_cost(model) {
-            Some(cost) => format!(" · ${cost:.4}"),
-            None => String::new(),
-        };
-        let text = format!(
-            "{llm_calls} reqs · {tool_calls} tool(s) · {}↑ · {}↓{cost_str} · {:.1}s · ctx {context_pct}%",
-            usage.input_tokens,
-            usage.output_tokens,
-            elapsed.as_secs_f64(),
-        );
-        Self::status_rule();
-        eprintln!("{PAD}{}", text.with(Color::Cyan).attribute(Attribute::Dim));
+        let line = usage_line(usage, model, llm_calls, tool_calls, elapsed, context_pct);
+        eprintln!();
+        eprintln!("{}", line.with(Color::DarkGrey));
         eprintln!();
     }
 
@@ -1032,7 +997,7 @@ impl AgentUI for InteractiveUI {
             let pb = ProgressBar::new(n);
             pb.set_style(
                 ProgressStyle::with_template(
-                    "  {spinner:.green} {msg} {bytes}/{total_bytes} ({bytes_per_sec}) {bar:30.cyan/blue}",
+                    "  {spinner:.cyan} {msg} {bytes}/{total_bytes} ({bytes_per_sec}) {bar:30.cyan/black.bright}",
                 )
                 .unwrap_or_else(|_| ProgressStyle::default_bar()),
             );
@@ -1040,7 +1005,7 @@ impl AgentUI for InteractiveUI {
         } else {
             let pb = ProgressBar::new_spinner();
             pb.set_style(
-                ProgressStyle::with_template("  {spinner:.green} {msg} {bytes} ({bytes_per_sec})")
+                ProgressStyle::with_template("  {spinner:.cyan} {msg} {bytes} ({bytes_per_sec})")
                     .unwrap_or_else(|_| ProgressStyle::default_spinner()),
             );
             pb
@@ -1155,5 +1120,132 @@ mod tests {
     #[test]
     fn first_input_empty() {
         assert_eq!(first_input_line(""), "");
+    }
+
+    fn strip_ansi(s: &str) -> String {
+        regex::Regex::new("\x1b\\[[0-9;]*m")
+            .unwrap()
+            .replace_all(s, "")
+            .into_owned()
+    }
+
+    fn call(name: &str, input: &str) -> ToolCall {
+        ToolCall {
+            name: name.to_string(),
+            input: input.to_string(),
+        }
+    }
+
+    fn usage(input: u64, output: u64) -> TokenUsage {
+        TokenUsage {
+            input_tokens: input,
+            output_tokens: output,
+            ..TokenUsage::default()
+        }
+    }
+
+    #[test]
+    fn compact_count_units() {
+        assert_eq!(compact_count(840), "840");
+        assert_eq!(compact_count(14_020), "14.0k");
+        assert_eq!(compact_count(999_949), "999.9k");
+        assert_eq!(compact_count(1_200_000), "1.2M");
+    }
+
+    #[test]
+    fn short_model_drops_only_dates() {
+        assert_eq!(short_model("claude-haiku-4-5-20251001"), "claude-haiku-4-5");
+        assert_eq!(short_model("claude-sonnet-5"), "claude-sonnet-5");
+        assert_eq!(short_model("gpt-4.1"), "gpt-4.1");
+    }
+
+    #[test]
+    fn usage_line_skips_what_did_not_happen() {
+        let line = usage_line(&usage(840, 12), "local", 1, 0, Duration::ZERO, 0);
+        assert_eq!(line, "local · 840↑ 12↓");
+    }
+
+    #[test]
+    fn tool_line_marks_auto_and_fits() {
+        assert_eq!(
+            tool_line(&call("git", "status"), true, 80),
+            "── git status · auto"
+        );
+        let long = tool_line(&call("exec_shell", &"x".repeat(200)), true, 40);
+        assert_eq!(long.chars().count(), 40);
+        assert!(long.ends_with("… · auto"));
+    }
+
+    #[test]
+    fn keys_fact_flags_plain_text() {
+        assert_eq!(keys_fact("keychain", 0, 0, 0).0, "no keys yet");
+        assert_eq!(keys_fact("keychain", 2, 0, 0).0, "keys in keychain");
+        assert_eq!(
+            keys_fact("keychain", 0, 3, 0),
+            ("keys in plain text".to_string(), Color::Yellow)
+        );
+        assert_eq!(
+            keys_fact("keychain", 2, 1, 0).0,
+            "1 of 3 keys in plain text"
+        );
+    }
+
+    /// The terminal preview on the website shows what this module prints.
+    /// If this fails, update `website/index.html` (`#view-terminal`) to match.
+    #[test]
+    fn website_preview_matches_output() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../website/index.html");
+        let html = std::fs::read_to_string(path).unwrap();
+        let start = html
+            .find("<div class=\"term\"><span class=\"a\">[-_-]")
+            .unwrap();
+        let end = start + html[start..].find("</div>").unwrap();
+        let preview = regex::Regex::new("<[^>]+>")
+            .unwrap()
+            .replace_all(&html[start..end], "")
+            .into_owned();
+
+        let info = WelcomeInfo {
+            provider: "anthropic".to_string(),
+            model: "claude-sonnet-5".to_string(),
+            facts: vec![
+                ("parser/".to_string(), Color::DarkGrey),
+                (
+                    format!("{} tools", aictl_core::tools::TOOL_COUNT),
+                    Color::DarkGrey,
+                ),
+                ("cwd jail on".to_string(), Color::DarkGrey),
+                keys_fact("keychain", 1, 0, 0),
+            ],
+            notices: vec![],
+        };
+        let mut expected: Vec<String> = info
+            .lines(&["[-_-] ", " |_|  "], Color::Cyan, Color::Cyan)
+            .iter()
+            .map(|l| strip_ansi(l))
+            .collect();
+        expected.push(tool_line(
+            &call("git", "log --oneline v1.4.0..HEAD"),
+            false,
+            80,
+        ));
+        expected.push(usage_line(
+            &usage(18_402, 126),
+            "claude-sonnet-5",
+            2,
+            1,
+            Duration::from_millis(4_100),
+            llm_pct(9_260),
+        ));
+        for line in expected {
+            assert!(
+                preview.lines().any(|l| l == line),
+                "website preview lacks {line:?}"
+            );
+        }
+    }
+
+    fn llm_pct(tokens: u64) -> u8 {
+        aictl_core::llm::pct(tokens, aictl_core::llm::context_limit("claude-sonnet-5"))
     }
 }

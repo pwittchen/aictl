@@ -44,13 +44,7 @@ fn build_provider_menu_lines(selected: usize) -> Vec<String> {
                 _ => name,
             };
             if is_selected {
-                format!(
-                    "  {} {}",
-                    "›".with(Color::Cyan),
-                    label
-                        .with(Color::White)
-                        .attribute(crossterm::style::Attribute::Bold)
-                )
+                format!("  {} {}", "›".with(Color::Cyan), label.bold())
             } else {
                 format!("    {}", label.with(Color::DarkGrey))
             }
@@ -64,12 +58,7 @@ fn build_model_select_lines(selected: usize, models: &[&str]) -> Vec<String> {
         .enumerate()
         .map(|(i, name)| {
             if i == selected {
-                format!(
-                    "  {} {}",
-                    "›".with(Color::Cyan),
-                    name.with(Color::White)
-                        .attribute(crossterm::style::Attribute::Bold)
-                )
+                format!("  {} {}", "›".with(Color::Cyan), name.bold())
             } else {
                 format!("    {}", name.with(Color::DarkGrey))
             }
@@ -156,12 +145,7 @@ pub fn run_config_wizard(from_repl: bool) {
 
 fn print_wizard_header() {
     println!();
-    println!(
-        "  {}",
-        "aictl configuration wizard"
-            .with(Color::Cyan)
-            .attribute(crossterm::style::Attribute::Bold)
-    );
+    println!("  {}", "aictl configuration wizard".bold());
     println!(
         "  {}",
         "You can also edit ~/.aictl/config manually at any time.".with(Color::DarkGrey)
@@ -186,7 +170,7 @@ enum StepOutcome {
 
 /// Step 1. Returns `(provider_name, api_key_name)` or `None` on cancel.
 fn wizard_select_provider() -> Option<(&'static str, &'static str)> {
-    println!("  {}", "Select provider:".with(Color::White));
+    println!("  {}", "Select provider:".bold());
     let Some(provider_idx) = select_from_menu(PROVIDERS.len(), 0, build_provider_menu_lines) else {
         print_cancelled();
         return None;
@@ -224,7 +208,7 @@ fn wizard_select_model(
         return None;
     }
     println!();
-    println!("  {}", "Select model:".with(Color::White));
+    println!("  {}", "Select model:".bold());
     let models_clone = models_for_provider.clone();
     let Some(model_idx) = select_from_menu(models_for_provider.len(), 0, |sel| {
         build_model_select_lines(sel, &models_clone)
@@ -239,8 +223,7 @@ fn wizard_enter_aictl_server_model() -> Option<String> {
     println!();
     println!(
         "  {}",
-        "Enter model name to send to aictl-server (e.g. claude-opus-4-7, gpt-4o):"
-            .with(Color::White)
+        "Enter model name to send to aictl-server (e.g. claude-opus-4-7, gpt-4o):".bold()
     );
     println!(
         "  {}",
@@ -265,13 +248,13 @@ fn wizard_aictl_server_host() -> StepOutcome {
     if crate::config::client_url().is_some() {
         println!(
             "  {} {}",
-            "Enter aictl-server URL:".with(Color::White),
+            "Enter aictl-server URL:".bold(),
             "(currently set — press Enter to keep)".with(Color::DarkGrey),
         );
     } else {
         println!(
             "  {} {}",
-            "Enter aictl-server URL (e.g. http://127.0.0.1:7878):".with(Color::White),
+            "Enter aictl-server URL (e.g. http://127.0.0.1:7878):".bold(),
             "(required)".with(Color::DarkGrey),
         );
     }
@@ -302,7 +285,7 @@ fn wizard_enter_ollama_model() -> Option<String> {
     println!();
     println!(
         "  {}",
-        "Enter Ollama model name (e.g. llama3, mistral):".with(Color::White)
+        "Enter Ollama model name (e.g. llama3, mistral):".bold()
     );
     let Some(m) = read_input_line("model:", false) else {
         print_cancelled();
@@ -328,13 +311,13 @@ fn wizard_primary_api_key(provider_name: &str, api_key_name: &str) -> StepOutcom
     if let Some(hint) = key_status_hint(api_key_name) {
         println!(
             "  {} {}",
-            format!("Enter API key for {provider_name}:").with(Color::White),
+            format!("Enter API key for {provider_name}:").bold(),
             format!("({hint} — press Enter to keep)").with(Color::DarkGrey),
         );
     } else {
         println!(
             "  {} {}",
-            format!("Enter API key for {provider_name}:").with(Color::White),
+            format!("Enter API key for {provider_name}:").bold(),
             "(required)".with(Color::DarkGrey),
         );
     }
@@ -428,13 +411,13 @@ fn wizard_save_and_summarize(provider_name: &str, model: &str, keys_to_save: &[(
         "✓".with(Color::Green)
     );
     println!();
-    println!("  {} {provider_name}", "provider:".with(Color::Cyan));
-    println!("  {} {model}", "model:   ".with(Color::Cyan));
+    println!("  {} {provider_name}", "provider:".with(Color::DarkGrey));
+    println!("  {} {model}", "model:   ".with(Color::DarkGrey));
     if !keys_to_save.is_empty() {
         let saved_keys: Vec<&str> = keys_to_save.iter().map(|(k, _)| k.as_str()).collect();
         println!(
             "  {} {}",
-            "keys:    ".with(Color::Cyan),
+            "keys:    ".with(Color::DarkGrey),
             saved_keys.join(", ")
         );
     }
@@ -456,8 +439,8 @@ fn wizard_offer_keyring_migration(keys_to_save: &[(String, String)]) {
     }
     println!(
         "  {} {} {}",
-        "→".with(Color::Cyan),
-        format!("Lock {} API key(s) into the system keyring", lockable.len()).with(Color::White),
+        "→".with(Color::DarkGrey),
+        format!("Lock {} API key(s) into the system keyring", lockable.len()).bold(),
         format!("({})", crate::keys::backend_name()).with(Color::Green),
     );
     println!(
@@ -472,13 +455,13 @@ fn wizard_offer_keyring_migration(keys_to_save: &[(String, String)]) {
             crate::keys::LockOutcome::Locked => println!(
                 "  {} {} → keyring",
                 "✓".with(Color::Green),
-                key.as_str().with(Color::White),
+                key.as_str().bold(),
             ),
             crate::keys::LockOutcome::AlreadyLocked | crate::keys::LockOutcome::NotInConfig => {}
             crate::keys::LockOutcome::Error(e) => println!(
                 "  {} {} ({})",
                 "✗".with(Color::Red),
-                key.as_str().with(Color::White),
+                key.as_str().bold(),
                 e.with(Color::Red),
             ),
         }
@@ -490,18 +473,14 @@ fn wizard_final_hint(from_repl: bool) {
     if from_repl {
         println!(
             "  {} configuration applied — continuing your session",
-            "→".with(Color::Cyan),
+            "→".with(Color::DarkGrey),
         );
     } else {
         println!(
             "  {} run {} to start a conversation, or {} for a single query",
-            "→".with(Color::Cyan),
-            "aictl"
-                .with(Color::White)
-                .attribute(crossterm::style::Attribute::Bold),
-            "aictl -m \"your message\""
-                .with(Color::White)
-                .attribute(crossterm::style::Attribute::Bold),
+            "→".with(Color::DarkGrey),
+            "aictl".bold(),
+            "aictl -m \"your message\"".bold(),
         );
     }
     println!();

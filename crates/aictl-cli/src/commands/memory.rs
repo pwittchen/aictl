@@ -160,9 +160,7 @@ fn build_memory_list_lines(selected: usize, entries: &[MemoryEntry]) -> Vec<Stri
                 "  {} {} {}",
                 "›".with(Color::Cyan),
                 idx.with(Color::Cyan),
-                text.as_str()
-                    .with(Color::White)
-                    .attribute(crossterm::style::Attribute::Bold),
+                text.as_str().bold(),
             )
         } else {
             format!(
@@ -285,7 +283,7 @@ fn view_memories(show_error: &dyn Fn(&str)) {
                 println!();
                 println!(
                     "  {} {}",
-                    format!("memory #{}:", i + 1).with(Color::Cyan),
+                    format!("memory #{}:", i + 1).with(Color::DarkGrey),
                     entry.id.as_str().with(Color::DarkGrey),
                 );
                 println!();

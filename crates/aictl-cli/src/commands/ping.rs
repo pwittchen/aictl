@@ -52,7 +52,7 @@ struct PingResult {
 /// Run the full `/ping` sweep and print results to stdout.
 pub async fn run_ping() {
     println!();
-    println!("  {} pinging providers...", "↻".with(Color::Cyan),);
+    println!("  {} pinging providers...", "↻".with(Color::DarkGrey),);
     println!();
 
     let cloud_futures = CLOUD_PROVIDERS.iter().map(|&(name, key_name)| async move {
@@ -93,7 +93,7 @@ pub async fn run_ping() {
     println!();
     println!(
         "  {} {ok} ok · {fail} fail · {skipped} no key",
-        "summary:".with(Color::Cyan),
+        "summary:".with(Color::DarkGrey),
     );
     println!();
 }
@@ -293,7 +293,7 @@ fn print_result(r: &PingResult, max_name: usize, max_detail: usize) {
     println!(
         "  {} {}{:name_pad$}{}{:detail_pad$}{}",
         icon.with(color),
-        r.provider.with(Color::Cyan),
+        r.provider.bold(),
         "",
         r.detail.clone().with(color),
         "",

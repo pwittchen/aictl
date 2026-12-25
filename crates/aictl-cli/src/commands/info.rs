@@ -46,14 +46,14 @@ pub fn print_info(
     };
 
     println!();
-    println!("  {} {version_display}", "version:  ".with(Color::Cyan));
+    println!("  {} {version_display}", "version:  ".with(Color::DarkGrey));
     println!(
         "  {} {}",
-        "build:    ".with(Color::Cyan),
+        "build:    ".with(Color::DarkGrey),
         env!("AICTL_BUILD_DATETIME")
     );
-    println!("  {} {provider}", "provider: ".with(Color::Cyan));
-    println!("  {} {model}", "model:    ".with(Color::Cyan));
+    println!("  {} {provider}", "provider: ".with(Color::DarkGrey));
+    println!("  {} {model}", "model:    ".with(Color::DarkGrey));
     // Routing reflects what the active provider is, not whether
     // `AICTL_CLIENT_HOST` happens to be set. Implicit routing was
     // intentionally removed — the proxy is opt-in via the
@@ -70,8 +70,8 @@ pub fn print_info(
     } else {
         "direct".with(Color::DarkGrey).to_string()
     };
-    println!("  {} {routing_display}", "routing:  ".with(Color::Cyan));
-    println!("  {} {behavior}", "behavior: ".with(Color::Cyan));
+    println!("  {} {routing_display}", "routing:  ".with(Color::DarkGrey));
+    println!("  {} {behavior}", "behavior: ".with(Color::DarkGrey));
     let timeout_secs = crate::config::llm_timeout().as_secs();
     let timeout_source = crate::config::config_get("AICTL_LLM_TIMEOUT")
         .and_then(|v| v.parse::<u64>().ok())
@@ -83,7 +83,7 @@ pub fn print_info(
     } else {
         format!("{timeout_secs}s (default)")
     };
-    println!("  {} {timeout_display}", "timeout:  ".with(Color::Cyan));
+    println!("  {} {timeout_display}", "timeout:  ".with(Color::DarkGrey));
     let max_iter = crate::config::max_iterations();
     let max_iter_source = crate::config::config_get("AICTL_MAX_ITERATIONS")
         .and_then(|v| v.parse::<usize>().ok())
@@ -95,7 +95,10 @@ pub fn print_info(
     } else {
         format!("{max_iter} (default)")
     };
-    println!("  {} {max_iter_display}", "max iter: ".with(Color::Cyan));
+    println!(
+        "  {} {max_iter_display}",
+        "max iter: ".with(Color::DarkGrey)
+    );
     let primary_prompt_name = crate::config::config_get("AICTL_PROMPT_FILE")
         .unwrap_or_else(|| crate::config::DEFAULT_PROMPT_FILE.to_string());
     let prompt_info = match crate::config::load_prompt_file() {
@@ -111,23 +114,23 @@ pub fn print_info(
         }
     };
 
-    println!("  {} {os}/{arch}", "os:       ".with(Color::Cyan));
-    println!("  {} {binary_size}", "binary:   ".with(Color::Cyan));
-    println!("  {} {binary_path}", "path:     ".with(Color::Cyan));
-    println!("  {} {prompt_info}", "prompt:   ".with(Color::Cyan));
+    println!("  {} {os}/{arch}", "os:       ".with(Color::DarkGrey));
+    println!("  {} {binary_size}", "binary:   ".with(Color::DarkGrey));
+    println!("  {} {binary_path}", "path:     ".with(Color::DarkGrey));
+    println!("  {} {prompt_info}", "prompt:   ".with(Color::DarkGrey));
     let agent_info = agents::loaded_agent_name()
         .map_or_else(|| "(none)".to_string(), |n| format!("{n} (loaded)"));
-    println!("  {} {agent_info}", "agent:    ".with(Color::Cyan));
+    println!("  {} {agent_info}", "agent:    ".with(Color::DarkGrey));
 
     let coding_agent_label = if crate::config::coding_agent_enabled() {
-        "on".with(Color::Green).to_string()
+        "on".with(Color::Cyan).to_string()
     } else {
         "off".with(Color::DarkGrey).to_string()
     };
     let coding_agent_experimental = "[experimental]".with(Color::Yellow).to_string();
     println!(
         "  {} {coding_agent_label} {coding_agent_experimental}",
-        "coding:   ".with(Color::Cyan),
+        "coding:   ".with(Color::DarkGrey),
     );
     // When coding-agent mode is on, expose the resolved
     // build/lint/test commands so the user can sanity-check what the
@@ -140,9 +143,9 @@ pub fn print_info(
             .unwrap_or_else(|| "(none detected)".to_string());
         let test_cmd = aictl_core::coding::detect_test_cmd(&cwd)
             .unwrap_or_else(|| "(none detected)".to_string());
-        println!("  {} {build_cmd}", "  build:  ".with(Color::DarkCyan));
-        println!("  {} {lint_cmd}", "  lint:   ".with(Color::DarkCyan));
-        println!("  {} {test_cmd}", "  test:   ".with(Color::DarkCyan));
+        println!("  {} {build_cmd}", "  build:  ".with(Color::DarkGrey));
+        println!("  {} {lint_cmd}", "  lint:   ".with(Color::DarkGrey));
+        println!("  {} {test_cmd}", "  test:   ".with(Color::DarkGrey));
     }
 
     // Phase 4 parallel tool dispatch cap. Surfaces on every run (not
@@ -152,9 +155,9 @@ pub fn print_info(
     let parallel_label = if parallel_cap == 0 {
         "disabled".with(Color::Yellow).to_string()
     } else {
-        parallel_cap.to_string().with(Color::Green).to_string()
+        parallel_cap.to_string()
     };
-    println!("  {} {parallel_label}", "parallel: ".with(Color::Cyan),);
+    println!("  {} {parallel_label}", "parallel: ".with(Color::DarkGrey),);
 
     // Collect unique cloud providers from the static catalog. Anything in
     // MODELS counts as a cloud provider; ollama / native GGUF / native MLX
@@ -170,7 +173,7 @@ pub fn print_info(
     let model_count = crate::llm::MODELS.len();
     println!(
         "  {} {cloud_count} ({})",
-        "cloud:    ".with(Color::Cyan),
+        "cloud:    ".with(Color::DarkGrey),
         cloud_providers.join(", ")
     );
     let ollama_label = if ollama_models.is_empty() {
@@ -180,7 +183,7 @@ pub fn print_info(
     };
     println!(
         "  {} {local_count} ({ollama_label}, gguf, mlx)",
-        "local:    ".with(Color::Cyan),
+        "local:    ".with(Color::DarkGrey),
     );
 
     let experimental = "[experimental]".with(Color::Yellow).to_string();
@@ -188,7 +191,7 @@ pub fn print_info(
     let gguf_models = crate::llm::gguf::list_models();
     let gguf_available = crate::llm::gguf::is_available();
     let gguf_feature_label = if gguf_available {
-        "enabled".with(Color::Green).to_string()
+        "enabled".with(Color::Cyan).to_string()
     } else {
         "disabled (rebuild with --features gguf)"
             .with(Color::Yellow)
@@ -198,13 +201,13 @@ pub fn print_info(
         "{} downloaded · inference {gguf_feature_label} {experimental}",
         gguf_models.len()
     );
-    println!("  {} {gguf_info}", "gguf:     ".with(Color::Cyan));
+    println!("  {} {gguf_info}", "gguf:     ".with(Color::DarkGrey));
 
     let mlx_models = crate::llm::mlx::list_models();
     let mlx_available = crate::llm::mlx::is_available();
     let mlx_host_ok = crate::llm::mlx::host_supports_mlx();
     let mlx_feature_label = if mlx_available {
-        "enabled".with(Color::Green).to_string()
+        "enabled".with(Color::Cyan).to_string()
     } else if !mlx_host_ok {
         "disabled (requires macOS + Apple Silicon)"
             .with(Color::Yellow)
@@ -218,7 +221,7 @@ pub fn print_info(
         "{} downloaded · inference {mlx_feature_label} {experimental}",
         mlx_models.len()
     );
-    println!("  {} {mlx_info}", "mlx:      ".with(Color::Cyan));
+    println!("  {} {mlx_info}", "mlx:      ".with(Color::DarkGrey));
 
     if mlx_host_ok {
         let metallib = current_exe
@@ -230,13 +233,13 @@ pub fn print_info(
             Some(p) => format!("(not found at {})", p.display()),
             None => "(unknown)".to_string(),
         };
-        println!("  {} {metallib_info}", "metallib: ".with(Color::Cyan));
+        println!("  {} {metallib_info}", "metallib: ".with(Color::DarkGrey));
     }
 
     let total_models = model_count + ollama_models.len() + gguf_models.len() + mlx_models.len();
     println!(
         "  {} {total_models} ({model_count} cataloged, {} ollama, {} gguf, {} mlx)",
-        "models:   ".with(Color::Cyan),
+        "models:   ".with(Color::DarkGrey),
         ollama_models.len(),
         gguf_models.len(),
         mlx_models.len()
@@ -254,7 +257,7 @@ pub fn print_info(
             .with(Color::Yellow)
             .to_string()
     };
-    println!("  {} {tools_info}", "tools:    ".with(Color::Cyan));
+    println!("  {} {tools_info}", "tools:    ".with(Color::DarkGrey));
 
     let plugins_explicitly_disabled = matches!(
         crate::config::config_get("AICTL_PLUGINS_ENABLED").as_deref(),
@@ -267,7 +270,7 @@ pub fn print_info(
     } else {
         format!("{}", crate::plugins::list().len())
     };
-    println!("  {} {plugins_info}", "plugins:  ".with(Color::Cyan));
+    println!("  {} {plugins_info}", "plugins:  ".with(Color::DarkGrey));
 
     let hooks = crate::hooks::list_all();
     let hooks_total = hooks.len();
@@ -277,7 +280,7 @@ pub fn print_info(
     } else {
         format!("{hooks_total}")
     };
-    println!("  {} {hooks_info}", "hooks:    ".with(Color::Cyan));
+    println!("  {} {hooks_info}", "hooks:    ".with(Color::DarkGrey));
 
     let mcp_info = if crate::mcp::enabled() {
         let n_servers = crate::mcp::list().len();
@@ -294,6 +297,6 @@ pub fn print_info(
             .with(Color::Yellow)
             .to_string()
     };
-    println!("  {} {mcp_info}", "mcp:      ".with(Color::Cyan));
+    println!("  {} {mcp_info}", "mcp:      ".with(Color::DarkGrey));
     println!();
 }

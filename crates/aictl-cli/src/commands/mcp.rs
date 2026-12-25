@@ -50,13 +50,13 @@ fn header_status_line() {
         }
         println!(
             "  {} {}",
-            "mcp:".with(Color::Cyan),
+            "mcp:".with(Color::DarkGrey),
             summary.with(Color::Green)
         );
     } else {
         println!(
             "  {} {} (set AICTL_MCP_ENABLED=true and restart)",
-            "mcp:".with(Color::Cyan),
+            "mcp:".with(Color::DarkGrey),
             "disabled".with(Color::Yellow)
         );
     }
@@ -68,7 +68,7 @@ fn print_config_path() {
     header_status_line();
     println!(
         "  {} {}",
-        "config:".with(Color::Cyan),
+        "config:".with(Color::DarkGrey),
         path.display().to_string().with(Color::DarkGrey)
     );
     println!();
@@ -81,7 +81,7 @@ fn toggle_enabled(on: bool) {
         println!(
             "  {} mcp {}. Restart aictl to spawn configured servers.",
             "✓".with(Color::Green),
-            "enabled".with(Color::Green)
+            "enabled".with(Color::Cyan)
         );
     } else {
         config_unset("AICTL_MCP_ENABLED");
@@ -142,13 +142,7 @@ fn build_server_lines(selected: usize, entries: &[ServerSummary]) -> Vec<String>
         let is_selected = i == selected;
         let padded = format!("{:<max_name$}", e.name);
         let name_styled = if is_selected {
-            format!(
-                "{}",
-                padded
-                    .as_str()
-                    .with(Color::White)
-                    .attribute(crossterm::style::Attribute::Bold)
-            )
+            format!("{}", padded.as_str().bold())
         } else {
             format!("{}", padded.as_str().with(Color::DarkGrey))
         };
@@ -252,18 +246,18 @@ fn view_server(server: &ServerSummary) {
     println!();
     println!(
         "  {} {}",
-        "server:".with(Color::Cyan),
-        server.name.as_str().with(Color::Magenta)
+        "server:".with(Color::DarkGrey),
+        server.name.as_str().bold()
     );
     println!(
         "  {} {}",
-        "transport:".with(Color::Cyan),
+        "transport:".with(Color::DarkGrey),
         server.transport.as_str().with(Color::DarkGrey)
     );
     if server.transport.is_remote() {
         println!(
             "  {} {}",
-            "url:".with(Color::Cyan),
+            "url:".with(Color::DarkGrey),
             server.url.as_str().with(Color::DarkGrey)
         );
     } else {
@@ -274,19 +268,19 @@ fn view_server(server: &ServerSummary) {
         };
         println!(
             "  {} {}",
-            "command:".with(Color::Cyan),
+            "command:".with(Color::DarkGrey),
             cmd_line.with(Color::DarkGrey)
         );
     }
     let (state_text, state_color) = state_label(&server.state);
     println!(
         "  {} {}",
-        "state:  ".with(Color::Cyan),
+        "state:  ".with(Color::DarkGrey),
         state_text.with(state_color)
     );
     if matches!(server.state, ServerState::Ready) && !server.tools.is_empty() {
         println!();
-        println!("  {}", "tools:".with(Color::Cyan));
+        println!("  {}", "tools:".with(Color::DarkGrey));
         for tool in &server.tools {
             let qualified = mcp::qualify(&server.name, &tool.name);
             println!(

@@ -116,7 +116,7 @@ fn build_menu_lines(
                 "aictl-server" => "AICTL (self-hosted):",
                 _ => entry.provider.as_str(),
             };
-            lines.push(format!("  {}", label.with(Color::Cyan)));
+            lines.push(format!("  {}", label.bold()));
         }
 
         let is_selected = sel_row == selected;
@@ -126,17 +126,13 @@ fn build_menu_lines(
         let name = if is_selected {
             format!(
                 "       {} {}",
-                marker.with(Color::Green),
-                entry
-                    .model
-                    .as_str()
-                    .with(Color::White)
-                    .attribute(crossterm::style::Attribute::Bold)
+                marker.with(Color::Cyan),
+                entry.model.as_str().bold()
             )
         } else {
             format!(
                 "       {} {}",
-                marker.with(Color::Green),
+                marker.with(Color::Cyan),
                 entry.model.as_str().with(Color::DarkGrey)
             )
         };

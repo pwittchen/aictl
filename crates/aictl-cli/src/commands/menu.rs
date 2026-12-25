@@ -165,12 +165,7 @@ pub(super) fn build_simple_menu_lines(items: &[(&str, &str)], selected: usize) -
             let is_selected = i == selected;
             let padded = format!("{name:<max_name$}");
             let name_styled = if is_selected {
-                format!(
-                    "  {}",
-                    padded
-                        .with(Color::White)
-                        .attribute(crossterm::style::Attribute::Bold)
-                )
+                format!("  {}", padded.bold())
             } else {
                 format!("  {}", padded.with(Color::DarkGrey))
             };
@@ -326,7 +321,7 @@ pub(super) fn read_input_line(prompt: &str, masked: bool) -> Option<String> {
     use crossterm::event::{self, Event, KeyCode, KeyEventKind};
     use crossterm::terminal;
 
-    print!("  {} ", prompt.with(Color::Cyan));
+    print!("  {} ", prompt.bold());
     let _ = std::io::stdout().flush();
 
     let _ = terminal::enable_raw_mode();
@@ -373,7 +368,7 @@ pub(super) fn prompt_line_cancellable(prompt: &str) -> Result<String, ()> {
     use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
     use crossterm::terminal;
 
-    print!("  {} ", prompt.with(Color::Cyan));
+    print!("  {} ", prompt.bold());
     let _ = std::io::stdout().flush();
 
     let _ = terminal::enable_raw_mode();
