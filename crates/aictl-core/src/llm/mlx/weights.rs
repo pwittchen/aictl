@@ -6,9 +6,7 @@
 #![cfg(all(feature = "mlx", target_os = "macos", target_arch = "aarch64"))]
 
 use mlx_rs::Array;
-use mlx_rs::module::{ModuleParameters, ModuleParametersExt, Param};
-use mlx_rs::nn::{Embedding, QuantizedEmbedding};
-use mlx_rs::quantization::MaybeQuantized;
+use mlx_rs::module::{ModuleParameters, ModuleParametersExt};
 // Needed to call parameters_mut/freeze across the parameter tree.
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -58,10 +56,9 @@ pub fn shard_paths(dir: &Path) -> Result<Vec<PathBuf>, String> {
 /// `scales`/`biases` (quantization params) live directly on
 /// `QuantizedLinear` and don't need rewriting.
 ///
-/// Embeddings have the same quirk: `model.embed_tokens.weight` stays as
-/// the top-level Embedding's weight in both quantized and non-quantized
-/// builds, so no rewrite is needed for it. The rewrite only applies to
-/// linear layers whose parent struct wraps them in `MaybeQuantized`.
+/// `QuantizedEmbedding` nests its weight the same way, so `embed_tokens` is
+/// rewritten too. The rewrite only applies to layers whose parent struct
+/// wraps them in `MaybeQuantized`.
 pub fn translate_quantized_key(key: &str) -> String {
     // Only rewrite `<path>.weight` / `<path>.bias` when `<path>` ends in
     // a name we know corresponds to a MaybeQuantized<Linear> field.
@@ -88,50 +85,6 @@ pub fn translate_quantized_key(key: &str) -> String {
         }
     }
     key.to_string()
-}
-
-/// Manually install the quantized token-embedding weights into the
-/// given `MaybeQuantized<Embedding>` slot. The `ModuleParameters`
-/// derive on mlx-rs's `QuantizedEmbedding` doesn't mark its inner
-/// fields `#[param]` (linears with the same wrapper *do* show up —
-/// apparently a quirk of the macro), so the safetensors entries
-/// `model.embed_tokens.weight`, `model.embed_tokens.scales`,
-/// `model.embed_tokens.biases` would otherwise be silently unused.
-/// We pull them out of the merged HashMap and construct a
-/// `QuantizedEmbedding` in place.
-///
-/// Takes the embedding field directly (not the parent model) so the
-/// same helper works for both Llama-family and Gemma2 models.
-pub fn install_quantized_embedding(
-    embed_slot: &mut MaybeQuantized<Embedding>,
-    merged: &mut HashMap<String, Array>,
-    group_size: i32,
-    bits: i32,
-) -> Result<(), String> {
-    // After my key translation, the linear-style embedding weight
-    // lives at `model.embed_tokens.inner.weight`. scales/biases pass
-    // through unchanged.
-    let weight = merged
-        .remove("model.embed_tokens.inner.weight")
-        .ok_or_else(|| "missing model.embed_tokens.inner.weight in safetensors".to_string())?;
-    let scales = merged
-        .remove("model.embed_tokens.scales")
-        .ok_or_else(|| "missing model.embed_tokens.scales in safetensors".to_string())?;
-    let biases = merged
-        .remove("model.embed_tokens.biases")
-        .ok_or_else(|| "missing model.embed_tokens.biases in safetensors".to_string())?;
-
-    let qe = QuantizedEmbedding {
-        group_size,
-        bits,
-        scales: Param::new(scales),
-        biases: Param::new(biases),
-        inner: Embedding {
-            weight: Param::new(weight),
-        },
-    };
-    *embed_slot = MaybeQuantized::Quantized(qe);
-    Ok(())
 }
 
 /// Walk every shard in `dir`, apply `translate_quantized_key` when the
@@ -243,22 +196,17 @@ pub fn apply_merged_to_model<M: ModuleParameters>(
     Ok(())
 }
 
-/// Llama-family weight loader. Builds the merged shard map, installs
-/// the quantized embedding, then walks the model's parameter tree.
+/// Llama-family weight loader. Builds the merged shard map, then walks the
+/// model's parameter tree.
 pub fn load_model_weights(
     model: &mut LlamaModel,
     dir: &Path,
     quantized: bool,
-    group_size: i32,
-    bits: i32,
 ) -> Result<(), String> {
-    let mut merged = build_merged_map(dir, quantized)?;
+    let merged = build_merged_map(dir, quantized)?;
     // QuantizedLinear and QuantizedEmbedding call `freeze_parameters(true)`
     // on themselves during construction. Unfreeze everything before
     // updating so every param is assignable.
     model.unfreeze_parameters(true);
-    if quantized {
-        install_quantized_embedding(&mut model.model.embed_tokens, &mut merged, group_size, bits)?;
-    }
     apply_merged_to_model(model, merged)
 }

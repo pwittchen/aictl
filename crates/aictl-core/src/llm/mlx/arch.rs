@@ -12,7 +12,7 @@ use mlx_rs::{
     macros::{ModuleParameters, Quantizable},
     module::Module,
     nn,
-    ops::concatenate_axis,
+    ops::concatenate,
     quantization::MaybeQuantized,
 };
 
@@ -176,8 +176,8 @@ impl Module<AttnIn<'_>> for Attention {
                 let offset = kc.shape()[2];
                 q = self.rope.forward((&q, offset))?;
                 k = self.rope.forward((&k, offset))?;
-                k = concatenate_axis(&[kc, &k], 2)?;
-                v = concatenate_axis(&[vc, &v], 2)?;
+                k = concatenate(&[kc, &k], 2)?;
+                v = concatenate(&[vc, &v], 2)?;
             }
             None => {
                 q = self.rope.forward(&q)?;
@@ -185,7 +185,7 @@ impl Module<AttnIn<'_>> for Attention {
             }
         }
 
-        let out = scaled_dot_product_attention(q, &k, &v, self.scale, mask)?;
+        let out = scaled_dot_product_attention(q, &k, &v, self.scale, mask, None)?;
         let out = out.transpose_axes(&[0, 2, 1, 3])?.reshape(&[b, l, -1])?;
         let out = self.o_proj.forward(&out)?;
 

@@ -28,7 +28,7 @@ use mlx_rs::{
     macros::{ModuleParameters, Quantizable},
     module::{Module, Param},
     nn,
-    ops::{concatenate_axis, expand_dims, matmul, softmax_axis, tanh},
+    ops::{concatenate, expand_dims, matmul, softmax_axis, tanh},
     quantization::MaybeQuantized,
 };
 
@@ -123,7 +123,7 @@ impl Module<&Array> for GemmaRmsNorm {
 
     fn forward(&mut self, x: &Array) -> Result<Array, Exception> {
         let one_plus_w = array!(1.0f32).add(self.weight.as_ref())?;
-        mlx_rs::fast::rms_norm(x, &one_plus_w, self.eps)
+        mlx_rs::fast::rms_norm(x, Some(&one_plus_w), self.eps)
     }
 
     fn training_mode(&mut self, _mode: bool) {}
@@ -247,8 +247,8 @@ impl Module<AttnIn<'_>> for Attention {
                 let offset = kc.shape()[2];
                 q = self.rope.forward((&q, offset))?;
                 k = self.rope.forward((&k, offset))?;
-                k = concatenate_axis(&[kc, &k], 2)?;
-                v = concatenate_axis(&[vc, &v], 2)?;
+                k = concatenate(&[kc, &k], 2)?;
+                v = concatenate(&[vc, &v], 2)?;
             }
             None => {
                 q = self.rope.forward(&q)?;
@@ -577,20 +577,15 @@ fn build_causal_mask(
 }
 
 /// Gemma2 weight loader. Mirrors `weights::load_model_weights` but
-/// operates on `Gemma2Model` and installs its embedding slot.
+/// operates on `Gemma2Model`.
 pub fn load_weights(
     model: &mut Gemma2Model,
     dir: &std::path::Path,
     quantized: bool,
-    group_size: i32,
-    bits: i32,
 ) -> Result<(), String> {
-    use super::weights::{apply_merged_to_model, build_merged_map, install_quantized_embedding};
+    use super::weights::{apply_merged_to_model, build_merged_map};
     use mlx_rs::module::ModuleParameters;
-    let mut merged = build_merged_map(dir, quantized)?;
+    let merged = build_merged_map(dir, quantized)?;
     model.unfreeze_parameters(true);
-    if quantized {
-        install_quantized_embedding(&mut model.model.embed_tokens, &mut merged, group_size, bits)?;
-    }
     apply_merged_to_model(model, merged)
 }

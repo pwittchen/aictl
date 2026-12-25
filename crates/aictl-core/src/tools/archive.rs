@@ -428,7 +428,7 @@ fn extract_zip(archive: &str, dest: &Path) -> std::io::Result<usize> {
         let Some(raw_path) = entry.enclosed_name() else {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::InvalidData,
-                format!("entry has unsafe path: {}", entry.name()),
+                format!("entry has unsafe path: {}", zip_entry_name(&entry)),
             ));
         };
         let safe_rel = match safe_relative_path(&raw_path) {
@@ -456,6 +456,15 @@ fn extract_zip(archive: &str, dest: &Path) -> std::io::Result<usize> {
         count += 1;
     }
     Ok(count)
+}
+
+/// Entry name for display, falling back to a lossy decode when the archive
+/// stores a name `zip` cannot decode.
+fn zip_entry_name<R: std::io::Read + ?Sized>(entry: &zip::read::ZipFile<'_, R>) -> String {
+    entry.name().map_or_else(
+        |_| String::from_utf8_lossy(entry.name_raw()).into_owned(),
+        std::borrow::Cow::into_owned,
+    )
 }
 
 /// Return a relative, traversal-free version of an archive entry path.
@@ -541,7 +550,7 @@ fn list_zip(archive: &str) -> std::io::Result<Vec<String>> {
         let entry = ar
             .by_index(i)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
-        out.push(entry.name().to_string());
+        out.push(zip_entry_name(&entry));
     }
     Ok(out)
 }

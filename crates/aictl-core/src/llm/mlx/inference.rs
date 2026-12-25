@@ -73,11 +73,7 @@ fn run_llama_inference(
         mdl = mlx_rs::nn::quantize(mdl, Some(q.group_size), Some(q.bits))
             .map_err(|e| format!("quantize wrap failed: {e}"))?;
     }
-    let (group_size, bits) = cfg
-        .quantization
-        .as_ref()
-        .map_or((64, 4), |q| (q.group_size, q.bits));
-    weights::load_model_weights(&mut mdl, &dir, quantized, group_size, bits)?;
+    weights::load_model_weights(&mut mdl, &dir, quantized)?;
 
     let enc = tokenizer
         .encode(&prompt[..], true)
@@ -110,7 +106,7 @@ fn run_llama_inference(
     const MAX_NEW: usize = 4096;
     for _ in 0..MAX_NEW {
         eval(std::iter::once(&next)).map_err(|e| format!("eval failed: {e}"))?;
-        let id: u32 = next.item::<u32>();
+        let id: u32 = next.item_exact::<u32>();
         if eos_set.contains(&id) {
             break;
         }
@@ -186,11 +182,7 @@ fn run_gemma2_inference(
         mdl = mlx_rs::nn::quantize(mdl, Some(q.group_size), Some(q.bits))
             .map_err(|e| format!("quantize wrap failed: {e}"))?;
     }
-    let (group_size, bits) = cfg
-        .quantization
-        .as_ref()
-        .map_or((64, 4), |q| (q.group_size, q.bits));
-    gemma2::load_weights(&mut mdl, &dir, quantized, group_size, bits)?;
+    gemma2::load_weights(&mut mdl, &dir, quantized)?;
 
     let enc = tokenizer
         .encode(&prompt[..], true)
@@ -219,7 +211,7 @@ fn run_gemma2_inference(
     const MAX_NEW: usize = 4096;
     for _ in 0..MAX_NEW {
         eval(std::iter::once(&next)).map_err(|e| format!("eval failed: {e}"))?;
-        let id: u32 = next.item::<u32>();
+        let id: u32 = next.item_exact::<u32>();
         if eos_set.contains(&id) {
             break;
         }
