@@ -214,7 +214,7 @@ const Composer: Component<Props> = (props) => {
           ? current + cleaned
           : `${current} ${cleaned}`;
     setText(next);
-    // Hand focus back so the user can keep typing or hit ⌘↵ to send.
+    // Hand focus back so the user can keep typing or hit ↵ to send.
     queueMicrotask(() => textareaRef?.focus());
   };
 
@@ -747,9 +747,11 @@ const Composer: Component<Props> = (props) => {
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    // ⌘↩ — send. Plain ↩ inserts a newline so users can compose
-    // multi-line prompts without fighting the chat surface.
-    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+    // ↩ sends, ⇧↩ falls through to the textarea and inserts a newline.
+    // An ↩ that confirms an input method's candidate must not send. WebKit
+    // reports that one with `isComposing` already false but keyCode 229.
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       void submit();
     }
@@ -1457,8 +1459,8 @@ const Composer: Component<Props> = (props) => {
           type="button"
           class="send-button"
           disabled={props.disabled}
-          aria-label="Send message (Cmd+Enter)"
-          title="send message — ⌘↵"
+          aria-label="Send message (Enter)"
+          title="send message — ↵ (new line — ⇧↵)"
           onClick={submit}
         >
           <Icon name="arrowUp" />
