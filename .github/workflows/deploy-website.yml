@@ -11,6 +11,8 @@ on:
 
 jobs:
   deploy:
+    # Put #no-deploy in the head commit message to skip the website deploy.
+    if: ${{ !contains(github.event.head_commit.message, '#no-deploy') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
