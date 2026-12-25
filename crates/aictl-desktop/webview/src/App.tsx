@@ -185,22 +185,21 @@ const App: Component = () => {
   const SIDEBAR_MAX = 600;
   const FILES_MIN = 200;
   const FILES_MAX = 700;
-  // Floor for the chat column when computing whether the layout fits
-  // the current window. The composer is a single toolbar row under
-  // the textarea — model picker at its 140px floor + the ping /
-  // shield / agent / skill / mcp / plugins / tools / image / location
-  // / web / memory / coding-agent / auto-accept / voice icon cluster
-  // ending in the ⌘↵ Send button (~845px with the composer's
-  // horizontal padding) — so the floor has to fit that row. Auto-grow
-  // reserves at least this many pixels, and auto-close drops side
-  // panes once the chat column would dip below it. Locked to 860 to
-  // match the Tauri `minWidth` floor: the OS-level resize boundary
-  // and the auto-collapse trigger move together so a user dragging
-  // the window to its smallest size lands on a chat-only layout
-  // that's still wide enough for the composer.
+  // Chat width the window grows to make room for when a pane is opened.
+  // Matches the Tauri `minWidth`, so a chat-only window always has it.
   const CHAT_MIN_WIDTH = 860;
+  // The chat never gets narrower than this. Panes stay open when the
+  // window shrinks; past this point they give up width instead. Fits
+  // even at the smallest window: 860 - SIDEBAR_MIN - FILES_MIN = 500.
+  const CHAT_FLOOR = 340;
+  // Below this the composer toolbar no longer fits on one row and wraps.
+  const CHAT_COMPACT_WIDTH = 660;
   const [sidebarWidth, setSidebarWidth] = createSignal(SIDEBAR_DEFAULT);
   const [filesWidth, setFilesWidth] = createSignal(FILES_DEFAULT);
+  const [windowWidth, setWindowWidth] = createSignal(window.innerWidth);
+  const onWindowResize = () => setWindowWidth(window.innerWidth);
+  window.addEventListener("resize", onWindowResize);
+  onCleanup(() => window.removeEventListener("resize", onWindowResize));
   // Total CSS-pixel width the layout needs given which panes are
   // visible. Uses each pane's *current* width (not just its min) so
   // the auto-grow path lands on the user's persisted layout instead of
@@ -288,32 +287,6 @@ const App: Component = () => {
       }
     } catch (err) {
       console.warn("auto-restore failed", err);
-    }
-  };
-  // Close the most-ancillary visible pane until the rest of the
-  // layout fits the current window width. Order: files → sidebar
-  // (chat stays). Each close is persisted through the same config keys
-  // the toggles use so a relaunch reflects the auto-collapsed layout.
-  const closeExcessPanes = () => {
-    if (typeof window === "undefined") return;
-    if (!workspace().path) return;
-    const avail = window.innerWidth;
-    let s = sidebarVisible();
-    let f = filesVisible();
-    if (requiredLayoutWidth(s, f) <= avail) return;
-    if (f) {
-      setFilesVisible(false);
-      void ipc
-        .configWrite("AICTL_DESKTOP_FILES_VISIBLE", "false")
-        .catch(() => {});
-      f = false;
-      if (requiredLayoutWidth(s, f) <= avail) return;
-    }
-    if (s) {
-      setSidebarVisible(false);
-      void ipc
-        .configWrite("AICTL_DESKTOP_SIDEBAR_VISIBLE", "false")
-        .catch(() => {});
     }
   };
   // Bumped every time the backend's recursive `notify` watcher reports a
@@ -1313,27 +1286,6 @@ const App: Component = () => {
     document.addEventListener("click", onClick);
     onCleanup(() => document.removeEventListener("click", onClick));
 
-    // Auto-collapse panes that no longer fit when the user shrinks
-    // the window. rAF-coalesced so a corner-drag doesn't hammer the
-    // signals on every pixel — only the final settled width matters.
-    let resizeRaf = 0;
-    const onResize = () => {
-      if (resizeRaf) cancelAnimationFrame(resizeRaf);
-      resizeRaf = requestAnimationFrame(() => {
-        resizeRaf = 0;
-        closeExcessPanes();
-      });
-    };
-    window.addEventListener("resize", onResize);
-    onCleanup(() => {
-      window.removeEventListener("resize", onResize);
-      if (resizeRaf) cancelAnimationFrame(resizeRaf);
-    });
-    // Hydrated state may already overflow the restored window (e.g. a
-    // tighter monitor on this launch); collapse panes once after the
-    // visibility / open-file hydration above has settled.
-    closeExcessPanes();
-
     const offEvent = await ipc.onAgentEvent(handleEvent);
     const offFs = await ipc.onWorkspaceFsChanged(() => {
       setFsTick((t) => t + 1);
@@ -1622,14 +1574,36 @@ const App: Component = () => {
     }
   });
 
-  /// Computed CSS grid columns. Hidden panes collapse to `0` so the
-  /// drag handles for them disappear; the chat column (1fr) takes
-  /// whatever's left.
-  const gridColumns = createMemo(() => {
-    const s = sidebarHidden() ? "0" : `${sidebarWidth()}px`;
-    const f = filesPaneHidden() ? "0" : `${filesWidth()}px`;
-    return `${s} 1fr ${f}`;
+  /// Pane widths as shown. The chosen widths, unless the window is too
+  /// narrow for them: then files shrink first, then the sidebar, each down
+  /// to its minimum. The chosen widths come back when the window grows.
+  const paneWidths = createMemo(() => {
+    let sidebar = sidebarHidden() ? 0 : sidebarWidth();
+    let files = filesPaneHidden() ? 0 : filesWidth();
+    let excess = sidebar + files + CHAT_FLOOR - windowWidth();
+    if (excess > 0 && files > 0) {
+      const next = Math.max(FILES_MIN, files - excess);
+      excess -= files - next;
+      files = next;
+    }
+    if (excess > 0 && sidebar > 0) {
+      sidebar = Math.max(SIDEBAR_MIN, sidebar - excess);
+    }
+    return { sidebar, files };
   });
+  const chatCompact = createMemo(
+    () =>
+      windowWidth() - paneWidths().sidebar - paneWidths().files <
+      CHAT_COMPACT_WIDTH,
+  );
+
+  /// Computed CSS grid columns. Hidden panes collapse to `0` so the
+  /// drag handles for them disappear; the chat column takes whatever's
+  /// left.
+  const gridColumns = createMemo(
+    () =>
+      `${paneWidths().sidebar}px minmax(0, 1fr) ${paneWidths().files}px`,
+  );
 
   /// Generic pointer-driven resize. Captures the start position once,
   /// then translates every move into a width delta. The min/max bounds
@@ -1640,24 +1614,15 @@ const App: Component = () => {
     (which: "sidebar" | "files") => (e: PointerEvent) => {
       e.preventDefault();
       const startX = e.clientX;
-      const initial = which === "sidebar" ? sidebarWidth() : filesWidth();
-      let last = initial;
-      // Dynamic upper bound: the chat column must keep at least
-      // CHAT_MIN_WIDTH after this drag, so the active pane can't grow
-      // past `window.innerWidth - CHAT_MIN_WIDTH - <other visible panes>`.
-      // Recomputed per move so resizing one pane doesn't have to start
-      // from a stale snapshot.
-      const otherVisibleWidth = () => {
-        let other = 0;
-        if (which !== "sidebar" && !sidebarHidden()) other += sidebarWidth();
-        if (which !== "files" && !filesPaneHidden()) other += filesWidth();
-        return other;
-      };
+      // Start from what is on screen, which in a narrow window is less
+      // than the chosen widths.
+      const shown = paneWidths();
+      const initial = shown[which];
+      const other = which === "sidebar" ? shown.files : shown.sidebar;
+      let last: number | null = null;
+      // The chat column keeps at least CHAT_FLOOR.
       const clampWidth = (raw: number) => {
-        const budget =
-          (typeof window !== "undefined" ? window.innerWidth : Infinity) -
-          CHAT_MIN_WIDTH -
-          otherVisibleWidth();
+        const budget = window.innerWidth - CHAT_FLOOR - other;
         if (which === "sidebar") {
           const max = Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, budget));
           return Math.max(SIDEBAR_MIN, Math.min(max, raw));
@@ -1672,8 +1637,15 @@ const App: Component = () => {
         const next = clampWidth(
           which === "sidebar" ? initial + dx : initial - dx,
         );
-        if (which === "sidebar") setSidebarWidth(next);
-        else setFilesWidth(next);
+        // A click without a drag must not overwrite the chosen widths.
+        if (last === null && next === initial) return;
+        if (which === "sidebar") {
+          setSidebarWidth(next);
+          if (other > 0) setFilesWidth(other);
+        } else {
+          setFilesWidth(next);
+          if (other > 0) setSidebarWidth(other);
+        }
         last = next;
       };
       const onUp = () => {
@@ -1681,6 +1653,7 @@ const App: Component = () => {
         window.removeEventListener("pointerup", onUp);
         document.body.style.cursor = "";
         document.body.style.userSelect = "";
+        if (last === null) return;
         const key =
           which === "sidebar"
             ? "AICTL_DESKTOP_SIDEBAR_WIDTH"
@@ -1700,6 +1673,7 @@ const App: Component = () => {
       class="app"
       data-sidebar-hidden={String(sidebarHidden())}
       data-files-hidden={String(filesPaneHidden())}
+      data-chat-compact={String(chatCompact())}
       style={{ "grid-template-columns": gridColumns() }}
     >
       <Titlebar
@@ -1907,7 +1881,7 @@ const App: Component = () => {
         <div
           class="resize-handle"
           aria-hidden="true"
-          style={{ left: `${sidebarWidth()}px` }}
+          style={{ left: `${paneWidths().sidebar}px` }}
           onPointerDown={startResize("sidebar")}
         />
       </Show>
@@ -1915,7 +1889,7 @@ const App: Component = () => {
         <div
           class="resize-handle"
           aria-hidden="true"
-          style={{ right: `${filesWidth()}px` }}
+          style={{ right: `${paneWidths().files}px` }}
           onPointerDown={startResize("files")}
         />
       </Show>

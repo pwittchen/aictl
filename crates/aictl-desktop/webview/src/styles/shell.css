@@ -1019,6 +1019,25 @@
   flex-shrink: 0;
 }
 
+/* Narrow chat: the toolbar wraps, and its menus open from the composer's left
+   edge, since next to a button they could run out of the column. */
+.app[data-chat-compact="true"] .composer .composer-toolbar {
+  flex-wrap: wrap;
+  gap: 2px 0;
+}
+
+.app[data-chat-compact="true"] .composer .send-button {
+  margin-left: auto;
+}
+
+.app[data-chat-compact="true"] .composer :is(.model-picker-anchor, .composer-icon-anchor) {
+  position: static;
+}
+
+.app[data-chat-compact="true"] .composer .skill-menu {
+  max-width: 100%;
+}
+
 .composer .model-picker-anchor {
   flex: 0 1 auto;
   min-width: 96px;

@@ -45,7 +45,8 @@ The accent means "on" or "link": active toggles, the focus ring, meters, links. 
 - The main pane is a card inset into the window: hairline on top and on the left, rounded top left corner, and the same on the right when the files pane is open.
 - Sidebar rows are 28px and rounded: `--hover` under the pointer, `--pill` when active. A row's actions replace its secondary text on hover.
 - Messages and the composer share one centered column. The user's messages are bubbles on the right, answers are plain text, tool calls are outlined cards.
-- The composer toolbar is a single row that never wraps; `minWidth` in `tauri.conf.json` and `CHAT_MIN_WIDTH` in `App.tsx` are set to fit it.
+- Side panes open and close only when the user says so, never because the window was resized. In a narrow window they give up width first, files before sidebar, and the chat keeps at least `CHAT_FLOOR`.
+- The composer toolbar is a single row. It wraps only when the chat is narrower than `CHAT_COMPACT_WIDTH` in `App.tsx`.
 - Rendered markdown stays compact: 8px between blocks.
 
 ## Controls
