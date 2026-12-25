@@ -1,0 +1,12 @@
+# Accepted `cargo audit` advisories. Every entry is an "unmaintained" notice
+# (not a vulnerability) on a transitive dependency with no patched release.
+# Remove an entry once its parent crate drops the dependency.
+[advisories]
+ignore = [
+    "RUSTSEC-2025-0119", # number_prefix: gline-rs -> tokenizers 0.21 -> indicatif (redaction-ner feature)
+    "RUSTSEC-2024-0436", # paste: mlx-rs, tokenizers (mlx / redaction-ner features)
+    "RUSTSEC-2026-0192", # ttf-parser: pdf-extract -> lopdf
+    "RUSTSEC-2026-0370", # zvariant: tauri-plugin-opener -> zbus (desktop)
+    "RUSTSEC-2026-0371", # zbus_names: tauri-plugin-opener -> zbus (desktop)
+    "RUSTSEC-2026-0372", # zvariant_derive: tauri-plugin-opener -> zbus (desktop)
+]
