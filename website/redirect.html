@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>aictl docs</title>
+  <!-- build.ts writes this out as terminal.html, server.html and desktop.html, the pages the docs
+       replaced, with PART filled in. Old deep links keep working: #hooks becomes #terminal-hooks. -->
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://aictl.app/docs/">
+  <script>
+    const section = location.hash.slice(1);
+    const hash = section === "license" ? "license" : section ? "PART-" + section : "PART";
+    location.replace("/docs/#" + hash);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url=/docs/#PART"></noscript>
+</head>
+<body>
+  <p>This page moved to <a href="/docs/#PART">the docs</a>.</p>
+</body>
+</html>

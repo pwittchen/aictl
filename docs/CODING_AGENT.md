@@ -11,7 +11,7 @@ The mode is **off by default**. Flip it on in any of these ways:
 - **CLI flag (one launch):** `aictl --coding-agent` (or `--no-coding-agent` to force off for a launch when the config key is `true`).
 - **CLI slash command:** `/coding on | off | toggle | status` in the REPL (or bare `/coding` to open an interactive menu) — persists to `~/.aictl/config` so the desktop picks it up on next launch.
 - **Config key:** `AICTL_CODING_AGENT=true` in `~/.aictl/config`.
-- **Desktop:** Settings → Coding Agent toggle, or click the chevrons-in-square icon in the composer toolbar (between the memory and auto-accept icons).
+- **Desktop:** Settings → Coding Agent toggle, or click the code icon (angle brackets) in the composer toolbar (between the memory and auto-accept icons).
 
 When coding mode is on, the CLI REPL prompt shows a dim `[phase]` prefix tracking the current workflow phase, and `--info` adds a `coding-agent: on` line. Phase transitions follow what the model says (a `<phase>NAME</phase>` tag at the start of its turn) and what it does (an `edit_file` / `write_file` tool call infers `Code`, a final answer past `Code` infers `Review`, past `Review` infers `Test`). Use `/skip` to advance the phase manually (`/skip` alone advances by one; `/skip review` or `/skip test` skips that phase).
 

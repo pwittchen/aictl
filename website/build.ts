@@ -1,88 +1,90 @@
-// Build script — minifies HTML, CSS, JS into ./dist using Bun's bundler.
+// Builds the site into ./dist: HTML with whitespace and comments stripped, CSS and JS minified by
+// Bun's bundler, everything else copied as it is.
 import { mkdir, copyFile, readFile, writeFile, rm } from "node:fs/promises";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 const root = import.meta.dir;
 const dist = join(root, "dist");
 
-async function main() {
-  if (existsSync(dist)) await rm(dist, { recursive: true });
-  await mkdir(dist, { recursive: true });
+/** Source page → path in dist. The docs are a folder, so they are served at /docs/. */
+const PAGES: Record<string, string> = {
+  "index.html": "index.html",
+  "docs.html": "docs/index.html",
+  "privacy.html": "privacy.html",
+  "404.html": "404.html",
+};
 
-  // Minify CSS via Bun's CSS bundler.
-  const cssBuild = await Bun.build({
-    entrypoints: [join(root, "style.css")],
-    outdir: dist,
-    minify: true,
-  });
-  if (!cssBuild.success) {
-    console.error(cssBuild.logs);
+/** Pages the docs replaced; each is now a redirect to its part of /docs/. */
+const MOVED = ["desktop", "terminal", "server"];
+
+const COPIED: Record<string, string> = {
+  "../install.sh": "install.sh",
+  // Under server/, so that https://aictl.app/server/install.sh resolves.
+  "../install-server.sh": "server/install.sh",
+  ...Object.fromEntries(
+    [
+      "llms.txt",
+      "robots.txt",
+      "sitemap.xml",
+      "site.webmanifest",
+      "favicon.ico",
+      "favicon.png",
+      "icon.png",
+      "icon-192.png",
+      "icon-512.png",
+      "apple-touch-icon.png",
+      "og-image.png",
+      "avatar.png",
+    ].map((f) => [f, f]),
+  ),
+};
+
+function minifyHtml(html: string): string {
+  // Whitespace matters in these; the terminal previews are preformatted divs.
+  const kept: string[] = [];
+  return html
+    .replace(/<(pre|script)\b[^>]*>[\s\S]*?<\/\1>|<div class="term">[\s\S]*?<\/div>/g, (m) => {
+      kept.push(m);
+      return `\x00${kept.length - 1}\x00`;
+    })
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/>\s*\n\s*</g, "><")
+    .replace(/\s{2,}/g, " ")
+    .trim()
+    .replace(/\x00(\d+)\x00/g, (_, i) => kept[+i]);
+}
+
+async function write(path: string, content: string) {
+  await mkdir(dirname(join(dist, path)), { recursive: true });
+  await writeFile(join(dist, path), content);
+}
+
+await rm(dist, { recursive: true, force: true });
+await mkdir(dist, { recursive: true });
+
+// One build per file: built together, an entry point that another one imports (theme.js) leaves
+// the importers empty.
+for (const f of ["style.css", "docs.css", "script.js", "docs.js", "theme.js"]) {
+  const bundle = await Bun.build({ entrypoints: [join(root, f)], outdir: dist, minify: true, target: "browser" });
+  if (!bundle.success) {
+    console.error(bundle.logs);
     process.exit(1);
-  }
-
-  // Minify JS.
-  const jsBuild = await Bun.build({
-    entrypoints: [join(root, "script.js")],
-    outdir: dist,
-    minify: true,
-    target: "browser",
-  });
-  if (!jsBuild.success) {
-    console.error(jsBuild.logs);
-    process.exit(1);
-  }
-
-  // Minify HTML (whitespace + HTML comments, preserving pre/code content).
-  for (const page of ["index.html", "terminal.html", "server.html", "desktop.html", "privacy.html", "404.html"]) {
-    let html = await readFile(join(root, page), "utf8");
-    const blocks: string[] = [];
-    html = html.replace(/<(pre|code)\b[^>]*>[\s\S]*?<\/\1>/g, (m) => {
-      blocks.push(m);
-      return `\x00BLOCK${blocks.length - 1}\x00`;
-    });
-    html = html
-      .replace(/<!--[^[][\s\S]*?-->/g, "")
-      .replace(/>\s+</g, "><")
-      .replace(/\s{2,}/g, " ")
-      .trim();
-    html = html.replace(/\x00BLOCK(\d+)\x00/g, (_, i) => blocks[+i]);
-    await writeFile(join(dist, page), html);
-  }
-
-  // Copy install.sh from the parent repo so the site can serve it for one-liner installs.
-  await copyFile(join(root, "..", "install.sh"), join(dist, "install.sh"));
-
-  // Mirror the same step for install-server.sh — produced under
-  // `dist/server/install.sh` so https://aictl.app/server/install.sh
-  // resolves alongside the existing CLI installer at /install.sh.
-  await mkdir(join(dist, "server"), { recursive: true });
-  await copyFile(join(root, "..", "install-server.sh"), join(dist, "server", "install.sh"));
-
-  // Copy llms.txt for LLM-friendly site metadata (https://llmstxt.org/).
-  await copyFile(join(root, "llms.txt"), join(dist, "llms.txt"));
-
-  // SEO discovery files (robots.txt, sitemap.xml) and the SVG favicon.
-  await copyFile(join(root, "robots.txt"), join(dist, "robots.txt"));
-  await copyFile(join(root, "sitemap.xml"), join(dist, "sitemap.xml"));
-  await copyFile(join(root, "favicon.svg"), join(dist, "favicon.svg"));
-
-  // Raster icons, web manifest, and the social preview card (og:image).
-  for (const f of ["favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "site.webmanifest", "og-image.png"]) {
-    await copyFile(join(root, f), join(dist, f));
-  }
-
-  // Copy author avatar used by the contact section.
-  await copyFile(join(root, "avatar.png"), join(dist, "avatar.png"));
-
-  console.log("✓ built -> dist/");
-  for (const f of ["index.html", "terminal.html", "server.html", "desktop.html", "privacy.html", "404.html", "style.css", "script.js", "install.sh", "server/install.sh", "llms.txt", "robots.txt", "sitemap.xml", "favicon.svg", "favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "site.webmanifest", "og-image.png", "avatar.png"]) {
-    const path = join(dist, f);
-    if (existsSync(path)) {
-      const size = (await Bun.file(path).arrayBuffer()).byteLength;
-      console.log(`  ${f.padEnd(20)} ${(size / 1024).toFixed(2)} KB`);
-    }
   }
 }
 
-main();
+for (const [from, to] of Object.entries(PAGES)) {
+  await write(to, minifyHtml(await readFile(join(root, from), "utf8")));
+}
+
+const redirect = minifyHtml(await readFile(join(root, "redirect.html"), "utf8"));
+for (const part of MOVED) await write(`${part}.html`, redirect.replaceAll("PART", part));
+
+for (const [from, to] of Object.entries(COPIED)) {
+  await mkdir(dirname(join(dist, to)), { recursive: true });
+  await copyFile(join(root, from), join(dist, to));
+}
+
+console.log("built -> dist/");
+for (const f of [...new Bun.Glob("**/*").scanSync(dist)].sort()) {
+  console.log(`  ${f.padEnd(24)} ${(Bun.file(join(dist, f)).size / 1024).toFixed(1)} KB`);
+}

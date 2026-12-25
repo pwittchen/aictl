@@ -2,45 +2,39 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this directory.
 
-This directory is the landing page for [aictl](https://github.com/pwittchen/aictl), deployed at https://aictl.app. The parent repo's `CLAUDE.md` (one level up) covers the Rust CLI itself — this file covers only the website.
+This directory is the website of [aictl](https://github.com/pwittchen/aictl), deployed at https://aictl.app. The parent repo's `CLAUDE.md` (one level up) covers the Rust code itself — this file covers only the website.
 
 ## Commands
 
 ```bash
 bun install
-bun run dev       # hot-reloading dev server on http://localhost:3000 (serve.ts)
+bun run dev       # dev server on http://localhost:3000 (serve.ts)
 bun run build     # minified output to ./dist (build.ts)
 bun run clean     # rm -rf dist
 ```
 
 There is no test suite, no linter, and no framework. Bun is the only toolchain.
 
-## Architecture
+## Pages
 
-Plain HTML/CSS/JS single-page site. Four source files drive everything:
+- `index.html` — the landing page. Keep it minimal: what aictl is, a preview, a handful of features, downloads, contact. No config keys, flags or API detail here; those go to the docs.
+- `docs.html` — all the documentation, served at `/docs/`. One page in three parts, `#desktop`, `#terminal` and `#server`; `docs.js` shows one at a time and picks it from the hash. Section ids carry their part as a prefix (`terminal-hooks`). A new section needs an entry in the contents sidebar. Without JS all three parts follow each other.
+- `privacy.html`, `404.html` — text pages in `.page`. `404.html` is `noindex`.
+- `redirect.html` — `build.ts` writes it out as `terminal.html`, `server.html` and `desktop.html`, the pages the docs replaced. It maps old deep links (`/terminal.html#hooks`) to the new ids, so don't rename docs sections without checking it.
 
-- `index.html` — semantic sections, single page
-- `style.css` — design tokens + components
-- `script.js` — copy-to-clipboard + smooth scroll
-- `build.ts` — Bun bundler minifies CSS and JS, hand-rolled HTML minifier (strips comments and collapses whitespace, but leaves `<!--[...]-->` IE-style conditionals alone), then **copies `../install.sh` from the parent repo into `dist/install.sh`** so the site can serve the one-liner installer from the same origin
-- `serve.ts` — dev server with a path-traversal guard (`file.startsWith(root)`); unknown paths get `404.html`
-- SEO/static assets copied verbatim by `build.ts`: `robots.txt`, `sitemap.xml`, `llms.txt`, `site.webmanifest`, `favicon.svg` / `favicon.ico`, `apple-touch-icon.png`, `icon-192.png` / `icon-512.png`, and `og-image.png` (1200×630 social card referenced by every page's `og:image` / `twitter:image`). `404.html` is `noindex` and uses root-absolute links because hosts serve it from arbitrary paths. Add any new page to the `build.ts` page list and `sitemap.xml`.
+All links to local files are root-absolute, because the docs live in a folder and the 404 page is served from any path.
 
-`dist/` is the deploy artifact — any static host works (GitHub Pages, Cloudflare Pages, Netlify, S3).
+## Code
 
-## Design system
+- `style.css` holds the tokens and everything shared; `docs.css` only the docs layout.
+- Code blocks in the docs are `<pre class="code" data-lang="…"><code>` with plain text; `docs.js` adds colors and the copy button. `sh` is a single command (shown with a prompt), `script` a longer shell snippet, `json` and `toml` are themselves.
+- `theme.js` is the system / light / dark switch. Each page repeats a small inline script in `<head>` that applies the saved choice before first paint.
+- `actions.js` reports the DataFast goals: `copy_install_<cli|server>` for elements with `data-install` (and `data-install-method`), `download_desktop_macos` for links with `data-arch`.
+- `build.ts` copies `../install.sh` to `dist/install.sh` and `../install-server.sh` to `dist/server/install.sh`, the URLs of the one-line installers. Don't move either script without updating the build. Add a new page to `PAGES` there and to `sitemap.xml`.
+- The release workflow bumps the version in `index.html` (`softwareVersion`, `data-cli-version`, the release link) and `docs.html` (the `/healthz` response). Keep those patterns intact.
 
-The visual design is fully specified in [`docs/DESIGN.md`](../docs/DESIGN.md) and must be followed for any UI changes. Load-bearing rules:
+`dist/` is the deploy artifact — any static host works.
 
-- Background is `#1f2228` (never pure black); primary text is `#ffffff`.
-- Two fonts only: **Geist Mono** for display headlines and buttons (uppercase, 1.4px letter-spacing), **Inter** (substituting for `universalSans`) for body and section headings. Never mix these roles.
-- The single color accent is cyan `#5ed3f3`, used sparingly (blinking caret, section kickers, command-prompt glyphs). Everything else is white-on-dark with opacity-based borders (`rgba(255,255,255,0.1)` default, `0.2` emphasized).
-- Sharp corners (0px radius) by default; no box shadows anywhere — depth comes from border/background opacity.
-- Hover **dims** interactive elements to `rgba(255,255,255,0.5)` rather than brightening them.
+## Design
 
-When adding or modifying components, cross-reference `docs/DESIGN.md` sections 4 (component stylings) and 7 (do's and don'ts) before writing CSS.
-
-## Conventions
-
-- Long-form only, no frameworks, no dependencies beyond `bun-types`. Don't introduce React/Vue/Tailwind/etc.
-- The `install.sh` and `install-server.sh` copy steps in `build.ts` depend on the files living at `../install.sh` and `../install-server.sh` — don't move either without updating the build. The server installer is renamed at build time (`install-server.sh` in the repo, `dist/server/install.sh` on prod) so `https://aictl.app/server/install.sh` resolves to it.
+Follow [`docs/DESIGN.md`](../docs/DESIGN.md), which the site shares with the desktop app and with the sites of nox, nodio, kayet, zora and horin. No frameworks, no dependencies beyond `bun-types`.

@@ -1,6 +1,6 @@
 ---
 name: update-docs
-description: Update README.md, CLAUDE.md, the docs/ tree (ARCH.md, INSTALL.md, USAGE.md, CONFIG.md, PROVIDERS.md, TOOLS.md, EXTENSIONS.md, CODING_AGENT.md, SERVER.md), and the website (website/index.html, website/terminal.html, website/server.html, website/desktop.html) to match the current project state
+description: Update README.md, CLAUDE.md, the docs/ tree (ARCH.md, INSTALL.md, USAGE.md, CONFIG.md, PROVIDERS.md, TOOLS.md, EXTENSIONS.md, CODING_AGENT.md, SERVER.md), and the website (website/index.html, website/docs.html) to match the current project state
 allowed-tools: Bash, Read, Edit, Write, Glob, Grep
 ---
 
@@ -8,7 +8,7 @@ allowed-tools: Bash, Read, Edit, Write, Glob, Grep
 
 Synchronize all project documentation with the actual codebase. Read the source of truth (Rust source files, Cargo.toml, config) and update each doc file so it accurately reflects the current state — no stale references, no missing features, no wrong counts.
 
-Scope covers both repo-level docs (`README.md` and `CLAUDE.md` at the root; `docs/ARCH.md`, `docs/INSTALL.md`, `docs/USAGE.md`, `docs/CONFIG.md`, `docs/PROVIDERS.md`, `docs/TOOLS.md`, `docs/EXTENSIONS.md`, `docs/CODING_AGENT.md`, `docs/SERVER.md`, `docs/LLM_PRICING.md`, `docs/COMMERCIAL_PRICING.md`, `docs/DESIGN.md`) and the public website under `website/` (`index.html`, `terminal.html`, `server.html`, `desktop.html`). The Rust source is authoritative; doc and website copy must stay aligned with it.
+Scope covers both repo-level docs (`README.md` and `CLAUDE.md` at the root; `docs/ARCH.md`, `docs/INSTALL.md`, `docs/USAGE.md`, `docs/CONFIG.md`, `docs/PROVIDERS.md`, `docs/TOOLS.md`, `docs/EXTENSIONS.md`, `docs/CODING_AGENT.md`, `docs/SERVER.md`, `docs/LLM_PRICING.md`, `docs/COMMERCIAL_PRICING.md`, `docs/DESIGN.md`) and the public website under `website/` (`index.html`, `docs.html`). The Rust source is authoritative; doc and website copy must stay aligned with it.
 
 ## Workflow
 
@@ -132,41 +132,37 @@ Most of the prose that used to live in README has been split into the files unde
 
 #### website/index.html
 
-The public landing page. Marketing copy, but the concrete numbers and names must still match the source. Check:
+The landing page. It is minimal on purpose: technical detail belongs in `docs.html`, not here. Check:
 
-- `<meta name="description">` and `<meta property="og:description">` — provider count, model count, mention of Ollama / GGUF / MLX
-- Version tag in the hero (e.g. `v0.24.2 · Rust · single binary · open source`) — must match `Cargo.toml`
-- Hero headline and subhead — model count, provider count
-- Features section — tool count ("17 built-in tools"), iteration limit ("Up to 20 tool iterations"), security feature list (must match `src/security.rs` actual mechanisms)
-- Providers section — title ("Eleven providers, one interface") and the `<ul class="providers">` list (must match the Provider enum + local backends)
-- Tools section — the `<ul>` entries under `<div class="tools">` blocks must be a faithful subset of `execute_tool` arms with accurate one-liners
-- Comparison/differentiators copy — provider count, local-inference claims, security feature names
-- Install section — commands must still work
-- Nav anchors — every `href="#..."` must resolve to an `id` that still exists
+- The provider names in the features section match the Provider enum and the local backends
+- The previews (desktop, terminal, server) show real tool names, a model that exists in `MODELS`, and the current tool count
+- The version (`softwareVersion`, `data-cli-version`, the release link) matches `Cargo.toml`; the release workflow bumps it
+- The install command and download links still work
 
-#### website/terminal.html
+#### website/docs.html
 
-The long-form user guide. Same source-of-truth rules as index.html, plus more detail. Check:
+All the documentation, served at `/docs/`: one page in three parts (`#desktop`, `#terminal`, `#server`), of which `docs.js` shows one at a time. Section ids are prefixed with their part (`terminal-hooks`). Check in every part:
 
 - `<meta name="description">` — topic list matches sections on the page
-- Nav links across the top — anchors point to real ids
-- Table-of-contents list — every bullet points to a real section id
+- The contents sidebar has an entry for every section, and every entry points to a real id
 - Install section — command matches `install.sh`
 - Configuration section — config keys (`AICTL_PROVIDER`, `AICTL_MODEL`, `AICTL_TOOLS_ENABLED`, `AICTL_MEMORY`, `AICTL_INCOGNITO`, `AICTL_LLM_TIMEOUT`, `AICTL_SECURITY_*`, `AICTL_PROMPT_FILE`, etc.) — must match `src/config.rs` and `src/security.rs`
 - API keys section — one entry per remote provider, key name matches `KEY_NAMES` in `src/keys.rs`
-- Providers & models section — one card per provider, model families and vision/image-gen claims match `src/llm.rs` MODELS and the image-capability matrix in CLAUDE.md
+- Providers & models section — one `<h3>` + `<p>` per provider, model families and vision/image-gen claims match `src/llm.rs` MODELS and the image-capability matrix in CLAUDE.md
 - REPL commands section — must list every entry in the `COMMANDS` array in `src/commands.rs` with accurate descriptions
 - Agents section — describes `/agent` menu, `--agent`, `--list-agents`, `~/.aictl/agents/` path
 - Sessions section — describes UUID/named sessions, `--session`, `--list-sessions`, `--clear-sessions`, `--incognito`, `AICTL_INCOGNITO`
 - Tools section — entry per `execute_tool` arm with accurate description
 - Local models section — GGUF (`/gguf`, `--pull-gguf-model`, etc.) and MLX (`/mlx`, `--pull-mlx-model`, etc.) flows match `src/llm_gguf.rs` and `src/llm_mlx.rs`; feature-flag wording matches `Cargo.toml` `[features]`
 - Security section — matches `src/security.rs` policy (CWD jail, blocked paths, env scrub, timeout, injection guard, `--unrestricted`)
+- Server part — endpoints, config keys and limits match `crates/aictl-server/src/` and `docs/SERVER.md`
+- Desktop part — panes, toggles and shortcuts match `crates/aictl-desktop/webview/src/`
 
 Rules specific to the website:
 
 - Keep the existing HTML structure, class names, and `id`s. Don't restructure the DOM for stylistic reasons — `style.css` depends on it and [`docs/DESIGN.md`](../../../docs/DESIGN.md) is load-bearing.
 - Preserve HTML entities as-is (`&mdash;`, `&amp;`). Don't convert to raw Unicode inside entities that are already encoded.
-- Don't introduce new `id`s without also updating the nav and ToC that link to them; don't remove an `id` that's linked from elsewhere.
+- Don't introduce new `id`s without also updating the contents sidebar; don't remove an `id` that's linked from elsewhere.
 - No emoji, no new frameworks, no new external assets.
 - Do not edit anything under `website/dist/` — it's a build output. `bun run build` regenerates it from the source files.
 
@@ -174,14 +170,14 @@ Rules specific to the website:
 
 After editing, confirm:
 
-- The same tool count appears in `docs/TOOLS.md`, `CLAUDE.md`, `docs/ARCH.md`, `website/index.html`, and `website/terminal.html`
-- The same provider count and list appear in `docs/PROVIDERS.md`, `CLAUDE.md`, `website/index.html`, and `website/terminal.html`
-- The same version string appears in `Cargo.toml`, `crates/aictl-cli/src/main.rs` (if hardcoded), and the hero tag in `website/index.html`
-- The same command list appears in `docs/USAGE.md`, `docs/ARCH.md`, and `website/terminal.html` REPL section
+- The same tool count appears in `docs/TOOLS.md`, `CLAUDE.md`, `docs/ARCH.md`, `website/index.html`, and `website/docs.html`
+- The same provider count and list appear in `docs/PROVIDERS.md`, `CLAUDE.md`, `website/index.html`, and `website/docs.html`
+- The same version string appears in `Cargo.toml`, `crates/aictl-cli/src/main.rs` (if hardcoded), and the release link in `website/index.html`
+- The same command list appears in `docs/USAGE.md`, `docs/ARCH.md`, and the REPL section of `website/docs.html`
 - The same module list appears in `CLAUDE.md` and `docs/ARCH.md`
 - No doc references features or values that don't exist in source
 - No source feature is missing from the docs
-- Every website anchor (`href="#..."` and cross-page `href="index.html#..."`) resolves to an existing `id`
+- Every website anchor (`href="#..."` and cross-page `href="/docs/#..."`) resolves to an existing `id`
 
 ## Rules
 

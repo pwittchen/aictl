@@ -6,7 +6,7 @@ allowed-tools: Bash, Read, Edit, Write, Grep, WebFetch, WebSearch
 
 ## Purpose
 
-Keep aictl's supported-model catalog in step with what each LLM provider actually offers — for both **text/chat models** (the `MODELS` constant) and **image-generation models** (the `IMAGE_GEN_MODELS` constant). This skill discovers newly released models per provider, diffs them against both catalogs in `crates/aictl-core/src/llm.rs`, and — after user confirmation — adds the new entries and updates `docs/PROVIDERS.md` (pricing tables) and `docs/TOOLS.md` (image-capability matrix) plus the website (`website/index.html`, `website/terminal.html`) so the docs and public landing page stay accurate.
+Keep aictl's supported-model catalog in step with what each LLM provider actually offers — for both **text/chat models** (the `MODELS` constant) and **image-generation models** (the `IMAGE_GEN_MODELS` constant). This skill discovers newly released models per provider, diffs them against both catalogs in `crates/aictl-core/src/llm.rs`, and — after user confirmation — adds the new entries and updates `docs/PROVIDERS.md` (pricing tables) and `docs/TOOLS.md` (image-capability matrix) plus the website (`website/llms.txt`, `website/docs.html`) so the docs and public landing page stay accurate.
 
 Source of truth:
 
@@ -15,7 +15,7 @@ Source of truth:
 - **Vision heuristic** — `is_vision_capable(provider, model)` in `crates/aictl-core/src/llm.rs`. Per-provider rules that decide whether a chat model can accept images in messages; drives `vision_capable_models()` and the desktop's analysis dropdown.
 - **Per-model pricing** — `price_per_million()` in `crates/aictl-core/src/llm.rs` (chat models only — image-gen models have no per-million pricing here; they bill per-image and aren't tracked).
 - **Docs** — `docs/PROVIDERS.md` (per-provider chat-model tables), `docs/TOOLS.md` (the "Image capabilities by provider" matrix), `README.md` (total model count in the tagline, if mentioned), `docs/LLM_PRICING.md` (overall cost table header mentions the effective date; not edited here).
-- **Website** — `website/index.html` (hero copy + meta tags reference the total cloud-model count), `website/terminal.html` (per-provider cards under `#providers` describe each provider's model lineup in prose, including the "Image generation via …" line where applicable).
+- **Website** — `website/llms.txt` (names the total cloud-model count), `website/docs.html` (one paragraph per provider under `#terminal-providers` describe each provider's model lineup in prose, including the "Image generation via …" line where applicable).
 
 ## Scope of "new model"
 
@@ -154,16 +154,12 @@ Do **not** edit `docs/LLM_PRICING.md` from this skill — that doc aggregates da
 
 The website lives in `website/`. Two files reference the model catalog:
 
-- **`website/index.html`** — three places hard-code the cloud-model count (`N`):
-  - `<meta name="description" ...>` near the top of `<head>`
-  - `<meta property="og:description" ...>` next to it
-  - the hero `<p class="hero__subtitle">` block (search for `cloud models across`)
-  Update all three to the new `N` (and `M` provider count if it changed). Keep the surrounding wording verbatim.
-- **`website/terminal.html`** — the `#providers` section (search for `<h2 class="section__title">Providers &amp; models</h2>`) has one `<article class="card">` per provider with a one-line prose summary of that provider's models (e.g. "grok-4.20 and grok-4, grok-4-fast / 4.1-fast …"). For each provider with new additions, edit the matching card's `<p>` to mention the new model in the same conversational style. The OpenAI / Gemini / Grok cards also end with an "Image generation via <name>." sentence — when an image-gen addition replaces or extends the current entry, update that sentence (e.g. `Image generation via GPT Image 2.` → `Image generation via GPT Image 2 and GPT Image 3.`). Do not restructure the card or change any other prose. If `M` changed, also update the lead text under the `<h2>` ("Eight remote APIs plus three local backends.") to match.
+- **`website/llms.txt`** — the first paragraph names the cloud-model count (search for `cloud models across`). Update it to the new `N` (and the provider count `M` if it changed).
+- **`website/docs.html`** — the `#terminal-providers` section has one `<h3>` and `<p>` per provider with a one-line prose summary of that provider's models (e.g. "grok-4.20 and grok-4, grok-4-fast / 4.1-fast …"). For each provider with new additions, edit the matching `<p>` to mention the new model in the same conversational style. The OpenAI / Gemini / Grok cards also end with an "Image generation via <name>." sentence — when an image-gen addition replaces or extends the current entry, update that sentence (e.g. `Image generation via GPT Image 2.` → `Image generation via GPT Image 2 and GPT Image 3.`). Do not restructure the section or change any other prose. If `M` changed, also update the lead text under the `<h2>` ("Eight remote APIs plus three local backends.") to match.
 
 Don't touch any other files in `website/` (CSS, JS, build config) — model-sync changes are content-only.
 
-If `website/index.html` references a version number in the hero tag (e.g. `v0.31.0`), leave it alone — that is bumped by the release flow, not this skill.
+Leave version numbers on the website alone — the release flow bumps them.
 
 ### 7. Verify
 
@@ -177,17 +173,17 @@ Run, in order:
 
 If any command fails, fix the cause (commonly: a stray comma, an out-of-order `starts_with` branch shadowing a more specific one, or a duplicate tuple) and rerun. Do not proceed with a red build.
 
-The website has no test suite or linter — visually inspect the diff for `website/index.html` and `website/terminal.html` instead. If `bun` is available locally, optionally run `bun run build` from `website/` to confirm the bundler still produces `dist/` cleanly. Do not commit `dist/` artifacts.
+The website has no test suite or linter — visually inspect the diff for `website/llms.txt` and `website/docs.html` instead. If `bun` is available locally, optionally run `bun run build` from `website/` to confirm the bundler still produces `dist/` cleanly. Do not commit `dist/` artifacts.
 
-Finally, re-read the changed regions of `crates/aictl-core/src/llm.rs`, `crates/aictl-core/src/tools/image.rs`, `docs/PROVIDERS.md`, `docs/TOOLS.md`, `website/index.html`, and `website/terminal.html` and confirm:
+Finally, re-read the changed regions of `crates/aictl-core/src/llm.rs`, `crates/aictl-core/src/tools/image.rs`, `docs/PROVIDERS.md`, `docs/TOOLS.md`, `website/llms.txt`, and `website/docs.html` and confirm:
 
 - Every new `MODELS` tuple has a matching `price_per_million` branch.
 - Every new `IMAGE_GEN_MODELS` tuple is reachable from `tools/image.rs` (provider has a `generate_via_<provider>` function; the new model id is accepted by it).
 - Every new `docs/PROVIDERS.md` chat-table row matches a `MODELS` tuple exactly (string equality).
 - The `docs/TOOLS.md` "Image capabilities by provider" matrix reflects the current `IMAGE_GEN_MODELS` set and the current `is_vision_capable` outcomes.
 - No existing row was reordered or deleted.
-- The cloud-model count in `website/index.html` (meta description, OG description, hero subtitle) matches the actual count of non-local entries in `MODELS`. Image-gen additions do not affect this count.
-- Each `website/terminal.html` provider card mentions the new model name(s) and (where relevant) the updated "Image generation via …" line.
+- The cloud-model count in `website/llms.txt` matches the actual count of non-local entries in `MODELS`. Image-gen additions do not affect this count.
+- Each provider paragraph in `website/docs.html` mentions the new model name(s) and (where relevant) the updated "Image generation via …" line.
 
 ### 8. Report
 
@@ -197,7 +193,7 @@ Print a short summary to the user:
 - Image-gen models added per provider (count + list).
 - Vision-heuristic changes (if any).
 - Models flagged but skipped, with reason (unknown pricing, deprecated, image-gen for an unsupported provider, request-shape divergence).
-- Files changed (expect `crates/aictl-core/src/llm.rs`, optionally `crates/aictl-core/src/tools/image.rs`, `docs/PROVIDERS.md`, `docs/TOOLS.md`, `website/index.html`, `website/terminal.html`).
+- Files changed (expect `crates/aictl-core/src/llm.rs`, optionally `crates/aictl-core/src/tools/image.rs`, `docs/PROVIDERS.md`, `docs/TOOLS.md`, `website/llms.txt`, `website/docs.html`).
 - New total cloud-model count if it changed (chat-only).
 
 Do **not** commit — leave staging to the user (or a follow-up `/commit`).
@@ -210,6 +206,6 @@ Do **not** commit — leave staging to the user (or a follow-up `/commit`).
 - Never remove supported models in this skill — additions only. This includes `IMAGE_GEN_MODELS`.
 - Keep `is_vision_capable` changes minimal and narrow; favour false negatives over false positives.
 - Do not edit `docs/LLM_PRICING.md`; it is updated separately.
-- Within `website/`, only touch `index.html` and `terminal.html`. Leave CSS, JS, build scripts, and `dist/` alone.
+- Within `website/`, only touch `docs.html` and `llms.txt`. Leave CSS, JS, build scripts, and `dist/` alone.
 - Do not add emoji or `Co-Authored-By` lines.
 - If a provider's docs page is unreachable, report it and continue with the next provider — a partial sync is still useful.
