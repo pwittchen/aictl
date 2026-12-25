@@ -1,39 +1,55 @@
 /*
- * Design tokens — mirrors the website's `style.css` `:root` block per
- * plan §8.2. Same dark brutalist palette, sharp corners, GeistMono +
- * Inter pairing, opacity-driven depth. The desktop is intentionally not
- * Tailwind / a UI kit — every token here is small enough to live in one
- * file.
+ * Design tokens and base elements. The palette, metrics and motion are the
+ * ones shared by nodio, kayet, zora and nox; see docs/DESIGN.md. Dark is the
+ * default, `data-theme="light"` is light, and no attribute at all means
+ * "follow the system".
  */
 
 :root {
-  --bg: #0a0a0a;
-  --fg: #e6e6e6;
-  --fg-soft: rgba(230, 230, 230, 0.7);
-  --fg-faint: rgba(230, 230, 230, 0.5);
+  --bg: #161618;
+  --sidebar-bg: #1c1c1f;
+  --elevated: #232326;
+  --fg: #ededef;
+  --fg-soft: #b4b4b9;
+  --fg-faint: #8a8a8f;
+  --border: #2a2a2e;
+  --accent: #22d3ee;
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #f5b94a;
+  --scrim: rgb(0 0 0 / 40%);
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 35%);
+  --hl-keyword: #c678dd;
+  --hl-string: #98c379;
+  --hl-number: #d19a66;
+  --hl-title: #61afef;
+  --hl-tag: #e06c75;
+  color-scheme: dark;
 
-  --surface: rgba(255, 255, 255, 0.03);
-  --surface-strong: rgba(255, 255, 255, 0.06);
-  --border: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.2);
+  /* Derived from the above, so a theme only sets the block it needs to. */
+  --hover: color-mix(in srgb, var(--fg) 5%, transparent);
+  --pill: color-mix(in srgb, var(--fg) 8%, transparent);
+  --surface: color-mix(in srgb, var(--fg) 4%, transparent);
+  --surface-strong: var(--pill);
+  --border-strong: color-mix(in srgb, var(--fg) 18%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --success-soft: color-mix(in srgb, var(--success) 12%, transparent);
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, transparent);
+  --warning-soft: color-mix(in srgb, var(--warning) 12%, transparent);
+  --on-accent: var(--bg);
+  --focus: color-mix(in srgb, var(--accent) 60%, transparent);
+  --shadow-float: var(--shadow), 0 16px 48px rgb(0 0 0 / 12%);
 
-  --accent: #5ed3f3;
-  --accent-soft: rgba(94, 211, 243, 0.15);
-  --danger: #ff5f56;
-  --danger-soft: rgba(255, 95, 86, 0.15);
-  --warning: #f4c145;
-  --warning-soft: rgba(244, 193, 69, 0.12);
-
-  --focus: rgba(59, 130, 246, 0.5);
-
-  --font-mono:
-    "GeistMono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
   --font-sans:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
     sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, monospace;
 
-  --radius: 0px;
-  --radius-soft: 2px;
+  --radius: 6px;
+  --radius-card: 8px;
+  --radius-panel: 12px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --space-1: 4px;
   --space-2: 8px;
@@ -42,10 +58,65 @@
   --space-5: 24px;
   --space-6: 32px;
 
-  --titlebar-height: 48px;
+  /* The bar holds the traffic lights at (19, 29), see tauri.conf.json. */
+  --titlebar-height: 52px;
+  --traffic-lights: 88px;
   --sidebar-width: 240px;
-  --sidebar-collapsed-width: 56px;
   --files-pane-width: 280px;
+}
+
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --sidebar-bg: #f7f7f8;
+  --elevated: #ffffff;
+  --fg: #1d1d1f;
+  --fg-soft: #55555a;
+  --fg-faint: #77777c;
+  --border: #e6e6e8;
+  --accent: #0891b2;
+  --success: #15803d;
+  --danger: #dc2626;
+  --warning: #b45309;
+  --scrim: rgb(0 0 0 / 18%);
+  --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 16px rgb(0 0 0 / 8%);
+  --hl-keyword: #a0469e;
+  --hl-string: #3e7d4f;
+  --hl-number: #b0602a;
+  --hl-title: #3b5bb5;
+  --hl-tag: #c2410c;
+  color-scheme: light;
+}
+
+/* Same values as above, for "Follow system". */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg: #ffffff;
+    --sidebar-bg: #f7f7f8;
+    --elevated: #ffffff;
+    --fg: #1d1d1f;
+    --fg-soft: #55555a;
+    --fg-faint: #77777c;
+    --border: #e6e6e8;
+    --accent: #0891b2;
+    --success: #15803d;
+    --danger: #dc2626;
+    --warning: #b45309;
+    --scrim: rgb(0 0 0 / 18%);
+    --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 16px rgb(0 0 0 / 8%);
+    --hl-keyword: #a0469e;
+    --hl-string: #3e7d4f;
+    --hl-number: #b0602a;
+    --hl-title: #3b5bb5;
+    --hl-tag: #c2410c;
+    color-scheme: light;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border: color-mix(in srgb, var(--fg) 35%, var(--bg));
+    --fg-faint: color-mix(in srgb, var(--fg) 75%, var(--bg));
+  }
 }
 
 * {
@@ -58,12 +129,12 @@ body {
   padding: 0;
   width: 100%;
   height: 100%;
-  background: var(--bg);
+  background: var(--sidebar-bg);
   color: var(--fg);
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.55;
-  letter-spacing: 0.005em;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
 
@@ -80,44 +151,56 @@ select {
   color: inherit;
 }
 
-/* Global anchor colour — every `<a>` in the app inherits the cyan
-   accent (same hue the chat markdown links already use). Component-
-   specific rules (e.g. `.message .body.markdown a`) can still override
-   thickness / underline behaviour locally, but the base colour is
-   shared so links never fall back to the browser's blue / purple. */
-a {
+code,
+pre,
+kbd {
+  font-family: var(--font-mono);
+}
+
+.icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+a,
+a:visited {
   color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-a:hover {
-  text-decoration-thickness: 2px;
+::placeholder {
+  color: var(--fg-faint);
+  opacity: 1;
 }
 
-a:visited {
-  color: var(--accent);
-}
-
-button:focus-visible,
-[role="button"]:focus-visible,
-a:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: 1px solid var(--focus);
+:focus-visible {
+  outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
 
 input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   margin: 0;
   padding: 0;
   border: 1px solid var(--border-strong);
-  border-radius: 0;
+  border-radius: 4px;
   background: var(--bg);
   cursor: pointer;
   flex-shrink: 0;
@@ -137,11 +220,11 @@ input[type="checkbox"]:checked {
 input[type="checkbox"]:checked::after {
   content: "";
   position: absolute;
-  left: 3px;
-  top: 0;
-  width: 4px;
-  height: 8px;
-  border: solid var(--bg);
+  left: 4px;
+  top: 1px;
+  width: 3px;
+  height: 7px;
+  border: solid var(--on-accent);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
@@ -152,6 +235,31 @@ input[type="checkbox"]:disabled {
 }
 
 ::selection {
-  background: var(--accent-soft);
-  color: var(--fg);
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--fg) 18%, transparent);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--fg) 32%, transparent);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0ms !important;
+  }
 }

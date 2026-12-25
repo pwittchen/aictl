@@ -11,6 +11,7 @@ import {
 
 import { ipc, type ActiveSession, type SessionRow } from "../lib/ipc";
 import ConfirmDelete from "./ConfirmDelete";
+import Icon from "./Icon";
 
 interface Props {
   activeSession: ActiveSession;
@@ -120,42 +121,43 @@ const Sidebar: Component<Props> = (props) => {
   return (
     <aside class="sidebar">
       <div class="sidebar-section sessions-section">
-        <div class="sidebar-header">
-          <span>Sessions</span>
-          <div class="sidebar-actions">
-            <button
-              type="button"
-              class="ghost"
-              title="New session"
-              onClick={() => void props.onNewSession()}
-            >
-              + New
-            </button>
-            <button
-              type="button"
-              class="ghost"
-              title="Start an incognito session (not persisted)"
-              onClick={() => void props.onNewIncognito()}
-            >
-              Incognito
-            </button>
-          </div>
+        <div class="sidebar-actions">
+          <button
+            type="button"
+            class="sidebar-action"
+            onClick={() => void props.onNewSession()}
+          >
+            <Icon name="plus" />
+            New session
+          </button>
+          <button
+            type="button"
+            class="sidebar-action"
+            data-active={String(props.activeSession.incognito)}
+            title="Start an incognito session (not persisted)"
+            onClick={() => void props.onNewIncognito()}
+          >
+            <Icon name="incognito" />
+            Incognito
+          </button>
         </div>
 
         <input
           class="sidebar-filter"
           type="text"
-          placeholder="filter sessions…"
+          placeholder="Filter sessions"
+          aria-label="Filter sessions"
           value={filter()}
           onInput={(e) => setFilter(e.currentTarget.value)}
         />
 
         <Show when={props.activeSession.incognito}>
           <div class="sidebar-banner">
-            Incognito — this turn is <em>not</em> being persisted.
+            This session is not saved.
           </div>
         </Show>
 
+        <div class="sidebar-label">Sessions</div>
         <ul class="session-list">
           <For each={filtered()}>
             {(row) => {
@@ -211,7 +213,7 @@ const Sidebar: Component<Props> = (props) => {
                     <div class="session-row-actions">
                       <button
                         type="button"
-                        class="ghost mini session-row-edit"
+                        class="session-row-action"
                         aria-label="Rename session"
                         title="Rename"
                         onClick={(e) => {
@@ -219,24 +221,11 @@ const Sidebar: Component<Props> = (props) => {
                           beginRename(row);
                         }}
                       >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 16 16"
-                          fill="currentColor"
-                          width="12"
-                          height="12"
-                          aria-hidden="true"
-                        >
-                          <path
-                            fill-rule="evenodd"
-                            clip-rule="evenodd"
-                            d="M11.013 2.513a1.75 1.75 0 0 1 2.475 2.474L6.226 12.25a2.751 2.751 0 0 1-.892.596l-2.047.848a.75.75 0 0 1-.98-.98l.848-2.047a2.75 2.75 0 0 1 .596-.892l7.262-7.261Z"
-                          />
-                        </svg>
+                        <Icon name="pencil" size={14} />
                       </button>
                       <button
                         type="button"
-                        class="ghost mini session-row-trash"
+                        class="session-row-action danger"
                         aria-label="Delete session"
                         title="Delete session"
                         onClick={(e) => {
@@ -244,20 +233,7 @@ const Sidebar: Component<Props> = (props) => {
                           setPendingDelete(row.id);
                         }}
                       >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 16 16"
-                          fill="currentColor"
-                          width="12"
-                          height="12"
-                          aria-hidden="true"
-                        >
-                          <path
-                            fill-rule="evenodd"
-                            clip-rule="evenodd"
-                            d="M5 3.25V4H2.75a.75.75 0 0 0 0 1.5h.3l.815 8.15A1.5 1.5 0 0 0 5.357 15h5.285a1.5 1.5 0 0 0 1.493-1.35l.815-8.15h.3a.75.75 0 0 0 0-1.5H11v-.75A2.25 2.25 0 0 0 8.75 1h-1.5A2.25 2.25 0 0 0 5 3.25Zm2.25-.75a.75.75 0 0 0-.75.75V4h3v-.75a.75.75 0 0 0-.75-.75h-1.5ZM6.05 6a.75.75 0 0 1 .787.713l.275 5.5a.75.75 0 0 1-1.498.075l-.275-5.5A.75.75 0 0 1 6.05 6Zm3.9 0a.75.75 0 0 1 .712.787l-.275 5.5a.75.75 0 0 1-1.498-.075l.275-5.5a.75.75 0 0 1 .786-.711Z"
-                          />
-                        </svg>
+                        <Icon name="trash" size={14} />
                       </button>
                     </div>
                   </Show>
@@ -273,7 +249,7 @@ const Sidebar: Component<Props> = (props) => {
         <Show when={(sessions() ?? []).length > 0}>
           <button
             type="button"
-            class="ghost danger-link"
+            class="sidebar-clear"
             onClick={() => setShowClearAll(true)}
           >
             Clear all sessions…

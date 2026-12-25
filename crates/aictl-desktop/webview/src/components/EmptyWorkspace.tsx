@@ -24,17 +24,9 @@ const EmptyWorkspace: Component<Props> = (props) => {
     <section class="empty-state">
       <h1>Pick a workspace</h1>
       <p>
-        aictl-desktop runs every tool call inside a folder you choose —
-        a project root, a scratch directory, anywhere you'd be
-        comfortable with the agent reading and writing files. The
-        composer unlocks once a workspace is selected.
-      </p>
-      <p>
-        First time? Use the default workspace at{" "}
-        <code>{defaultPath() ?? "~/.aictl/workspace"}</code> — it gets
-        created next to your <code>~/.aictl/</code> config so the agent
-        has a sandbox of its own. You can switch to a real project
-        folder any time from Settings → Workspace.
+        The agent reads and writes files only inside the folder you choose. New
+        here? The default one is{" "}
+        <code>{defaultPath() ?? "~/.aictl/workspace"}</code>.
       </p>
       <Show when={props.workspace.error}>
         <p style={{ color: "var(--danger)" }}>{props.workspace.error}</p>
@@ -52,8 +44,7 @@ const EmptyWorkspace: Component<Props> = (props) => {
         </button>
       </div>
       <p class="empty-state__hint">
-        Heads up: aictl-desktop needs at least one provider API key to
-        talk to a model. Open{" "}
+        To talk to a model you also need a provider API key: add it in{" "}
         <Show
           when={props.onOpenSettings}
           fallback={<strong>Settings</strong>}
@@ -68,7 +59,7 @@ const EmptyWorkspace: Component<Props> = (props) => {
             Settings
           </a>
         </Show>
-        {" "}→ API keys before sending your first message.
+        {" "}→ API keys.
       </p>
     </section>
   );

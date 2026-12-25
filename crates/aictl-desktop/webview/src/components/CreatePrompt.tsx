@@ -17,7 +17,7 @@ interface Props {
 /// Centered modal for creating a new file or directory inside the
 /// workspace. Reuses the `.tool-modal` shell so it visually matches the
 /// existing tool-approval prompt — same dim backdrop, same bordered
-/// panel, same uppercase-mono header.
+/// panel, same header.
 const CreatePrompt: Component<Props> = (props) => {
   const [name, setName] = createSignal("");
   let inputRef: HTMLInputElement | undefined;
@@ -64,7 +64,7 @@ const CreatePrompt: Component<Props> = (props) => {
       <div class="panel">
         <h2>{title()}</h2>
         <div class="create-prompt-target">
-          create in <code>{target()}</code>
+          Create in <code>{target()}</code>
         </div>
         <input
           ref={inputRef}
@@ -80,8 +80,8 @@ const CreatePrompt: Component<Props> = (props) => {
           <div class="create-prompt-error">{props.error}</div>
         </Show>
         <div class="actions">
-          <button type="button" data-variant="deny" onClick={props.onCancel}>
-            Cancel Esc
+          <button type="button" onClick={props.onCancel}>
+            Cancel <kbd>Esc</kbd>
           </button>
           <button
             type="button"
@@ -89,7 +89,7 @@ const CreatePrompt: Component<Props> = (props) => {
             disabled={name().trim() === ""}
             onClick={submit}
           >
-            Create ↩
+            Create <kbd>↩</kbd>
           </button>
         </div>
       </div>

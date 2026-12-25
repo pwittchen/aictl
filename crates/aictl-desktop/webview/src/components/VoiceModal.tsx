@@ -3,6 +3,7 @@ import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
 import { Portal } from "solid-js/web";
 
 import { ipc, type AgentEvent } from "../lib/ipc";
+import Icon from "./Icon";
 
 interface Props {
   /// Called with the transcribed text when the user accepts. The parent
@@ -434,7 +435,7 @@ const VoiceModal: Component<Props> = (props) => {
               {phase().kind === "downloading" ||
               phase().kind === "download_complete"
                 ? "voice model"
-                : "voice transcription"}
+                : "Voice transcription"}
             </span>
             <span class="voice-modal-model">{props.modelLabel}</span>
           </div>
@@ -492,9 +493,7 @@ const VoiceModal: Component<Props> = (props) => {
             </Show>
             <Show when={phase().kind === "download_complete"}>
               <div class="voice-modal-status">
-                <div class="voice-modal-check" aria-hidden="true">
-                  ✓
-                </div>
+                <div class="voice-modal-check" aria-hidden="true"><Icon name="check" /></div>
                 <div class="voice-modal-message">
                   Whisper model is ready.
                   <div class="voice-modal-hint">

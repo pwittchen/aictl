@@ -38,17 +38,17 @@ const ToolApproval: Component<Props> = (props) => {
   return (
     <div class="tool-modal" role="dialog" aria-modal="true">
       <div class="panel">
-        <h2>tool · {props.request.tool}</h2>
+        <h2>Allow {props.request.tool}?</h2>
         <pre>{props.request.input || "(empty body)"}</pre>
         <div class="actions">
           <button type="button" onClick={props.onAlways}>
-            Always allow ⌘A
+            Always allow <kbd>⌘A</kbd>
           </button>
           <button type="button" data-variant="deny" onClick={props.onDeny}>
-            Deny Esc
+            Deny <kbd>Esc</kbd>
           </button>
           <button type="button" data-variant="allow" onClick={props.onAllow}>
-            Allow ↩
+            Allow <kbd>↩</kbd>
           </button>
         </div>
       </div>

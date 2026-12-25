@@ -8,6 +8,7 @@ import {
   type UpdateProgress,
 } from "../lib/updater";
 import { renderMarkdown } from "../lib/markdown";
+import Icon from "./Icon";
 
 interface Props {
   /// Optional pre-fetched update info; lets the caller skip the
@@ -130,9 +131,7 @@ const UpdateModal: Component<Props> = (props) => {
               aria-label="Close update dialog"
               title="Close (Esc)"
               onClick={props.onClose}
-            >
-              ✕
-            </button>
+            ><Icon name="close" /></button>
           </Show>
         </header>
         <div class="ctx-details-body">

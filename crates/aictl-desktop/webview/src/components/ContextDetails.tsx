@@ -2,6 +2,7 @@ import { Show, createResource, createSignal, onCleanup, onMount } from "solid-js
 import type { Component } from "solid-js";
 
 import { ipc, type ContextStatus } from "../lib/ipc";
+import Icon from "./Icon";
 
 interface Props {
   onClose: () => void;
@@ -65,9 +66,7 @@ const ContextDetails: Component<Props> = (props) => {
             aria-label="Close context details"
             title="Close (Esc)"
             onClick={props.onClose}
-          >
-            ✕
-          </button>
+          ><Icon name="close" /></button>
         </header>
         <div class="ctx-details-body">
           <p class="ctx-details-hint">

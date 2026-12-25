@@ -3,6 +3,7 @@ import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
 import { Portal } from "solid-js/web";
 
 import { ipc, type PingResult, type PingStatus } from "../lib/ipc";
+import Icon from "./Icon";
 
 interface Props {
   disabled: boolean;
@@ -21,46 +22,11 @@ const PROVIDER_LABELS: Record<string, string> = {
   "aictl-server": "aictl-server",
 };
 
-const PingIcon: Component = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 16 16"
-    fill="currentColor"
-    aria-hidden="true"
-  >
-    <path
-      fill-rule="evenodd"
-      d="M13.78 10.47a.75.75 0 0 1 0 1.06l-2.25 2.25a.75.75 0 0 1-1.06 0l-2.25-2.25a.75.75 0 1 1 1.06-1.06l.97.97V5.75a.75.75 0 0 1 1.5 0v5.69l.97-.97a.75.75 0 0 1 1.06 0ZM2.22 5.53a.75.75 0 0 1 0-1.06l2.25-2.25a.75.75 0 0 1 1.06 0l2.25 2.25a.75.75 0 0 1-1.06 1.06l-.97-.97v5.69a.75.75 0 0 1-1.5 0V4.56l-.97.97a.75.75 0 0 1-1.06 0Z"
-      clip-rule="evenodd"
-    />
-  </svg>
-);
+const PingIcon: Component = () => <Icon name="pulse" />;
 
-const CheckIcon: Component = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 16 16"
-    fill="currentColor"
-    aria-hidden="true"
-  >
-    <path
-      fill-rule="evenodd"
-      d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z"
-      clip-rule="evenodd"
-    />
-  </svg>
-);
+const CheckIcon: Component = () => <Icon name="check" />;
 
-const XIcon: Component = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 16 16"
-    fill="currentColor"
-    aria-hidden="true"
-  >
-    <path d="M5.28 4.22a.75.75 0 0 0-1.06 1.06L6.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06L8 9.06l2.72 2.72a.75.75 0 1 0 1.06-1.06L9.06 8l2.72-2.72a.75.75 0 0 0-1.06-1.06L8 6.94 5.28 4.22Z" />
-  </svg>
-);
+const XIcon: Component = () => <Icon name="close" />;
 
 const rowState = (s: PingStatus): "ok" | "warn" | "error" => {
   switch (s) {
@@ -157,9 +123,7 @@ const PingModal: Component<Props> = (props) => {
                   aria-label="Close ping details"
                   title="Close (Esc)"
                   onClick={() => setOpen(false)}
-                >
-                  ✕
-                </button>
+                ><Icon name="close" /></button>
               </header>
               <div class="security-modal-body">
                 <Show when={error()}>

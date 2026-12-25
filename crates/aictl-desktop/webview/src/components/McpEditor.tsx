@@ -3,6 +3,7 @@ import type { Component } from "solid-js";
 
 import { ipc } from "../lib/ipc";
 import { Dropdown } from "./Dropdown";
+import Icon from "./Icon";
 
 interface Props {
   /// Names of currently-configured servers — surfaced for the
@@ -161,9 +162,7 @@ const McpEditor: Component<Props> = (props) => {
             aria-label="Close new-mcp-server dialog"
             title="Close (Esc)"
             onClick={props.onClose}
-          >
-            ✕
-          </button>
+          ><Icon name="close" /></button>
         </header>
         <div class="editor-modal-body">
           <Show when={error()}>

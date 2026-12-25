@@ -29,8 +29,9 @@ Chart.register(...registerables);
 import type { Message } from "../App";
 import { ipc } from "../lib/ipc";
 import { renderMarkdown } from "../lib/markdown";
+import { iconSvg } from "./Icon";
 
-const COPY_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.5 3.5A1.5 1.5 0 0 1 7 2h2.879a1.5 1.5 0 0 1 1.06.44l2.122 2.12a1.5 1.5 0 0 1 .439 1.061V9.5A1.5 1.5 0 0 1 12 11V8.621a3 3 0 0 0-.879-2.121L9 4.379A3 3 0 0 0 6.879 3.5H5.5Z" /><path d="M4 5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 4 14h5a1.5 1.5 0 0 0 1.5-1.5V8.621a1.5 1.5 0 0 0-.44-1.06L7.94 5.439A1.5 1.5 0 0 0 6.878 5H4Z" /></svg>`;
+const COPY_ICON = iconSvg("copy", 14);
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -200,7 +201,7 @@ interface ViewMapData {
 // Inline SVG icon for the in-map layer switcher. Inlined instead of
 // pulled from a font/CDN so the button works under the current CSP
 // without further allowlisting.
-const LAYERS_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M11.644 1.59a.75.75 0 0 1 .712 0l9.75 5.25a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.712 0l-9.75-5.25a.75.75 0 0 1 0-1.32l9.75-5.25Z" /><path d="m3.265 10.602 7.668 4.129a2.25 2.25 0 0 0 2.134 0l7.668-4.13 1.37.739a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.71 0l-9.75-5.25a.75.75 0 0 1 0-1.32l1.37-.738Z" /><path d="m10.933 19.231-7.668-4.13-1.37.739a.75.75 0 0 0 0 1.32l9.75 5.25c.221.12.489.12.71 0l9.75-5.25a.75.75 0 0 0 0-1.32l-1.37-.738-7.668 4.13a2.25 2.25 0 0 1-2.134-.001Z" /></svg>`;
+const LAYERS_ICON = iconSvg("layers");
 
 // Leaflet renders popup content as raw HTML. Pin labels and
 // descriptions originate in tool input authored by the model, so
@@ -256,14 +257,14 @@ interface DrawChartData {
 // matches a "primary -> warm -> cool" rotation so two-series charts
 // (the common case) get the highest-contrast pair first.
 const CHART_PALETTE = [
-  "#5ed3f3", // cyan (matches dark-theme --accent)
-  "#ef4444", // red
-  "#f4c145", // yellow
-  "#10b981", // green
-  "#a855f7", // purple
-  "#ec4899", // pink
-  "#fb923c", // orange
-  "#06b6d4", // teal
+  "#0891b2", // cyan (the light-theme --accent)
+  "#e11d48", // red
+  "#d97706", // amber
+  "#059669", // green
+  "#7c3aed", // purple
+  "#db2777", // pink
+  "#ea580c", // orange
+  "#4f46e5", // indigo
 ];
 
 function isChartKind(s: unknown): s is ChartKind {
@@ -354,9 +355,9 @@ function readChartTheme(): { text: string; grid: string; tooltipBg: string } {
     typeof window === "undefined"
       ? null
       : window.getComputedStyle(document.documentElement);
-  const fg = cs?.getPropertyValue("--fg").trim() || "#e6e6e6";
-  const border = cs?.getPropertyValue("--border").trim() || "rgba(255,255,255,0.1)";
-  const bg = cs?.getPropertyValue("--bg").trim() || "#0a0a0a";
+  const fg = cs?.getPropertyValue("--fg").trim() || "#ededef";
+  const border = cs?.getPropertyValue("--border").trim() || "#2a2a2e";
+  const bg = cs?.getPropertyValue("--bg").trim() || "#161618";
   return { text: fg, grid: border, tooltipBg: bg };
 }
 
@@ -493,7 +494,7 @@ const Chat: Component<Props> = (props) => {
       <Show when={props.streaming}>
         <div class="message" data-role="assistant">
           <div class="meta">
-            assistant · streaming
+            Writing
             <LoadingDots />
           </div>
           <For each={streamingSegments()}>
@@ -515,8 +516,10 @@ const Chat: Component<Props> = (props) => {
       </Show>
       <Show when={props.busy && !props.streaming}>
         <div class="message" data-role="assistant">
-          <div class="meta">working…</div>
-          <LoadingDots />
+          <div class="meta">
+            Working
+            <LoadingDots />
+          </div>
         </div>
       </Show>
     </div>
@@ -528,7 +531,7 @@ const MessageView: Component<{ msg: Message }> = (props) => {
     case "user":
       return (
         <div class="message" data-role="user">
-          <div class="meta">you</div>
+          <div class="sr-only">You</div>
           <div class="body">{props.msg.text}</div>
         </div>
       );
@@ -540,7 +543,7 @@ const MessageView: Component<{ msg: Message }> = (props) => {
     case "reasoning":
       return (
         <div class="message" data-role="assistant">
-          <div class="meta">reasoning</div>
+          <div class="meta">Reasoning</div>
           <div class="body" style={{ color: "var(--fg-soft)" }}>
             {props.msg.text}
           </div>
@@ -557,7 +560,7 @@ const MessageView: Component<{ msg: Message }> = (props) => {
       const diff = parseFileDiffInput(tool, input);
       return (
         <div class="tool-callout">
-          <span class="tag">tool · {tool}</span>
+          <span class="tag">{tool}</span>
           {diff ? (
             <EditFilePreview diff={diff} />
           ) : (
@@ -590,7 +593,7 @@ const MessageView: Component<{ msg: Message }> = (props) => {
       return (
         <div class="message" data-role="error">
           <div class="meta" style={{ color: "var(--danger)" }}>
-            error
+            Error
           </div>
           <div class="body" style={{ color: "var(--danger)" }}>
             {props.msg.text}
@@ -600,8 +603,8 @@ const MessageView: Component<{ msg: Message }> = (props) => {
     case "warning":
       return (
         <div class="message" data-role="warning">
-          <div class="meta" style={{ color: "var(--accent)" }}>
-            warning
+          <div class="meta" style={{ color: "var(--warning)" }}>
+            Warning
           </div>
           <div class="body" style={{ color: "var(--fg-soft)" }}>
             {props.msg.text}
@@ -622,8 +625,8 @@ const MessageView: Component<{ msg: Message }> = (props) => {
 // workflow without competing with the chat content for attention.
 const PHASE_COLOURS: Record<string, string> = {
   explore: "#94a3b8", // slate — investigating, no commitment yet
-  plan: "#5ed3f3",    // cyan — designing the change
-  code: "#f4c145",    // amber — actively modifying files
+  plan: "#0891b2",    // cyan — designing the change
+  code: "#d97706",    // amber — actively modifying files
   review: "#a855f7",  // purple — checking the diff / linter
   test: "#10b981",    // green — verifying the change works
 };
@@ -680,7 +683,7 @@ const AssistantMessage: Component<{ text: string }> = (props) => {
 
   return (
     <div class="message" data-role="assistant">
-      <div class="meta">assistant</div>
+      <div class="sr-only">Assistant</div>
       <div ref={segmentsRef}>
         <For each={segments()}>
           {(seg) => (

@@ -207,7 +207,7 @@ crates/aictl-desktop/
 ├── tauri.conf.json           # Tauri v2 app config
 ├── build.rs                  # tauri_build::build()
 ├── capabilities/default.json # webview permissions (dialog, clipboard, …)
-├── icons/icon.png            # placeholder; replace before release
+├── icons/{icon.png,icon.icns} # artwork 824px inside 1024px, the macOS grid
 ├── src/
 │   ├── main.rs               # macOS bin guard
 │   ├── lib.rs                # Tauri builder + plugin wiring
@@ -229,5 +229,5 @@ crates/aictl-desktop/
         │               FilePane,EditorPane,ConfirmDelete,Settings,Toolbar,
         │               UpdateModal,ContextDetails,AgentEditor,SkillEditor,
         │               McpEditor,CreatePrompt,ProviderSetup}.tsx
-        └── styles/{tokens.css,components.css}
+        └── styles/{tokens.css,shell.css,components.css}
 ```

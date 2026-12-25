@@ -17,10 +17,10 @@ const shortId = (id: string): string => id.slice(0, 8);
 
 const Toolbar: Component<Props> = (props) => {
   const labelText = () => {
-    if (props.activeSession.incognito) return "incognito";
+    if (props.activeSession.incognito) return "Incognito";
     if (props.activeSession.name) return props.activeSession.name;
     if (props.activeSession.id) return shortId(props.activeSession.id);
-    return "new session";
+    return "New session";
   };
 
   // Disable transcript-mutating buttons while a turn is in flight to
@@ -31,12 +31,13 @@ const Toolbar: Component<Props> = (props) => {
   return (
     <div class="chat-toolbar">
       <div class="chat-toolbar-meta">
-        <span class="chat-toolbar-label">session</span>
         <span class="chat-toolbar-id" data-incognito={String(props.activeSession.incognito)}>
           {labelText()}
         </span>
         <Show when={props.messageCount > 0}>
-          <span class="chat-toolbar-count">{props.messageCount} msg</span>
+          <span class="chat-toolbar-count">
+            {props.messageCount} {props.messageCount === 1 ? "message" : "messages"}
+          </span>
         </Show>
       </div>
       <div class="chat-toolbar-actions">

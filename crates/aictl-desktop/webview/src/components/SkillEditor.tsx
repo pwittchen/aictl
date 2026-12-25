@@ -2,6 +2,7 @@ import { Show, createSignal, onCleanup, onMount } from "solid-js";
 import type { Component } from "solid-js";
 
 import { ipc } from "../lib/ipc";
+import Icon from "./Icon";
 
 interface Props {
   /// Names of currently-installed skills — used to surface the
@@ -124,9 +125,7 @@ const SkillEditor: Component<Props> = (props) => {
             aria-label="Close new-skill dialog"
             title="Close (Esc)"
             onClick={props.onClose}
-          >
-            ✕
-          </button>
+          ><Icon name="close" /></button>
         </header>
         <nav class="editor-modal-tabs">
           <button

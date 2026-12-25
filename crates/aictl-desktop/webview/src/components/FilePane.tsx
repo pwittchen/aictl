@@ -4,6 +4,7 @@ import { For, Show, createEffect, createSignal, onCleanup } from "solid-js";
 import { ipc, type TreeEntry } from "../lib/ipc";
 import ConfirmDelete from "./ConfirmDelete";
 import CreatePrompt from "./CreatePrompt";
+import Icon from "./Icon";
 
 interface Props {
   /// Bumps when the workspace path changes — used to invalidate the
@@ -254,7 +255,7 @@ const FilePane: Component<Props> = (props) => {
   return (
     <aside class="file-pane" aria-label="Workspace files">
       <header class="file-pane-header">
-        <span class="file-pane-title">Workspace Files</span>
+        <span class="file-pane-title">Files</span>
         <span class="file-pane-header-actions">
           <button
             type="button"
@@ -263,16 +264,7 @@ const FilePane: Component<Props> = (props) => {
             title="New file"
             onClick={() => beginCreate("file")}
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 16 16"
-              fill="currentColor"
-              width="14"
-              height="14"
-              aria-hidden="true"
-            >
-              <path d="M8.75 3.75a.75.75 0 0 0-1.5 0v3.5h-3.5a.75.75 0 0 0 0 1.5h3.5v3.5a.75.75 0 0 0 1.5 0v-3.5h3.5a.75.75 0 0 0 0-1.5h-3.5v-3.5Z" />
-            </svg>
+            <Icon name="newFile" />
           </button>
           <button
             type="button"
@@ -281,17 +273,7 @@ const FilePane: Component<Props> = (props) => {
             title="Upload file from disk"
             onClick={() => void uploadFile()}
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 16 16"
-              fill="currentColor"
-              width="14"
-              height="14"
-              aria-hidden="true"
-            >
-              <path d="M7.25 10.25a.75.75 0 0 0 1.5 0V4.56l2.22 2.22a.75.75 0 1 0 1.06-1.06l-3.5-3.5a.75.75 0 0 0-1.06 0l-3.5 3.5a.75.75 0 0 0 1.06 1.06l2.22-2.22v5.69Z" />
-              <path d="M3.5 9.75a.75.75 0 0 0-1.5 0v1.5A2.75 2.75 0 0 0 4.75 14h6.5A2.75 2.75 0 0 0 14 11.25v-1.5a.75.75 0 0 0-1.5 0v1.5c0 .69-.56 1.25-1.25 1.25h-6.5c-.69 0-1.25-.56-1.25-1.25v-1.5Z" />
-            </svg>
+            <Icon name="upload" />
           </button>
           <button
             type="button"
@@ -300,20 +282,7 @@ const FilePane: Component<Props> = (props) => {
             title="New directory"
             onClick={() => beginCreate("dir")}
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 16 16"
-              fill="currentColor"
-              width="14"
-              height="14"
-              aria-hidden="true"
-            >
-              <path
-                fill-rule="evenodd"
-                clip-rule="evenodd"
-                d="M3.5 2A1.5 1.5 0 0 0 2 3.5v9A1.5 1.5 0 0 0 3.5 14h9a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 12.5 4H9.621a1.5 1.5 0 0 1-1.06-.44L7.439 2.44A1.5 1.5 0 0 0 6.38 2H3.5ZM8 6a.75.75 0 0 1 .75.75v1.5h1.5a.75.75 0 0 1 0 1.5h-1.5v1.5a.75.75 0 0 1-1.5 0v-1.5h-1.5a.75.75 0 0 1 0-1.5h1.5v-1.5A.75.75 0 0 1 8 6Z"
-              />
-            </svg>
+            <Icon name="newFolder" />
           </button>
         </span>
         <button
@@ -322,9 +291,7 @@ const FilePane: Component<Props> = (props) => {
           aria-label="Close file pane"
           title="Close (⌘.)"
           onClick={props.onClose}
-        >
-          ✕
-        </button>
+        ><Icon name="close" /></button>
       </header>
       <section class="file-pane-tree" aria-label="Workspace tree">
         <Show when={treeError()}>
@@ -442,11 +409,15 @@ const TreeNode: Component<TreeNodeProps> = (props) => {
                   props.onToggleDir(props.rel);
                 }}
               >
-                <span class="tree-caret" aria-hidden="true">
-                  {isOpen() ? "▾" : "▸"}
+                <span
+                  class="tree-caret"
+                  data-open={String(isOpen())}
+                  aria-hidden="true"
+                >
+                  <Icon name="chevron" size={12} />
                 </span>
                 <span class="tree-icon tree-icon-folder" aria-hidden="true">
-                  <FolderIcon open={isOpen()} />
+                  <Icon name="folder" size={14} />
                 </span>
                 <span class="tree-label">{props.name}</span>
               </button>
@@ -549,7 +520,7 @@ const TreeNode: Component<TreeNodeProps> = (props) => {
                           >
                             <span class="tree-caret" aria-hidden="true" />
                             <span class="tree-icon tree-icon-file" aria-hidden="true">
-                              <FileIcon />
+                              <Icon name="file" size={14} />
                             </span>
                             <span class="tree-label">{entry.name}</span>
                           </button>
@@ -595,54 +566,6 @@ const TreeNode: Component<TreeNodeProps> = (props) => {
     </div>
   );
 };
-
-/// Folder glyphs — the same pair the titlebar's file-pane toggle uses,
-/// so an expanded directory in the tree visually echoes the open-folder
-/// icon up top and a collapsed one mirrors the closed-folder state.
-/// Wrapped in `<Show>` because a bare ternary inside a SolidJS component
-/// body is evaluated once at creation and would never re-render when
-/// the `open` prop flipped.
-const FolderIcon: Component<{ open: boolean }> = (props) => (
-  <Show
-    when={props.open}
-    fallback={
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 16 16"
-        fill="currentColor"
-        width="13"
-        height="13"
-        aria-hidden="true"
-      >
-        <path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h2.879a1.5 1.5 0 0 1 1.06.44l1.122 1.12A1.5 1.5 0 0 0 9.62 4H12.5A1.5 1.5 0 0 1 14 5.5v1.401a2.986 2.986 0 0 0-1.5-.401h-9c-.546 0-1.059.146-1.5.401V3.5ZM2 9.5v3A1.5 1.5 0 0 0 3.5 14h9a1.5 1.5 0 0 0 1.5-1.5v-3A1.5 1.5 0 0 0 12.5 8h-9A1.5 1.5 0 0 0 2 9.5Z" />
-      </svg>
-    }
-  >
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 16 16"
-      fill="currentColor"
-      width="13"
-      height="13"
-      aria-hidden="true"
-    >
-      <path d="M3 3.5A1.5 1.5 0 0 1 4.5 2h1.879a1.5 1.5 0 0 1 1.06.44l1.122 1.12A1.5 1.5 0 0 0 9.62 4H11.5A1.5 1.5 0 0 1 13 5.5v1H3v-3ZM3.081 8a1.5 1.5 0 0 0-1.423 1.974l1 3A1.5 1.5 0 0 0 4.081 14h7.838a1.5 1.5 0 0 0 1.423-1.026l1-3A1.5 1.5 0 0 0 12.919 8H3.081Z" />
-    </svg>
-  </Show>
-);
-
-const FileIcon: Component = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 16 16"
-    fill="currentColor"
-    width="13"
-    height="13"
-    aria-hidden="true"
-  >
-    <path d="M2.5 3.5A1.5 1.5 0 0 1 4 2h4.879a1.5 1.5 0 0 1 1.06.44l3.122 3.12a1.5 1.5 0 0 1 .439 1.061V12.5A1.5 1.5 0 0 1 12 14H4a1.5 1.5 0 0 1-1.5-1.5v-9Z" />
-  </svg>
-);
 
 interface RenameInputProps {
   value: string;
@@ -701,20 +624,7 @@ const EditAction: Component<EditActionProps> = (props) => (
       props.onClick();
     }}
   >
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 16 16"
-      fill="currentColor"
-      width="14"
-      height="14"
-      aria-hidden="true"
-    >
-      <path
-        fill-rule="evenodd"
-        clip-rule="evenodd"
-        d="M11.013 2.513a1.75 1.75 0 0 1 2.475 2.474L6.226 12.25a2.751 2.751 0 0 1-.892.596l-2.047.848a.75.75 0 0 1-.98-.98l.848-2.047a2.75 2.75 0 0 1 .596-.892l7.262-7.261Z"
-      />
-    </svg>
+    <Icon name="pencil" size={14} />
   </button>
 );
 
@@ -735,20 +645,7 @@ const TrashAction: Component<TrashProps> = (props) => (
       props.onClick();
     }}
   >
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 16 16"
-      fill="currentColor"
-      width="14"
-      height="14"
-      aria-hidden="true"
-    >
-      <path
-        fill-rule="evenodd"
-        clip-rule="evenodd"
-        d="M5 3.25V4H2.75a.75.75 0 0 0 0 1.5h.3l.815 8.15A1.5 1.5 0 0 0 5.357 15h5.285a1.5 1.5 0 0 0 1.493-1.35l.815-8.15h.3a.75.75 0 0 0 0-1.5H11v-.75A2.25 2.25 0 0 0 8.75 1h-1.5A2.25 2.25 0 0 0 5 3.25Zm2.25-.75a.75.75 0 0 0-.75.75V4h3v-.75a.75.75 0 0 0-.75-.75h-1.5ZM6.05 6a.75.75 0 0 1 .787.713l.275 5.5a.75.75 0 0 1-1.498.075l-.275-5.5A.75.75 0 0 1 6.05 6Zm3.9 0a.75.75 0 0 1 .712.787l-.275 5.5a.75.75 0 0 1-1.498-.075l.275-5.5a.75.75 0 0 1 .786-.711Z"
-      />
-    </svg>
+    <Icon name="trash" size={14} />
   </button>
 );
 

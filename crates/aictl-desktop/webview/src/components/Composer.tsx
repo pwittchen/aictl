@@ -24,6 +24,7 @@ import SecurityShield, {
   type ShieldState,
 } from "./SecurityShield";
 import VoiceModal from "./VoiceModal";
+import Icon from "./Icon";
 
 interface Props {
   disabled: boolean;
@@ -864,7 +865,7 @@ const Composer: Component<Props> = (props) => {
       <textarea
         ref={(el) => (textareaRef = el)}
         placeholder={
-          props.disabled ? "Pick a workspace to start chatting…" : "Type a message"
+          props.disabled ? "Waiting for the answer…" : "Type a message"
         }
         value={text()}
         disabled={props.disabled}
@@ -884,8 +885,9 @@ const Composer: Component<Props> = (props) => {
             onClick={toggleModelMenu}
           >
             <span class="model-picker-label">
-              {props.activeModel.model ?? "select model…"}
+              {props.activeModel.model ?? "Select model"}
             </span>
+            <Icon name="chevron" size={12} />
           </button>
           <Show when={modelMenuOpen()}>
             <div
@@ -897,7 +899,7 @@ const Composer: Component<Props> = (props) => {
                 <input
                   type="text"
                   class="model-menu-search-input"
-                  placeholder="search models…"
+                  placeholder="Search models"
                   value={modelQuery()}
                   ref={(el) => (modelSearchRef = el)}
                   onInput={(e) => setModelQuery(e.currentTarget.value)}
@@ -924,8 +926,8 @@ const Composer: Component<Props> = (props) => {
                     <Show when={!pickerError()}>
                       <div class="skill-menu-empty">
                         {groups().length === 0
-                          ? "no models available"
-                          : "no matches"}
+                          ? "No models available"
+                          : "No matches"}
                       </div>
                     </Show>
                   }
@@ -997,14 +999,7 @@ const Composer: Component<Props> = (props) => {
           }
           onClick={toggleAgentMenu}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M15.98 1.804a1 1 0 0 0-1.96 0l-.24 1.192a1 1 0 0 1-.784.785l-1.192.238a1 1 0 0 0 0 1.962l1.192.238a1 1 0 0 1 .785.785l.238 1.192a1 1 0 0 0 1.962 0l.238-1.192a1 1 0 0 1 .785-.785l1.192-.238a1 1 0 0 0 0-1.962l-1.192-.238a1 1 0 0 1-.785-.785l-.238-1.192ZM6.949 5.684a1 1 0 0 0-1.898 0l-.683 2.051a1 1 0 0 1-.633.633l-2.051.683a1 1 0 0 0 0 1.898l2.051.684a1 1 0 0 1 .633.632l.683 2.051a1 1 0 0 0 1.898 0l.683-2.051a1 1 0 0 1 .633-.633l2.051-.683a1 1 0 0 0 0-1.898l-2.051-.683a1 1 0 0 1-.633-.633L6.95 5.684ZM13.949 13.684a1 1 0 0 0-1.898 0l-.184.551a1 1 0 0 1-.632.633l-.551.183a1 1 0 0 0 0 1.898l.551.183a1 1 0 0 1 .633.633l.183.551a1 1 0 0 0 1.898 0l.184-.551a1 1 0 0 1 .632-.633l.551-.183a1 1 0 0 0 0-1.898l-.551-.184a1 1 0 0 1-.633-.632l-.183-.551Z" />
-          </svg>
+          <Icon name="agent" />
         </button>
         <Show when={agentMenuOpen()}>
           <div
@@ -1013,7 +1008,7 @@ const Composer: Component<Props> = (props) => {
             ref={(el) => (agentMenuRef = el)}
           >
             <div class="skill-menu-header">
-              <span>agents</span>
+              <span>Agents</span>
               <Show when={props.loadedAgent}>
                 <button
                   type="button"
@@ -1031,7 +1026,7 @@ const Composer: Component<Props> = (props) => {
               when={agentList().length > 0}
               fallback={
                 <Show when={!agentError()}>
-                  <div class="skill-menu-empty">no agents installed</div>
+                  <div class="skill-menu-empty">No agents installed</div>
                 </Show>
               }
             >
@@ -1094,14 +1089,7 @@ const Composer: Component<Props> = (props) => {
           }
           onClick={toggleSkillMenu}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M11.983 1.907a.75.75 0 0 0-1.292-.657l-8.5 9.5A.75.75 0 0 0 2.75 12h6.572l-1.305 6.093a.75.75 0 0 0 1.292.657l8.5-9.5A.75.75 0 0 0 17.25 8h-6.572l1.305-6.093Z" />
-          </svg>
+          <Icon name="skill" />
         </button>
         <Show when={skillMenuOpen()}>
           <div
@@ -1110,7 +1098,7 @@ const Composer: Component<Props> = (props) => {
             ref={(el) => (skillMenuRef = el)}
           >
             <div class="skill-menu-header">
-              <span>skills</span>
+              <span>Skills</span>
               <Show when={props.loadedSkill}>
                 <button
                   type="button"
@@ -1128,7 +1116,7 @@ const Composer: Component<Props> = (props) => {
               when={skillList().length > 0}
               fallback={
                 <Show when={!skillError()}>
-                  <div class="skill-menu-empty">no skills installed</div>
+                  <div class="skill-menu-empty">No skills installed</div>
                 </Show>
               }
             >
@@ -1188,18 +1176,7 @@ const Composer: Component<Props> = (props) => {
           }
           onClick={() => void toggleMcp()}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 16 17"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              fill-rule="evenodd"
-              d="m14.557 8.468l-.055.054l-5.804 5.691a.183.183 0 0 0-.003.259l.003.003l1.192 1.17a.55.55 0 0 1 .011.776l-.01.01a.575.575 0 0 1-.803 0l-1.192-1.168a1.28 1.28 0 0 1 0-1.836l5.805-5.692a1.647 1.647 0 0 0 .031-2.328l-.031-.032l-.034-.032a1.725 1.725 0 0 0-2.405-.002l-4.781 4.69h-.002l-.065.065a.575.575 0 0 1-.803 0a.55.55 0 0 1-.01-.776l.01-.01l4.849-4.756c.65-.636.663-1.678.027-2.329l-.029-.03a1.725 1.725 0 0 0-2.407 0L1.635 8.489a.575.575 0 0 1-.802 0a.55.55 0 0 1-.011-.776l.011-.01L7.25 1.407a2.875 2.875 0 0 1 4.01 0c.63.613.929 1.49.803 2.36c.88-.125 1.77.166 2.406.787l.034.033a2.743 2.743 0 0 1 .053 3.88m-1.691-1.553a.55.55 0 0 0 .01-.776l-.01-.01a.575.575 0 0 0-.803 0l-4.746 4.654a1.725 1.725 0 0 1-2.407 0a1.647 1.647 0 0 1 0-2.36l4.747-4.655a.55.55 0 0 0 .011-.776l-.011-.01a.575.575 0 0 0-.803 0L4.108 7.635a2.743 2.743 0 0 0 0 3.933a2.876 2.876 0 0 0 4.011 0z"
-              clip-rule="evenodd"
-            />
-          </svg>
+          <Icon name="mcp" />
         </button>
         <Show when={mcpFlash()}>
           {(msg) => (
@@ -1228,14 +1205,7 @@ const Composer: Component<Props> = (props) => {
           }
           onClick={() => void togglePlugins()}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 16 16"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M8.372 1.349a.75.75 0 0 0-.744 0l-4.81 2.748L8 7.131l5.182-3.034-4.81-2.748ZM14 5.357 8.75 8.43v6.005l4.872-2.784A.75.75 0 0 0 14 11V5.357ZM7.25 14.435V8.43L2 5.357V11c0 .27.144.518.378.651l4.872 2.784Z" />
-          </svg>
+          <Icon name="plug" />
         </button>
         <Show when={pluginsFlash()}>
           {(msg) => (
@@ -1268,19 +1238,7 @@ const Composer: Component<Props> = (props) => {
           }
           onClick={() => void toggleTools()}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 16 16"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              fill-rule="evenodd"
-              d="M15 4.5A3.5 3.5 0 0 1 11.435 8c-.99-.019-2.093.132-2.7.913l-4.13 5.31a2.015 2.015 0 1 1-2.827-2.828l5.309-4.13c.78-.607.932-1.71.914-2.7L8 4.5a3.5 3.5 0 0 1 4.477-3.362c.325.094.39.497.15.736L10.6 3.902a.48.48 0 0 0-.033.653c.271.314.565.608.879.879a.48.48 0 0 0 .653-.033l2.027-2.027c.239-.24.642-.175.736.15.09.31.138.637.138.976ZM3.75 13a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"
-              clip-rule="evenodd"
-            />
-            <path d="M11.5 9.5c.313 0 .62-.029.917-.084l1.962 1.962a2.121 2.121 0 0 1-3 3l-2.81-2.81 1.35-1.734c.05-.064.158-.158.426-.233.278-.078.639-.11 1.062-.102l.093.001ZM5 4l1.446 1.445a2.256 2.256 0 0 1-.047.21c-.075.268-.169.377-.233.427l-.61.474L4 5H2.655a.25.25 0 0 1-.224-.139l-1.35-2.7a.25.25 0 0 1 .047-.289l.745-.745a.25.25 0 0 1 .289-.047l2.7 1.35A.25.25 0 0 1 5 2.654V4Z" />
-          </svg>
+          <Icon name="tools" />
         </button>
         <Show when={toolsFlash()}>
           {(msg) => (
@@ -1315,18 +1273,7 @@ const Composer: Component<Props> = (props) => {
           }
           onClick={() => void toggleImage()}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 16 16"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              fill-rule="evenodd"
-              d="M2 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4Zm10.5 5.707a.5.5 0 0 0-.146-.353l-1-1a.5.5 0 0 0-.708 0L9.354 9.646a.5.5 0 0 1-.708 0L6.354 7.354a.5.5 0 0 0-.708 0l-2 2a.5.5 0 0 0-.146.353V12a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5V9.707ZM12 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"
-              clip-rule="evenodd"
-            />
-          </svg>
+          <Icon name="image" />
         </button>
         <Show when={imageFlash()}>
           {(msg) => (
@@ -1361,18 +1308,7 @@ const Composer: Component<Props> = (props) => {
           }
           onClick={() => void toggleLocation()}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 16 16"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              fill-rule="evenodd"
-              d="m7.539 14.841.003.003.002.002a.755.755 0 0 0 .912 0l.002-.002.003-.003.012-.009a5.57 5.57 0 0 0 .19-.153 15.588 15.588 0 0 0 2.046-2.082c1.101-1.362 2.291-3.342 2.291-5.597A5 5 0 0 0 3 7c0 2.255 1.19 4.235 2.292 5.597a15.591 15.591 0 0 0 2.046 2.082 8.916 8.916 0 0 0 .189.153l.012.01ZM8 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"
-              clip-rule="evenodd"
-            />
-          </svg>
+          <Icon name="pin" />
         </button>
         <Show when={locationFlash()}>
           {(msg) => (
@@ -1407,18 +1343,7 @@ const Composer: Component<Props> = (props) => {
           }
           onClick={() => void toggleWeb()}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 16 16"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              fill-rule="evenodd"
-              d="M3.757 4.5c.18.217.376.42.586.608.153-.61.354-1.175.596-1.678A5.53 5.53 0 0 0 3.757 4.5ZM8 1a6.994 6.994 0 0 0-7 7 7 7 0 1 0 7-7Zm0 1.5c-.476 0-1.091.386-1.633 1.427-.293.564-.531 1.267-.683 2.063A5.48 5.48 0 0 0 8 6.5a5.48 5.48 0 0 0 2.316-.51c-.152-.796-.39-1.499-.683-2.063C9.09 2.886 8.476 2.5 8 2.5Zm3.657 2.608a8.823 8.823 0 0 0-.596-1.678c.444.298.842.659 1.182 1.07-.18.217-.376.42-.586.608Zm-1.166 2.436A6.983 6.983 0 0 1 8 8a6.983 6.983 0 0 1-2.49-.456 10.703 10.703 0 0 0 .202 2.6c.72.231 1.49.356 2.288.356.798 0 1.568-.125 2.29-.356a10.705 10.705 0 0 0 .2-2.6Zm1.433 1.85a12.652 12.652 0 0 0 .018-2.609c.405-.276.78-.594 1.117-.947a5.48 5.48 0 0 1 .44 2.262 7.536 7.536 0 0 1-1.575 1.293Zm-2.172 2.435a9.046 9.046 0 0 1-3.504 0c.039.084.078.166.12.244C6.907 13.114 7.523 13.5 8 13.5s1.091-.386 1.633-1.427c.04-.078.08-.16.12-.244Zm1.31.74a8.5 8.5 0 0 0 .492-1.298c.457-.197.893-.43 1.307-.696a5.526 5.526 0 0 1-1.8 1.995Zm-6.123 0a8.507 8.507 0 0 1-.493-1.298 8.985 8.985 0 0 1-1.307-.696 5.526 5.526 0 0 0 1.8 1.995ZM2.5 8.1c.463.5.993.935 1.575 1.293a12.652 12.652 0 0 1-.018-2.608 7.037 7.037 0 0 1-1.117-.947 5.48 5.48 0 0 0-.44 2.262Z"
-              clip-rule="evenodd"
-            />
-          </svg>
+          <Icon name="globe" />
         </button>
         <Show when={webFlash()}>
           {(msg) => (
@@ -1447,14 +1372,7 @@ const Composer: Component<Props> = (props) => {
           }
           onClick={() => void toggleMemory()}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M5.566 4.657A4.505 4.505 0 0 1 6.75 4.5h10.5c.41 0 .806.055 1.183.157A3 3 0 0 0 15.75 3h-7.5a3 3 0 0 0-2.684 1.657ZM2.25 12a3 3 0 0 1 3-3h13.5a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3v-6ZM5.25 7.5c-.41 0-.806.055-1.184.157A3 3 0 0 1 6.75 6h10.5a3 3 0 0 1 2.683 1.657A4.505 4.505 0 0 0 18.75 7.5H5.25Z" />
-          </svg>
+          <Icon name="brain" />
         </button>
         <Show when={memoryFlash()}>
           {(msg) => (
@@ -1483,18 +1401,7 @@ const Composer: Component<Props> = (props) => {
           }
           onClick={() => void toggleCodingAgent()}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 16 16"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              fill-rule="evenodd"
-              d="M2 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4Zm4.78 1.97a.75.75 0 0 1 0 1.06L5.81 8l.97.97a.75.75 0 1 1-1.06 1.06l-1.5-1.5a.75.75 0 0 1 0-1.06l1.5-1.5a.75.75 0 0 1 1.06 0Zm2.44 1.06a.75.75 0 0 1 1.06-1.06l1.5 1.5a.75.75 0 0 1 0 1.06l-1.5 1.5a.75.75 0 1 1-1.06-1.06l.97-.97-.97-.97Z"
-              clip-rule="evenodd"
-            />
-          </svg>
+          <Icon name="code" />
         </button>
         <Show when={codingAgentFlash()}>
           {(msg) => (
@@ -1525,18 +1432,7 @@ const Composer: Component<Props> = (props) => {
           }
           onClick={toggleAutoAccept}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              fill-rule="evenodd"
-              d="M10 4.5c1.215 0 2.417.055 3.604.162a.68.68 0 0 1 .615.597c.124 1.038.208 2.088.25 3.15l-1.689-1.69a.75.75 0 0 0-1.06 1.061l2.999 3a.75.75 0 0 0 1.06 0l3.001-3a.75.75 0 1 0-1.06-1.06l-1.748 1.747a41.31 41.31 0 0 0-.264-3.386 2.18 2.18 0 0 0-1.97-1.913 41.512 41.512 0 0 0-7.477 0 2.18 2.18 0 0 0-1.969 1.913 41.16 41.16 0 0 0-.16 1.61.75.75 0 1 0 1.495.12c.041-.52.093-1.038.154-1.552a.68.68 0 0 1 .615-.597A40.012 40.012 0 0 1 10 4.5ZM5.281 9.22a.75.75 0 0 0-1.06 0l-3.001 3a.75.75 0 1 0 1.06 1.06l1.748-1.747c.042 1.141.13 2.27.264 3.386a2.18 2.18 0 0 0 1.97 1.913 41.533 41.533 0 0 0 7.477 0 2.18 2.18 0 0 0 1.969-1.913c.064-.534.117-1.071.16-1.61a.75.75 0 1 0-1.495-.12c-.041.52-.093 1.037-.154 1.552a.68.68 0 0 1-.615.597 40.013 40.013 0 0 1-7.208 0 .68.68 0 0 1-.615-.597 39.785 39.785 0 0 1-.25-3.15l1.689 1.69a.75.75 0 0 0 1.06-1.061l-2.999-3Z"
-              clip-rule="evenodd"
-            />
-          </svg>
+          <Icon name="autoAccept" />
         </button>
         <Show when={autoFlash()}>
           {(msg) => (
@@ -1555,15 +1451,7 @@ const Composer: Component<Props> = (props) => {
           title="voice → text (whisper, on-device) — ⌘⇧M"
           onClick={() => void openVoiceModal()}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 16 16"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M8 1a2 2 0 0 0-2 2v4a2 2 0 1 0 4 0V3a2 2 0 0 0-2-2Z" />
-            <path d="M4.5 7A.75.75 0 0 0 3 7a5.001 5.001 0 0 0 4.25 4.944V13.5h-1.5a.75.75 0 0 0 0 1.5h4.5a.75.75 0 0 0 0-1.5h-1.5v-1.556A5.001 5.001 0 0 0 13 7a.75.75 0 0 0-1.5 0 3.5 3.5 0 1 1-7 0Z" />
-          </svg>
+          <Icon name="mic" />
         </button>
         <button
           type="button"
@@ -1573,21 +1461,7 @@ const Composer: Component<Props> = (props) => {
           title="send message — ⌘↵"
           onClick={submit}
         >
-          <kbd>
-            ⌘
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 16 16"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                fill-rule="evenodd"
-                d="M13.25 2a.75.75 0 0 0-.75.75v6.5H4.56l.97-.97a.75.75 0 0 0-1.06-1.06L2.22 9.47a.75.75 0 0 0 0 1.06l2.25 2.25a.75.75 0 0 0 1.06-1.06l-.97-.97h8.69A.75.75 0 0 0 14 10V2.75a.75.75 0 0 0-.75-.75Z"
-                clip-rule="evenodd"
-              />
-            </svg>
-          </kbd>
+          <Icon name="arrowUp" />
         </button>
         <Show when={voiceError()}>
           {(msg) => (

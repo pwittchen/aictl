@@ -54,6 +54,7 @@ import ConfirmDelete from "./ConfirmDelete";
 import { Dropdown } from "./Dropdown";
 import McpEditor from "./McpEditor";
 import SkillEditor from "./SkillEditor";
+import Icon from "./Icon";
 
 // Tauri's clipboard plugin is the happy path on desktop; the navigator
 // fallback covers Vite dev mode where the plugin isn't initialized.
@@ -203,9 +204,7 @@ const Settings: Component<Props> = (props) => {
             aria-label="Close settings"
             title="Close (Esc)"
             onClick={props.onClose}
-          >
-            ✕
-          </button>
+          ><Icon name="close" /></button>
         </header>
         <div class="settings-body">
           <nav class="settings-tabs">
@@ -986,28 +985,10 @@ const KeysTab: Component<KeysTabProps> = (props) => {
             <Show
               when={lockState() === "none"}
               fallback={
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 16 16"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    fill-rule="evenodd"
-                    d="M8 1a3.5 3.5 0 0 0-3.5 3.5V7A1.5 1.5 0 0 0 3 8.5v5A1.5 1.5 0 0 0 4.5 15h7a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 11.5 7V4.5A3.5 3.5 0 0 0 8 1Zm2 6V4.5a2 2 0 1 0-4 0V7h4Z"
-                    clip-rule="evenodd"
-                  />
-                </svg>
+                <Icon name="lock" />
               }
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 16 16"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M11.5 1A3.5 3.5 0 0 0 8 4.5V7H2.5A1.5 1.5 0 0 0 1 8.5v5A1.5 1.5 0 0 0 2.5 15h7a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 9.5 7V4.5a2 2 0 1 1 4 0v1.75a.75.75 0 0 0 1.5 0V4.5A3.5 3.5 0 0 0 11.5 1Z" />
-              </svg>
+              <Icon name="unlock" />
             </Show>
           </span>
         </div>
@@ -1268,7 +1249,7 @@ const KeyEditModal: Component<KeyEditModalProps> = (props) => {
         />
         <div class="actions">
           <button type="button" data-variant="deny" onClick={props.onCancel}>
-            Cancel Esc
+            Cancel <kbd>Esc</kbd>
           </button>
           <button
             type="button"
@@ -1276,7 +1257,7 @@ const KeyEditModal: Component<KeyEditModalProps> = (props) => {
             disabled={props.draft.trim() === ""}
             onClick={props.onSubmit}
           >
-            Save ↩
+            Save <kbd>↩</kbd>
           </button>
         </div>
       </div>
@@ -2574,9 +2555,7 @@ const McpDetailsViewer: Component<{
               aria-label="Close viewer"
               title="Close (Esc)"
               onClick={props.onClose}
-            >
-              ✕
-            </button>
+            ><Icon name="close" /></button>
           </div>
         </header>
         <div class="prompt-viewer-body">
@@ -3125,9 +3104,7 @@ const LocalModelDownloader: Component<LocalModelDownloaderProps> = (props) => {
             aria-label="Close"
             title="Close (Esc)"
             onClick={props.onClose}
-          >
-            ✕
-          </button>
+          ><Icon name="close" /></button>
         </header>
         <div class="editor-modal-body">
           <p class="editor-modal-help">
@@ -3471,9 +3448,7 @@ const HookDetailsViewer: Component<{
               aria-label="Close viewer"
               title="Close (Esc)"
               onClick={props.onClose}
-            >
-              ✕
-            </button>
+            ><Icon name="close" /></button>
           </div>
         </header>
         <div class="prompt-viewer-body">
@@ -3571,9 +3546,7 @@ const PromptViewer: Component<{
               aria-label="Close viewer"
               title="Close (Esc)"
               onClick={props.onClose}
-            >
-              ✕
-            </button>
+            ><Icon name="close" /></button>
           </div>
         </header>
         <div class="prompt-viewer-body">
@@ -4400,9 +4373,7 @@ const MemoryViewer: Component<{
               aria-label="Close viewer"
               title="Close (Esc)"
               onClick={props.onClose}
-            >
-              ✕
-            </button>
+            ><Icon name="close" /></button>
           </div>
         </header>
         <div class="prompt-viewer-body">
@@ -4743,9 +4714,7 @@ const PluginDetailsViewer: Component<{
               aria-label="Close viewer"
               title="Close (Esc)"
               onClick={props.onClose}
-            >
-              ✕
-            </button>
+            ><Icon name="close" /></button>
           </div>
         </header>
         <div class="prompt-viewer-body">
@@ -5074,7 +5043,7 @@ const SessionViewer: Component<{
         </dl>
         <div class="actions">
           <button type="button" data-variant="allow" onClick={props.onClose}>
-            Close Esc
+            Close <kbd>Esc</kbd>
           </button>
         </div>
       </div>
@@ -6231,7 +6200,7 @@ const AppearanceTab: Component = () => {
           />
         </div>
         <p class="settings-hint">
-          Light theme is a higher-contrast variant of the brutalist palette.
+          "Follow system" switches with the macOS appearance.
         </p>
       </div>
 
@@ -6368,23 +6337,14 @@ const AboutTab: Component<AboutTabProps> = (props) => {
         <div class="settings-value settings-control-line">
           <code>{version() ?? "…"}</code>
           <Show when={isLatest()}>
-            <svg
+            <span
               class="about-version-current"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 16 16"
-              fill="currentColor"
-              width="16"
-              height="16"
               role="img"
               aria-label="Up to date — running the latest version"
+              title="Up to date — running the latest version"
             >
-              <title>Up to date — running the latest version</title>
-              <path
-                fill-rule="evenodd"
-                d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14Zm3.844-8.791a.75.75 0 0 0-1.188-.918l-3.7 4.79-1.649-1.833a.75.75 0 1 0-1.114 1.004l2.25 2.5a.75.75 0 0 0 1.15-.043l4.25-5.5Z"
-                clip-rule="evenodd"
-              />
-            </svg>
+              <Icon name="check" />
+            </span>
           </Show>
         </div>
       </div>

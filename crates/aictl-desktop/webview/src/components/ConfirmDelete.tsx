@@ -24,7 +24,7 @@ interface Props {
 /// Centered modal asking the user to confirm a destructive action.
 /// Reuses the `.tool-modal` shell so the visual language matches the
 /// tool-approval prompt and the create-file prompt — same dim backdrop,
-/// same bordered panel, same uppercase-mono header.
+/// same panel, same header.
 const ConfirmDelete: Component<Props> = (props) => {
   // Capture-phase + stopImmediatePropagation so outer dialogs that
   // also listen for Esc on `window` (e.g. the Settings overlay's own
@@ -56,14 +56,14 @@ const ConfirmDelete: Component<Props> = (props) => {
         {props.note ? <div class="confirm-delete-note">{props.note}</div> : null}
         <div class="actions">
           <button type="button" onClick={props.onCancel}>
-            Cancel Esc
+            Cancel <kbd>Esc</kbd>
           </button>
           <button
             type="button"
             data-variant={props.confirmVariant ?? "deny"}
             onClick={props.onConfirm}
           >
-            {props.confirmLabel ?? "Delete"} ↩
+            {props.confirmLabel ?? "Delete"} <kbd>↩</kbd>
           </button>
         </div>
       </div>

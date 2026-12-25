@@ -42,6 +42,7 @@ import { checkUpdate, type UpdateInfo } from "./lib/updater";
 import ProviderSetup, {
   type ProviderSetupTarget,
 } from "./components/ProviderSetup";
+import Icon from "./components/Icon";
 
 export type Message =
   | { kind: "user"; text: string }
@@ -1809,7 +1810,7 @@ const App: Component = () => {
                     }
                   }}
                 >
-                  ×
+                  <Icon name="close" size={12} />
                 </span>
               </button>
             </div>

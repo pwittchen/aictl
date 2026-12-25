@@ -1,1907 +1,661 @@
-/* App shell — title bar + sidebar + chat surface. */
+/*
+ * Everything but the window shell: dialogs, settings, the editor and files
+ * panes, maps. Buttons, fields, dialogs, notes and rows are defined once at
+ * the top for all the places that use them; what follows is each place's own.
+ */
 
-.app {
-  display: grid;
-  grid-template-rows: var(--titlebar-height) 1fr;
-  grid-template-columns:
-    var(--sidebar-width)
-    1fr
-    var(--files-pane-width);
-  grid-template-areas:
-    "titlebar titlebar titlebar"
-    "sidebar  main     files";
-  width: 100%;
-  height: 100%;
-  position: relative;
-}
+/* ---- Buttons ------------------------------------------------------ */
 
-.app[data-sidebar-hidden="true"] {
-  grid-template-columns:
-    0
-    1fr
-    var(--files-pane-width);
-}
-
-.app[data-files-hidden="true"] {
-  grid-template-columns:
-    var(--sidebar-width)
-    1fr
-    0;
-}
-
-.app[data-sidebar-hidden="true"][data-files-hidden="true"] {
-  grid-template-columns: 0 1fr 0;
-}
-
-.app[data-sidebar-hidden="true"] .sidebar {
-  display: none;
-}
-
-.app[data-files-hidden="true"] .file-pane {
-  display: none;
-}
-
-.titlebar {
-  grid-area: titlebar;
-  position: relative;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  user-select: none;
-}
-
-.titlebar .titlebar-drag {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
-
-.titlebar .titlebar-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  /* Right padding matches the chat toolbar's so the Stop button's right
-     border lines up vertically with the Clear/Retry/Undo cluster
-     beneath it. Left padding stays narrower because the brand sits
-     after the macOS traffic-lights gutter, not flush left. */
-  padding: 0 var(--space-5) 0 var(--space-4);
-  height: 100%;
-  pointer-events: none;
-}
-
-.titlebar .titlebar-content > button {
-  pointer-events: auto;
-}
-
-.titlebar .titlebar-spacer {
-  flex: 1;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.titlebar .brand {
-  margin-left: 76px; /* leave room for hidden traffic-lights */
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: lowercase;
-}
-
-.titlebar .sidebar-toggle {
+.settings-actions button,
+.settings-control-line > button,
+.settings-keys-bulk button,
+.settings-catalogue-section button.ghost,
+.settings-keys-actions button.ghost,
+.settings-session-id-row button.ghost,
+.ctx-details-footer button,
+.editor-modal-footer button,
+.editor-modal-actions.inline button,
+.security-modal-footer button,
+.tool-modal .actions button,
+.provider-setup__skip,
+.prompt-viewer-toggle,
+.voice-modal-cancel,
+.voice-modal-accept,
+.empty-state button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 22px;
-  padding: 0;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
   background: transparent;
-  border: 0;
-  color: var(--fg-soft);
-  cursor: pointer;
-  border-radius: 4px;
-  transition: color 80ms ease, background 80ms ease;
-}
-
-.titlebar .sidebar-toggle:hover {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
   color: var(--fg);
-  background: var(--surface-strong);
-}
-
-.titlebar .sidebar-toggle svg {
-  display: block;
-}
-
-.titlebar .sidebar-toggle[aria-pressed="false"] {
-  color: var(--fg-faint);
-}
-
-.titlebar .files-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 22px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  color: var(--fg-faint);
-  cursor: pointer;
-  border-radius: 4px;
-  transition: color 80ms ease, background 80ms ease;
-}
-
-.titlebar .files-toggle:hover {
-  color: var(--fg);
-  background: var(--surface-strong);
-}
-
-.titlebar .files-toggle[aria-pressed="true"] {
-  color: var(--fg);
-}
-
-.titlebar .files-toggle svg {
-  display: block;
-}
-
-.titlebar .settings-toggle,
-.titlebar .info-toggle,
-.titlebar .stats-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 22px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  color: var(--fg-faint);
-  cursor: pointer;
-  border-radius: 4px;
-  transition: color 80ms ease, background 80ms ease;
-}
-
-.titlebar .settings-toggle:hover,
-.titlebar .info-toggle:hover,
-.titlebar .stats-toggle:hover {
-  color: var(--fg);
-  background: var(--surface-strong);
-}
-
-.titlebar .settings-toggle svg,
-.titlebar .info-toggle svg,
-.titlebar .stats-toggle svg {
-  display: block;
-}
-
-.titlebar .workspace-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 4px 10px;
-  background: var(--surface-strong);
-  border: 1px solid var(--border);
-  color: var(--fg-soft);
-  cursor: pointer;
-  transition: color 80ms ease;
-}
-
-.titlebar .workspace-pill:hover {
-  color: var(--fg-faint);
-}
-
-.titlebar .workspace-pill[data-empty="true"] {
-  color: var(--accent);
-  border-color: var(--accent-soft);
-}
-
-/* Context-window usage meter — rendered between the workspace pill
-   and the Stop button. Same tone palette as the Settings → Context
-   bar so the at-a-glance reading is consistent across the app. */
-.titlebar .titlebar-context {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 2px var(--space-2);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--fg-soft);
-  pointer-events: auto;
-  background: transparent;
-  border: 1px solid transparent;
-  cursor: pointer;
-}
-
-.titlebar .titlebar-context:hover {
-  border-color: var(--border);
-  color: var(--fg);
-}
-
-.titlebar .titlebar-context:focus-visible {
-  outline: none;
-  border-color: var(--accent);
-}
-
-.titlebar .titlebar-context-label {
-  text-transform: uppercase;
-  color: var(--fg-faint);
-  letter-spacing: 0.1em;
-}
-
-.titlebar .titlebar-context-bar {
-  width: 70px;
-  height: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  position: relative;
-  overflow: hidden;
-}
-
-.titlebar .titlebar-context-fill {
-  height: 100%;
-  background: var(--accent);
-  transition: width 160ms ease, background-color 160ms ease;
-}
-
-.titlebar .titlebar-context-fill[data-tone="warn"] {
-  background: #ffb454;
-}
-
-.titlebar .titlebar-context-fill[data-tone="danger"] {
-  background: var(--danger);
-}
-
-.titlebar .titlebar-context-value {
-  min-width: 30px;
-  text-align: right;
-  color: var(--fg);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Update-available badge — appears between the workspace pill and the
-   context meter when the on-launch version probe finds a newer release.
-   Uses the same accent palette as other interactive titlebar pills so it
-   blends with the existing strip rather than fighting for attention. */
-.titlebar .titlebar-update {
-  display: inline-flex;
-  align-items: stretch;
-  gap: 0;
-  pointer-events: auto;
-  border: 1px solid var(--accent-soft);
-  background: transparent;
-}
-
-.titlebar .titlebar-update-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 2px var(--space-2);
-  background: transparent;
-  border: 0;
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-}
-
-.titlebar .titlebar-update-btn:hover {
-  background: var(--surface-strong);
-}
-
-.titlebar .titlebar-update-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  display: inline-block;
-}
-
-.titlebar .titlebar-update-dismiss {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 6px;
-  background: transparent;
-  border: 0;
-  border-left: 1px solid var(--accent-soft);
-  color: var(--fg-faint);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.titlebar .titlebar-update-dismiss:hover {
-  color: var(--fg);
-  background: var(--surface-strong);
-}
-
-.titlebar .stop-button {
-  background: transparent;
-  border: 1px solid var(--danger);
-  color: var(--danger);
-  padding: 4px 10px;
-  cursor: pointer;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.titlebar .stop-button[disabled] {
-  opacity: 0.3;
-  cursor: not-allowed;
-  border-color: var(--border);
-  color: var(--fg-faint);
-}
-
-.sidebar {
-  grid-area: sidebar;
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-3) var(--space-2);
-  border-right: 1px solid var(--border);
-  background: var(--surface);
-  overflow: hidden;
-  min-height: 0;
-}
-
-.sidebar-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.sidebar-section.sessions-section {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-.sidebar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--space-2);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--fg-faint);
-}
-
-.sidebar-actions {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.sidebar button.ghost {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--fg-soft);
-  padding: 3px 8px;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.sidebar button.ghost:hover:not([disabled]) {
-  color: var(--fg);
-  border-color: var(--fg-faint);
-}
-
-.sidebar button.ghost[disabled] {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.sidebar button.ghost.mini {
-  padding: 1px 6px;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: none;
-}
-
-.sidebar button.ghost.danger {
-  border-color: var(--danger);
-  color: var(--danger);
-}
-
-.sidebar button.ghost.danger-link {
-  border: 0;
-  color: var(--danger);
-  font-size: 10px;
-  padding: var(--space-1) var(--space-2);
-  text-align: left;
-  align-self: flex-start;
-}
-
-.sidebar-filter {
-  margin: 0 var(--space-2);
-  padding: 4px 8px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-
-.sidebar-filter:focus {
-  outline: none;
-  border-color: var(--fg-faint);
-}
-
-.sidebar-banner {
-  margin: 0 var(--space-2);
-  padding: var(--space-2);
-  border: 1px dashed var(--accent);
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.session-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.session-row {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--space-2) var(--space-3);
-  border-left: 2px solid transparent;
+  font-size: 13px;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 80ms ease;
 }
 
-.session-row:hover {
-  background: var(--surface-strong);
+.settings-actions button:hover:not([disabled]),
+.settings-control-line > button:hover:not([disabled]),
+.settings-keys-bulk button:hover:not([disabled]),
+.settings-catalogue-section button.ghost:hover:not([disabled]),
+.settings-keys-actions button.ghost:hover:not([disabled]),
+.settings-session-id-row button.ghost:hover:not([disabled]),
+.ctx-details-footer button:hover:not([disabled]),
+.editor-modal-footer button:hover:not([disabled]),
+.editor-modal-actions.inline button:hover:not([disabled]),
+.security-modal-footer button:hover:not([disabled]),
+.tool-modal .actions button:hover:not([disabled]),
+.provider-setup__skip:hover,
+.prompt-viewer-toggle:hover,
+.voice-modal-cancel:hover,
+.empty-state button:hover {
+  background: var(--hover);
 }
 
-.session-row[data-active="true"] {
-  border-left-color: var(--accent);
-  background: var(--surface-strong);
-}
-
-.session-meta {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.session-name {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--fg);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.session-when {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--fg-faint);
-  flex-shrink: 0;
-}
-
-.session-rename {
-  flex: 1;
-  min-width: 0;
-  padding: 2px 4px;
-  background: var(--bg);
-  border: 1px solid var(--accent);
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.session-row-actions {
-  display: flex;
-  gap: var(--space-1);
-  margin-top: 2px;
-  opacity: 0;
-  transition: opacity 80ms ease;
-}
-
-/* Override the .ghost border — the icons read better as bare glyphs
-   in the cramped session row, mirroring the trash/edit chrome in the
-   file pane. Selectors are scoped under `.sidebar button` to outrank
-   the `.sidebar button.ghost` rule above. */
-.sidebar button.session-row-edit,
-.sidebar button.session-row-trash {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  padding: 2px 4px;
-}
-
-.sidebar button.session-row-edit svg,
-.sidebar button.session-row-trash svg {
-  display: block;
-}
-
-.sidebar button.session-row-edit:hover:not([disabled]),
-.sidebar button.session-row-trash:hover:not([disabled]) {
-  border-color: transparent;
-}
-
-.sidebar button.session-row-trash:hover:not([disabled]) {
-  color: var(--danger);
-}
-
-.session-row:hover .session-row-actions,
-.session-row[data-active="true"] .session-row-actions {
-  opacity: 1;
-}
-
-.session-empty {
-  padding: var(--space-3) var(--space-2);
-  color: var(--fg-faint);
-  font-size: 11px;
-  font-family: var(--font-mono);
-  list-style: none;
-}
-
-.chat-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: 6px var(--space-5);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  flex-shrink: 0;
-}
-
-.chat-toolbar-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--fg-faint);
-}
-
-.chat-toolbar-label {
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.chat-toolbar-id {
-  color: var(--fg-soft);
-  text-transform: none;
-  letter-spacing: 0.02em;
-}
-
-.chat-toolbar-id[data-incognito="true"] {
-  color: var(--accent);
-}
-
-.chat-toolbar-count {
-  color: var(--fg-faint);
-  letter-spacing: 0.04em;
-}
-
-.chat-toolbar-actions {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.chat-toolbar button.ghost {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--fg-soft);
-  padding: 4px 10px;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: none;
-}
-
-.chat-toolbar button.ghost:hover:not([disabled]) {
-  color: var(--fg);
-  border-color: var(--fg-faint);
-}
-
-.chat-toolbar button.ghost[disabled] {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.main {
-  grid-area: main;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-}
-
-.main-tabs {
-  display: flex;
-  align-items: stretch;
-  gap: 0;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.main-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 39px;
-  padding: 6px var(--space-5);
-  background: transparent;
-  border: 0;
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid transparent;
-  color: var(--fg-faint);
-  cursor: pointer;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  transition: color 80ms ease, background 80ms ease, border-color 80ms ease;
-}
-
-.main-tab:hover {
-  color: var(--fg);
-  background: var(--surface-strong);
-}
-
-.main-tab[data-active="true"] {
-  color: var(--fg);
-  background: var(--bg);
-  border-bottom-color: var(--accent);
-}
-
-.main-tab-label {
-  max-width: 240px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-transform: none;
-  letter-spacing: 0.02em;
-  font-family: var(--font-mono);
-}
-
-.main-tab-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin-left: var(--space-1);
-  border-radius: 2px;
-  color: var(--fg-faint);
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-  transition: color 80ms ease, background 80ms ease;
-}
-
-.main-tab-close:hover {
-  color: var(--fg);
-  background: var(--surface-strong);
-}
-
-.chat {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  /* Belt-and-braces: even though `App.tsx` keeps the window wide
-     enough that the composer never has to clip, anything extreme
-     (mid-resize, stylesheet load order on first paint) is contained
-     inside the chat column instead of leaking into the editor / files
-     panes that sit to its right. */
-  min-width: 0;
-  overflow: hidden;
-}
-
-.message-list {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--space-5) var(--space-6);
-}
-
-.message {
-  margin-bottom: var(--space-5);
-  max-width: 720px;
-}
-
-.message[data-role="user"] .meta {
-  color: var(--accent);
-}
-
-.message .meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--fg-faint);
-  margin-bottom: var(--space-2);
-}
-
-.message .body {
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-/* Markdown-rendered bodies emit real block tags — let the browser
-   handle line breaks and rein in the default block-level margins so
-   adjacent paragraphs / headings / lists don't stack with huge gaps. */
-.message .body.markdown {
-  white-space: normal;
-}
-
-.message .body.markdown > *,
-.message .body.markdown li > p {
-  margin-top: 0;
-  margin-bottom: var(--space-2);
-}
-
-.message .body.markdown > *:first-child {
-  margin-top: 0;
-}
-
-.message .body.markdown > *:last-child {
-  margin-bottom: 0;
-}
-
-/* Coding-agent phase chip. Rendered above an assistant message body
-   when the model leads its turn with a `<phase>NAME</phase>` tag.
-   Mirrors the meta line's monospace+uppercase typography so it reads
-   as part of the message header rather than competing with the
-   markdown body. Coloured leading dot per phase tracks the
-   Explore → Plan → Code → Review → Test arc; the label itself stays
-   soft so the chip is informative without being loud. */
-.phase-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2, 8px);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--fg-soft);
-  background: var(--bg-soft, rgba(255, 255, 255, 0.04));
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
-  border-radius: 999px;
-  padding: 6px 14px;
-  margin-bottom: var(--space-3, 10px);
-  user-select: none;
-}
-
-/* When a chip follows prose (or another chip) — the model emitted a
-   mid-message phase transition like `…done planning. <phase>code</phase>` —
-   give it enough top margin that it doesn't sit flush against the
-   paragraph above. The first chip in a message (immediately after the
-   meta line or the segments wrapper start) keeps its natural top
-   spacing so the message header doesn't grow a stray gap. */
-.phase-chip:not(:first-child) {
-  margin-top: var(--space-4, 14px);
-}
-
-.phase-chip-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.phase-chip-label {
-  line-height: 1;
-}
-
-.message .body.markdown ul,
-.message .body.markdown ol {
-  padding-left: 1.4em;
-}
-
-.message .body.markdown a {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.message .body.markdown a:hover {
-  text-decoration-thickness: 2px;
-}
-
-.message .body code {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  background: var(--surface);
-  padding: 1px 6px;
-}
-
-.message .body pre {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: var(--space-3);
-  overflow-x: auto;
-  margin: var(--space-2) 0;
-}
-
-.message .body pre .code-copy {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
+/* Actions inside tables and lists. */
+.settings-catalogue-section button.ghost.mini,
+.settings-keys-actions button.ghost,
+.settings-session-id-row button.ghost {
   height: 24px;
-  padding: 0;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  color: var(--fg-faint);
-  cursor: pointer;
-  opacity: 0;
-  transition:
-    opacity 120ms ease,
-    color 120ms ease,
-    border-color 120ms ease;
-}
-
-.message .body pre:hover .code-copy,
-.message .body pre .code-copy:focus-visible,
-.message .body pre .code-copy.copied {
-  opacity: 1;
-}
-
-.message .body pre .code-copy:hover {
-  color: var(--fg);
-  border-color: var(--border-strong);
-}
-
-.message .body pre .code-copy.copied {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
-.message .body pre .code-copy svg {
-  width: 14px;
-  height: 14px;
-  display: block;
-}
-
-.message-actions {
-  margin-top: var(--space-2);
-  display: flex;
-  gap: var(--space-2);
-}
-
-.message-copy {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--fg-faint);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    color 120ms ease,
-    border-color 120ms ease,
-    background 120ms ease;
-}
-
-.message-copy:hover {
-  color: var(--fg-soft);
-  border-color: var(--border);
-}
-
-.message-copy:focus-visible {
-  outline: none;
-  color: var(--fg);
-  border-color: var(--accent);
-}
-
-.message-copy .icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.message-copy .icon svg {
-  width: 14px;
-  height: 14px;
-  display: block;
-}
-
-/* Loading indicator — three small squares that pulse in sequence.
-   Used during the "working…" pre-stream phase and inline with the
-   "streaming" meta so the user always sees a live signal that the
-   turn is still in flight. Square + accent-colored to match the
-   monospace / brutalist vocabulary. */
-.loading-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: var(--space-2);
-  vertical-align: middle;
-}
-
-.loading-dots > span {
-  width: 5px;
-  height: 5px;
-  background: var(--accent);
-  opacity: 0.25;
-  animation: loading-dots 1.1s infinite ease-in-out both;
-}
-
-.loading-dots > span:nth-child(2) {
-  animation-delay: 0.15s;
-}
-
-.loading-dots > span:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-@keyframes loading-dots {
-  0%, 70%, 100% {
-    opacity: 0.2;
-    transform: translateY(0);
-  }
-  35% {
-    opacity: 1;
-    transform: translateY(-2px);
-  }
-}
-
-.tool-callout {
-  margin: var(--space-3) 0;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  white-space: pre-wrap;
-}
-
-.tool-callout .tag {
-  display: inline-block;
-  padding: 2px 6px;
-  margin-right: var(--space-2);
-  background: var(--accent-soft);
-  color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-/* edit_file diff preview — added lines render green, removed lines
-   render red. Colours are kept independent of `--accent`/`--danger`
-   so they read as diff semantics rather than picking up the chat's
-   error/warning palette. */
-.edit-diff {
-  margin-top: var(--space-2);
-}
-
-.edit-diff-path {
-  color: var(--fg-soft);
-  margin-bottom: var(--space-2);
-  word-break: break-all;
-}
-
-.edit-diff-body {
-  border: 1px solid var(--border);
-  background: var(--bg);
-  overflow: hidden;
-}
-
-.edit-diff-line {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  padding: 1px var(--space-2);
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.edit-diff-marker {
-  flex-shrink: 0;
-  width: 12px;
-  text-align: center;
-  user-select: none;
-  opacity: 0.7;
-}
-
-.edit-diff-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.edit-diff-del {
-  background: rgba(255, 95, 86, 0.12);
-  color: #ff8a82;
-}
-
-.edit-diff-add {
-  background: rgba(46, 204, 113, 0.12);
-  color: #5fd28a;
-}
-
-[data-theme="light"] .edit-diff-del {
-  background: rgba(220, 38, 38, 0.1);
-  color: #b91c1c;
-}
-
-[data-theme="light"] .edit-diff-add {
-  background: rgba(22, 163, 74, 0.1);
-  color: #15803d;
-}
-
-.composer {
-  border-top: 1px solid var(--border);
-  padding: var(--space-3) var(--space-6);
-  background: var(--surface);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  position: relative;
-  min-height: 0;
-}
-
-/* Splitter on the top edge of the composer. Pulled into the panel's
-   own top padding via a negative top margin so the hit zone sits flush
-   with the border above and the visible chrome of the composer doesn't
-   shift. The handle is invisible at rest and lights up on hover so it
-   doesn't compete with the chat content. */
-.composer-resize-handle {
-  height: 8px;
-  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-6))
-    calc(-1 * var(--space-2));
-  cursor: ns-resize;
-  background: transparent;
-  transition: background-color 120ms ease;
-  flex-shrink: 0;
-}
-
-.composer-resize-handle:hover,
-.composer-resize-handle:active {
-  background: var(--accent-soft, rgba(96, 165, 250, 0.25));
-}
-
-.composer textarea {
-  width: 100%;
-  min-height: 56px;
-  flex: 1 1 auto;
-  padding: var(--space-3);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  resize: none;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--fg);
-}
-
-.composer textarea[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Toolbar — single row under the textarea: model picker on the left,
-   icon cluster + Send button on the right (`margin-left: auto` on the
-   ping icon, the cluster's left-most chip, pushes it to the edge).
-   Icons hold their intrinsic 26px footprints; the picker is the only
-   flexible child and shrinks first when the column tightens. */
-.composer .composer-toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex-wrap: nowrap;
-  min-width: 0;
-}
-
-/* Picker is the only shrinkable child of the toolbar flex row; the
-   icons stay at their intrinsic widths and the picker absorbs the
-   difference. The anchor owns the flex sizing so the
-   absolutely-positioned popup below stays anchored to the visible
-   button. */
-.composer .model-picker-anchor {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  flex: 0 1 auto;
-  min-width: 140px;
-  max-width: 60%;
-}
-
-.composer .model-picker {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  padding: 5px 26px 5px 8px;
-  background: var(--bg);
-  color: var(--fg);
-  border: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: none;
-  text-align: left;
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--fg-faint) 50%),
-    linear-gradient(135deg, var(--fg-faint) 50%, transparent 50%);
-  background-position:
-    calc(100% - 14px) 50%,
-    calc(100% - 9px) 50%;
-  background-size:
-    5px 5px,
-    5px 5px;
-  background-repeat: no-repeat;
-}
-
-.composer .model-picker-label {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.composer .model-picker:hover {
-  border-color: var(--fg-faint);
-}
-
-.composer .model-picker:focus {
-  outline: none;
-  border-color: var(--accent, var(--fg));
-}
-
-.composer .model-picker[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Model dropdown — same visual shell as `.skill-menu` but the scroll
-   surface is the inner `.model-menu-body` instead of the menu itself,
-   so the search input sits in a fixed header that the list cannot
-   slide behind. Mirror the parent's height cap on the body so the
-   total popup height stays roughly the same as `.skill-menu`. */
-.composer .model-menu {
-  min-width: 240px;
-  max-width: 320px;
-  max-height: none;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.composer .model-menu-body {
-  max-height: 280px;
-  overflow-y: auto;
-}
-
-.composer .model-menu-group + .model-menu-group {
-  border-top: 1px solid var(--border);
-}
-
-.composer .model-menu-group-label {
-  padding: var(--space-2) var(--space-3) 2px;
-  color: var(--fg-faint);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 10px;
-}
-
-/* Fixed header above the scrollable list — items can't slide behind
-   it because the scroll surface is `.model-menu-body`, not the menu
-   itself. */
-.composer .model-menu-search {
-  flex: 0 0 auto;
-  padding: var(--space-2);
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
-}
-
-.composer .model-menu-search-input {
-  width: 100%;
-  padding: 4px 8px;
-  background: var(--surface, var(--bg));
-  color: var(--fg);
-  border: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  appearance: none;
-  -webkit-appearance: none;
-  box-sizing: border-box;
-}
-
-.composer .model-menu-search-input:focus {
-  outline: none;
-  border-color: var(--accent, var(--fg));
-}
-
-.composer .model-menu-search-input::placeholder {
-  color: var(--fg-faint);
-}
-
-/* Agent picker — sparkles icon. Sits one slot in from the right-hand
-   anchor (the shield owns `margin-left: auto` now), so it just keeps a
-   small gap from the shield. Visual treatment matches `.skill-icon` so
-   the row reads as a set. */
-.composer .agent-icon {
-  margin-left: var(--space-1, 4px);
-  background: transparent;
-  border: 0;
-  padding: 4px;
-  cursor: pointer;
-  color: var(--fg-faint);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 120ms ease;
-  text-transform: none;
-  letter-spacing: 0;
-  /* Icon buttons keep their intrinsic 26px footprint — only the
-     model picker is allowed to shrink in the footer flex row. */
-  flex-shrink: 0;
-}
-
-.composer .agent-icon svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
-
-.composer .agent-icon:hover,
-.composer .agent-icon:hover:not([disabled]) {
-  background: transparent;
-  color: var(--fg-soft);
-}
-
-.composer .agent-icon[data-active="true"] {
-  color: var(--accent);
-}
-
-.composer .agent-icon[data-active="true"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--accent);
-}
-
-.composer .agent-icon[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Skill picker — bolt icon next to the auto-accept toggle. Same
-   transparent → cyan treatment so the two icons share a vocabulary;
-   the active state pins on the loaded skill rather than auto-accept. */
-.composer .skill-icon {
-  margin-left: var(--space-1, 4px);
-  background: transparent;
-  border: 0;
-  padding: 4px;
-  cursor: pointer;
-  color: var(--fg-faint);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 120ms ease;
-  text-transform: none;
-  letter-spacing: 0;
-  flex-shrink: 0;
-}
-
-.composer .skill-icon svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
-
-.composer .skill-icon:hover,
-.composer .skill-icon:hover:not([disabled]) {
-  background: transparent;
-  color: var(--fg-soft);
-}
-
-.composer .skill-icon[data-active="true"] {
-  color: var(--accent);
-}
-
-.composer .skill-icon[data-active="true"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--accent);
-}
-
-.composer .skill-icon[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Floating skill / agent menu. Anchored to a per-button wrapper
-   (`.composer-icon-anchor`) so the dropdown always pops up directly
-   above the icon that opened it — independent of how many sibling
-   icons sit to its right in the footer row. */
-.composer {
-  position: relative;
-}
-
-.composer .composer-icon-anchor {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.composer .skill-menu {
-  position: absolute;
-  bottom: calc(100% + var(--space-2));
-  left: 0;
-  z-index: 90;
-  min-width: 240px;
-  max-width: 360px;
-  max-height: 320px;
-  overflow-y: auto;
-  background: var(--bg);
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  font-family: var(--font-mono);
+  padding: 0 8px;
   font-size: 12px;
 }
 
-.composer .skill-menu-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--border);
-  color: var(--fg-faint);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 10px;
-}
-
-.composer .skill-menu-clear {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  cursor: pointer;
-}
-
-.composer .skill-menu-clear:hover {
-  text-decoration: underline;
-}
-
-.composer .skill-menu-error,
-.composer .skill-menu-empty {
-  padding: var(--space-3);
-  color: var(--fg-faint);
-  font-style: italic;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.composer .skill-menu-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.composer .skill-menu-item {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 2px;
-  background: transparent;
-  border: 0;
-  padding: var(--space-2) var(--space-3);
-  text-align: left;
-  cursor: pointer;
-  color: var(--fg);
-  font-family: var(--font-mono);
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.composer .skill-menu-item:hover {
-  background: var(--surface);
-}
-
-.composer .skill-menu-item[data-active="true"] {
-  color: var(--accent);
-}
-
-.composer .skill-menu-item[data-active="true"]::before {
-  content: "✓ ";
-}
-
-.composer .skill-menu-item-name {
-  font-size: 12px;
+/* The one thing the dialog is for. */
+.settings-actions button.primary,
+.settings-control-line > button.primary,
+.settings-keys-bulk button.primary,
+.settings-catalogue-section button.primary,
+.ctx-details-footer button.primary,
+.editor-modal-footer button.primary,
+.editor-modal-actions.inline button.primary,
+.security-modal-footer .security-modal-primary,
+.tool-modal .actions button[data-variant="allow"],
+.voice-modal-accept,
+.empty-state button:not(.empty-state__secondary) {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
   font-weight: 500;
 }
 
-.composer .skill-menu-item-desc {
-  font-size: 11px;
+.settings-actions button.primary:hover:not([disabled]),
+.settings-control-line > button.primary:hover:not([disabled]),
+.settings-keys-bulk button.primary:hover:not([disabled]),
+.settings-catalogue-section button.primary:hover:not([disabled]),
+.ctx-details-footer button.primary:hover:not([disabled]),
+.editor-modal-footer button.primary:hover:not([disabled]),
+.editor-modal-actions.inline button.primary:hover:not([disabled]),
+.security-modal-footer .security-modal-primary:hover:not([disabled]),
+.tool-modal .actions button[data-variant="allow"]:hover:not([disabled]),
+.voice-modal-accept:hover:not([disabled]),
+.empty-state button:not(.empty-state__secondary):hover {
+  background: color-mix(in srgb, var(--fg) 85%, var(--bg));
+}
+
+.settings-keys-bulk button.danger,
+.settings-keys-actions button.ghost.danger,
+.settings-catalogue-section button.ghost.danger,
+.tool-modal .actions button[data-variant="deny"] {
+  color: var(--danger);
+}
+
+.settings-keys-bulk button.danger:hover:not([disabled]),
+.settings-keys-actions button.ghost.danger:hover:not([disabled]),
+.settings-catalogue-section button.ghost.danger:hover:not([disabled]),
+.tool-modal .actions button[data-variant="deny"]:hover:not([disabled]) {
+  background: var(--danger-soft);
+}
+
+.prompt-viewer-toggle[data-active="true"] {
+  background: var(--pill);
+}
+
+:is(.settings-actions, .settings-control-line, .settings-keys-bulk, .settings-catalogue-section, .settings-keys-actions, .settings-session-id-row, .editor-modal-footer, .editor-modal-actions, .tool-modal, .voice-modal) button[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.voice-modal kbd,
+.tool-modal kbd {
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+/* ---- Icon buttons ------------------------------------------------- */
+
+.settings-close,
+.ctx-details-close,
+.editor-modal-close,
+.security-modal-close,
+.file-pane-action,
+.file-pane-close,
+.editor-pane-icon,
+.tree-row-trash,
+.tree-row-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
   color: var(--fg-faint);
-  white-space: nowrap;
+  cursor: pointer;
+}
+
+:is(.settings-close, .ctx-details-close, .editor-modal-close, .security-modal-close, .file-pane-action, .file-pane-close, .editor-pane-icon, .tree-row-trash, .tree-row-edit):hover:not([disabled]) {
+  background: var(--hover);
+  color: var(--fg);
+}
+
+.editor-pane-icon[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---- Fields ------------------------------------------------------- */
+
+.settings-num-input,
+.settings-text-input,
+.settings-textarea,
+.settings-keys-input,
+.create-prompt-input,
+.editor-modal-row input,
+.editor-modal-row textarea,
+.dropdown {
+  height: 28px;
+  padding: 0 8px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--fg);
+}
+
+:is(.settings-num-input, .settings-text-input, .settings-textarea, .settings-keys-input, .create-prompt-input, .dropdown):focus,
+.editor-modal-row :is(input, textarea):focus {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+}
+
+.settings-num-input {
+  width: 120px;
+}
+
+.settings-text-input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.settings-keys-input {
+  flex: 1;
+  min-width: 180px;
+  height: 24px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.create-prompt-input {
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin-bottom: var(--space-3);
+}
+
+.settings-textarea,
+.editor-modal-row textarea {
+  height: auto;
+  padding: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.settings-textarea {
+  width: 100%;
+}
+
+.editor-modal-row textarea {
+  min-height: 160px;
+}
+
+.dropdown {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding-right: 26px;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+}
+
+.dropdown::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 11px;
+  width: 6px;
+  height: 6px;
+  border: solid var(--fg-faint);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+.dropdown[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dropdown-label {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Auto-accept toggle: a single SVG button. Gray = ask each tool call,
-   cyan = auto-accept enabled. The confirmation message floats over
-   the chat surface (see `.auto-accept-toast`) so the icon stays
-   compact. */
-.composer .auto-accept-icon {
-  margin-left: var(--space-1, 4px);
-  background: transparent;
-  border: 0;
-  padding: 4px;
-  cursor: pointer;
-  color: var(--fg-faint);
-  display: inline-flex;
+/* ---- Dialogs ------------------------------------------------------ */
+
+.settings-overlay,
+.prompt-viewer-overlay,
+.ctx-details-overlay,
+.editor-modal-overlay,
+.security-modal-overlay,
+.voice-modal-backdrop,
+.tool-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
   align-items: center;
   justify-content: center;
-  transition: color 120ms ease;
-  text-transform: none;
-  letter-spacing: 0;
+  padding: calc(var(--titlebar-height) + 4px) var(--space-5) var(--space-5);
+  background: var(--scrim);
+  animation: overlay-in 120ms ease-out;
+}
+
+.settings-overlay {
+  z-index: 80;
+  align-items: stretch;
+}
+
+.security-modal-overlay,
+.tool-modal {
+  z-index: 100;
+}
+
+.voice-modal-backdrop {
+  z-index: 200;
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.settings-header,
+.prompt-viewer-header,
+.ctx-details-header,
+.editor-modal-header,
+.security-modal-header,
+.voice-modal-header {
+  display: flex;
   flex-shrink: 0;
-}
-
-.composer .auto-accept-icon svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
-
-/* Pin the transparent treatment on hover too so the global
-   `.composer button:hover` background-fill doesn't bleed through. */
-.composer .auto-accept-icon:hover,
-.composer .auto-accept-icon:hover:not([disabled]) {
-  background: transparent;
-  color: var(--fg-soft);
-}
-
-.composer .auto-accept-icon[data-active="true"] {
-  color: var(--accent);
-}
-
-.composer .auto-accept-icon[data-active="true"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--accent);
-}
-
-.composer .auto-accept-icon[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* MCP master toggle: server-rack icon. Flips `AICTL_MCP_ENABLED` and
-   reloads the engine's MCP catalogue, tearing down spawned child
-   processes on disable and re-spawning them on enable — no restart
-   required. */
-.composer .mcp-icon {
-  margin-left: var(--space-1, 4px);
-  background: transparent;
-  border: 0;
-  padding: 4px;
-  cursor: pointer;
-  color: var(--fg-faint);
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  transition: color 120ms ease;
-  text-transform: none;
-  letter-spacing: 0;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: 10px 10px 10px 16px;
+}
+
+.voice-modal-header {
+  padding-right: 16px;
+}
+
+.settings-header {
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-header h2,
+.prompt-viewer-header h3,
+.ctx-details-header h2,
+.editor-modal-header h2,
+.security-modal-header h2,
+.voice-modal-title,
+.tool-modal h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tool-modal h2 {
+  margin-bottom: var(--space-3);
+}
+
+.ctx-details-footer,
+.editor-modal-footer,
+.security-modal-footer,
+.voice-modal-footer {
+  display: flex;
   flex-shrink: 0;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
 }
 
-.composer .mcp-icon svg {
-  width: 18px;
-  height: 18px;
-  display: block;
+/* ---- Notes -------------------------------------------------------- */
+
+.settings-error,
+.settings-success,
+.settings-warn,
+.ctx-details-error,
+.editor-modal-error,
+.editor-modal-info,
+.create-prompt-error,
+.voice-modal-error {
+  margin: var(--space-2) 0;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-.composer .mcp-icon:hover,
-.composer .mcp-icon:hover:not([disabled]) {
-  background: transparent;
-  color: var(--fg-soft);
+.editor-modal-error,
+.editor-modal-info,
+.voice-modal-error {
+  width: 100%;
+  margin: 0;
+  white-space: pre-wrap;
 }
 
-.composer .mcp-icon[data-active="true"] {
+.settings-success {
+  background: var(--accent-soft);
   color: var(--accent);
 }
 
-.composer .mcp-icon[data-active="true"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--accent);
-}
-
-.composer .mcp-icon[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Plugins master toggle: cube icon. Flips `AICTL_PLUGINS_ENABLED`
-   and reloads the engine's plugin catalogue so the change takes
-   effect immediately. */
-.composer .plugins-icon {
-  margin-left: var(--space-1, 4px);
-  background: transparent;
-  border: 0;
-  padding: 4px;
-  cursor: pointer;
-  color: var(--fg-faint);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 120ms ease;
-  text-transform: none;
-  letter-spacing: 0;
-  flex-shrink: 0;
-}
-
-.composer .plugins-icon svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
-
-.composer .plugins-icon:hover,
-.composer .plugins-icon:hover:not([disabled]) {
-  background: transparent;
-  color: var(--fg-soft);
-}
-
-.composer .plugins-icon[data-active="true"] {
-  color: var(--accent);
-}
-
-.composer .plugins-icon[data-active="true"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--accent);
-}
-
-.composer .plugins-icon[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Master tools toggle: wrench icon. Tri-state via `data-state`,
-   identical convention to the web globe and the image picture icons:
-       "all"     → cyan   (master on, every built-in tool enabled)
-       "partial" → yellow (master on, some — but not all — disabled)
-       "none"    → gray   (master off, or every tool disabled) */
-.composer .tools-icon {
-  margin-left: var(--space-1, 4px);
-  background: transparent;
-  border: 0;
-  padding: 4px;
-  cursor: pointer;
-  color: var(--fg-faint);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 120ms ease;
-  text-transform: none;
-  letter-spacing: 0;
-  flex-shrink: 0;
-}
-
-.composer .tools-icon svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
-
-.composer .tools-icon[data-state="all"],
-.composer .tools-icon[data-state="all"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--accent);
-}
-
-.composer .tools-icon[data-state="partial"],
-.composer .tools-icon[data-state="partial"]:hover:not([disabled]) {
-  background: transparent;
+.settings-warn,
+.settings-warn :is(code, strong) {
+  background: var(--warning-soft);
   color: var(--warning);
 }
 
-.composer .tools-icon[data-state="none"]:hover:not([disabled]) {
-  background: transparent;
+.settings-warn :is(code, strong) {
+  background: none;
+}
+
+.editor-modal-info {
+  background: var(--surface);
   color: var(--fg-soft);
 }
 
-.composer .tools-icon[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
+/* ---- Label and value rows ----------------------------------------- */
+
+.settings-row,
+.ctx-details-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
 }
 
-/* Web tools toggle: globe icon. Drives `search_web_fc`,
-   `search_web_ddg`, `fetch_url`, and `extract_website` in
-   `AICTL_SECURITY_DISABLED_TOOLS` as a single unit. Same accent
-   treatment as the other composer icons. */
-.composer .web-icon {
-  margin-left: var(--space-1, 4px);
+.settings-row.settings-row-stack,
+.ctx-details-row.ctx-details-row-stack {
+  grid-template-columns: 1fr;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.settings-row:has(+ :not(.settings-row)),
+.settings-row:last-child,
+.ctx-details-row:last-child {
+  border-bottom: 0;
+}
+
+.settings-row label,
+.ctx-details-row label,
+.editor-modal-row label {
+  color: var(--fg-soft);
+}
+
+/* ---- Tabs --------------------------------------------------------- */
+
+.settings-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px;
+  border-right: 1px solid var(--border);
+  background: var(--sidebar-bg);
+  overflow-y: auto;
+}
+
+.editor-modal-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 14px 4px;
+}
+
+.settings-stats-chart-tabs {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.settings-tab,
+.editor-modal-tab,
+.settings-stats-chart-tab {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 10px;
   background: transparent;
   border: 0;
-  padding: 4px;
+  border-radius: var(--radius);
+  color: var(--fg-soft);
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-stats-chart-tab {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+:is(.settings-tab, .editor-modal-tab, .settings-stats-chart-tab):hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+
+.settings-tab[data-active="true"],
+.editor-modal-tab[data-active="true"],
+.settings-stats-chart-tab.active {
+  background: var(--pill);
+  color: var(--fg);
+}
+
+/* ---- Meters ------------------------------------------------------- */
+
+.settings-context-bar,
+.ctx-details-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--pill);
+  overflow: hidden;
+}
+
+.settings-context-fill,
+.ctx-details-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transition:
+    width 120ms ease,
+    background-color 120ms ease;
+}
+
+:is(.settings-context-fill, .ctx-details-fill)[data-tone="warn"] {
+  background: var(--warning);
+}
+
+:is(.settings-context-fill, .ctx-details-fill)[data-tone="danger"] {
+  background: var(--danger);
+}
+
+/* ---- Files pane and editor ---------------------------------------- */
+
+.file-pane {
+  grid-area: files;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.file-pane-header {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 8px 0 16px;
+  color: var(--fg-faint);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.editor-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.editor-pane-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--fg-soft);
+  font-size: 12px;
+}
+
+.editor-pane-meta {
+  margin-right: 6px;
+}
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  width: calc(100% - 16px);
+  height: 26px;
+  margin: 0 8px;
+  padding: 0 2px 0 0;
+  border-radius: var(--radius);
+}
+
+.tree-row:hover {
+  background: var(--hover);
+}
+
+.tree-row[data-selected="true"] {
+  background: var(--pill);
+}
+
+.tree-row-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.tree-caret,
+.tree-icon {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  transition: color 120ms ease;
-  text-transform: none;
-  letter-spacing: 0;
-  flex-shrink: 0;
-  /* Tri-state via `data-state`:
-       "all"     → cyan   (everything enabled)
-       "partial" → yellow (some disabled, some enabled)
-       "none"    → gray   (everything disabled)
-     Default arm covers any unexpected value as a safe gray. */
+  width: 14px;
   color: var(--fg-faint);
 }
 
-.composer .web-icon svg {
-  width: 18px;
-  height: 18px;
-  display: block;
+.tree-caret .icon {
+  transition: transform 120ms var(--ease-out);
 }
 
-.composer .web-icon[data-state="all"],
-.composer .web-icon[data-state="all"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--accent);
+.tree-caret[data-open="true"] .icon {
+  transform: rotate(90deg);
 }
 
-.composer .web-icon[data-state="partial"],
-.composer .web-icon[data-state="partial"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--warning);
+.tree-row-trash,
+.tree-row-edit {
+  display: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
 }
 
-.composer .web-icon[data-state="none"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--fg-soft);
-}
-
-.composer .web-icon[disabled],
-.composer .web-icon[disabled]:hover {
-  opacity: 0.4;
-  cursor: not-allowed;
-  /* Suppress the generic `.composer button:hover` faint-fill so a
-     disabled icon doesn't flash a hover background — the icon-specific
-     active-state rules already use `:not([disabled])`, which leaves the
-     fallback rule winning when `[disabled]` is set. */
-  background: transparent;
-}
-
-/* Memory toggle: card-stack icon. Drives `AICTL_MEMORY_ENABLED`. Same
-   accent treatment as the other composer icons; sits right of the
-   globe in the toolbar. */
-.composer .memory-icon {
-  margin-left: var(--space-1, 4px);
-  background: transparent;
-  border: 0;
-  padding: 4px;
-  cursor: pointer;
-  color: var(--fg-faint);
+.tree-row:is(:hover, :focus-within) :is(.tree-row-trash, .tree-row-edit) {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 120ms ease;
-  text-transform: none;
-  letter-spacing: 0;
-  flex-shrink: 0;
 }
 
-.composer .memory-icon svg {
-  width: 18px;
-  height: 18px;
-  display: block;
+.tree-row-trash:hover:not([disabled]) {
+  color: var(--danger);
 }
 
-.composer .memory-icon:hover,
-.composer .memory-icon:hover:not([disabled]) {
-  background: transparent;
-  color: var(--fg-soft);
+.tree-rename-input {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0 4px;
+  background: var(--bg);
+  border: 1px solid var(--focus);
+  border-radius: 4px;
+  outline: none;
 }
 
-.composer .memory-icon[data-active="true"] {
-  color: var(--accent);
-}
-
-.composer .memory-icon[data-active="true"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--accent);
-}
-
-.composer .memory-icon[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Coding-agent toggle: chevrons-in-square icon. Drives
-   `AICTL_CODING_AGENT`. Two-state — cyan when enabled, soft gray when
-   disabled. Same shape and treatment as the memory icon; slots between
-   `memory` and `auto-accept` in the composer toolbar. */
-.composer .coding-agent-icon {
-  margin-left: var(--space-1, 4px);
-  background: transparent;
-  border: 0;
-  padding: 4px;
-  cursor: pointer;
+.tree-row-error,
+.tree-empty {
+  margin: 0 8px;
+  padding: 3px 8px;
   color: var(--fg-faint);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 120ms ease;
-  text-transform: none;
-  letter-spacing: 0;
-  flex-shrink: 0;
+  font-size: 12px;
 }
 
-.composer .coding-agent-icon svg {
-  width: 18px;
-  height: 18px;
-  display: block;
+.tree-row-error {
+  color: var(--danger);
 }
 
-.composer .coding-agent-icon:hover,
-.composer .coding-agent-icon:hover:not([disabled]) {
-  background: transparent;
-  color: var(--fg-soft);
-}
-
-.composer .coding-agent-icon[data-active="true"] {
-  color: var(--accent);
-}
-
-.composer .coding-agent-icon[data-active="true"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--accent);
-}
-
-.composer .coding-agent-icon[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Image tools toggle: picture icon. Drives `read_image` and
-   `generate_image` in `AICTL_SECURITY_DISABLED_TOOLS`. Tri-state via
-   `data-state`, identical convention to the web globe and the master
-   tools icon:
-       "all"     → cyan   (both image tools enabled)
-       "partial" → yellow (exactly one disabled)
-       "none"    → gray   (both disabled) */
-.composer .image-icon {
-  margin-left: var(--space-1, 4px);
-  background: transparent;
-  border: 0;
-  padding: 4px;
-  cursor: pointer;
-  color: var(--fg-faint);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 120ms ease;
-  text-transform: none;
-  letter-spacing: 0;
-  flex-shrink: 0;
-}
-
-.composer .image-icon svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
-
-.composer .image-icon[data-state="all"],
-.composer .image-icon[data-state="all"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--accent);
-}
-
-.composer .image-icon[data-state="partial"],
-.composer .image-icon[data-state="partial"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--warning);
-}
-
-.composer .image-icon[data-state="none"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--fg-soft);
-}
-
-.composer .image-icon[disabled],
-.composer .image-icon[disabled]:hover {
-  opacity: 0.4;
-  cursor: not-allowed;
-  background: transparent;
-}
-
-/* Location tools toggle: pin icon. Drives `fetch_geolocation` and
-   `view_map` in `AICTL_SECURITY_DISABLED_TOOLS` as a unit. Tri-state
-   via `data-state`, identical convention to the web globe and the
-   image picture toggles. Sits to the left of the globe in the
-   composer toolbar. */
-.composer .location-icon {
-  margin-left: var(--space-1, 4px);
-  background: transparent;
-  border: 0;
-  padding: 4px;
-  cursor: pointer;
-  color: var(--fg-faint);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 120ms ease;
-  text-transform: none;
-  letter-spacing: 0;
-  flex-shrink: 0;
-}
-
-.composer .location-icon svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
-
-.composer .location-icon[data-state="all"],
-.composer .location-icon[data-state="all"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--accent);
-}
-
-.composer .location-icon[data-state="partial"],
-.composer .location-icon[data-state="partial"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--warning);
-}
-
-.composer .location-icon[data-state="none"]:hover:not([disabled]) {
-  background: transparent;
-  color: var(--fg-soft);
-}
-
-.composer .location-icon[disabled],
-.composer .location-icon[disabled]:hover {
-  opacity: 0.4;
-  cursor: not-allowed;
-  background: transparent;
-}
-
-/* Floating confirmation toast. Mirrors the brutalist panel used by
-   `.tool-modal .panel` (same border, background, mono font) so the
-   feedback feels like part of the same UI vocabulary, but skips the
-   modal backdrop because it's transient and non-blocking. */
 .auto-accept-toast {
   position: fixed;
   top: calc(var(--titlebar-height, 48px) + var(--space-3));
@@ -1915,10 +669,7 @@
   padding: var(--space-2) var(--space-4);
   background: var(--bg);
   border: 1px solid var(--border-strong);
-  font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--fg);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
 }
@@ -1942,134 +693,6 @@
   }
 }
 
-.composer button {
-  padding: 6px 14px;
-  background: var(--fg);
-  color: var(--bg);
-  border: 0;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  /* Send + ⌘↵ chip must stay on one row even when the chat column
-     gets squeezed — wrapping would push the kbd hint under the
-     label. */
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.composer button:hover {
-  background: var(--fg-faint);
-}
-
-.composer button[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.composer button kbd {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  margin-left: 10px;
-  padding: 0 7px;
-  height: 22px;
-  background: rgba(0, 0, 0, 0.08);
-  color: inherit;
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-  opacity: 0.7;
-}
-
-.composer button kbd svg {
-  width: 13px;
-  height: 13px;
-}
-
-/* Send button — rightmost chip on the toolbar row, after the mic.
-   Only the ⌘↵ shortcut renders; the filled background marks it as
-   the send affordance. Sized to the 26px footprint of the icon
-   toggles so the row reads as one cluster. */
-.composer .send-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 26px;
-  padding: 0 6px;
-  margin-left: var(--space-1, 4px);
-}
-
-.composer .send-button kbd {
-  margin-left: 0;
-  height: auto;
-  padding: 0 2px;
-  background: transparent;
-  opacity: 1;
-}
-
-/* Voice-to-text mic button. Sits immediately to the left of the Send
-   button; same compact icon shape as the other composer toggles
-   (memory / tools / web / image). Inherits the global `.composer
-   button` background-fill on hover, so we override back to a transparent
-   treatment to match the rest of the icon-style toggles. */
-.composer .voice-icon {
-  margin-left: var(--space-1, 4px);
-  padding: 4px;
-  background: transparent;
-  color: var(--fg-faint);
-  border: 0;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 120ms ease;
-  text-transform: none;
-  letter-spacing: 0;
-  flex-shrink: 0;
-}
-
-.composer .voice-icon svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
-
-.composer .voice-icon:hover,
-.composer .voice-icon:hover:not([disabled]) {
-  background: transparent;
-  color: var(--fg);
-}
-
-.composer .voice-icon[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Voice-transcription modal. Brutalist surface — sharp corners, mono
-   typography, accent-coloured wave bars — to match the tool-approval
-   modal and the rest of the composer chrome. */
-.voice-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-4);
-  /* Same titlebar carve-out as the other modal overlays so the voice
-     panel never crowds the macOS traffic lights. */
-  padding-top: calc(var(--titlebar-height) + var(--space-3));
-  /* Softer animation in than the rest of the app — mic permission
-     prompts already feel jumpy, so we don't want a hard pop. */
-  animation: voice-modal-fade 120ms ease-out;
-}
-
 @keyframes voice-modal-fade {
   from {
     opacity: 0;
@@ -2082,24 +705,12 @@
 .voice-modal {
   min-width: 360px;
   max-width: 460px;
-  background: var(--bg);
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  background: var(--elevated);
+  border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-}
-
-.voice-modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-float);
 }
 
 .voice-modal-title {
@@ -2108,7 +719,7 @@
 
 .voice-modal-model {
   color: var(--fg-faint);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .voice-modal-body {
@@ -2144,7 +755,6 @@
 }
 
 .voice-modal-message {
-  font-family: var(--font-mono);
   font-size: 13px;
   color: var(--fg-soft);
   line-height: 1.4;
@@ -2154,20 +764,6 @@
   margin-top: 4px;
   font-size: 11px;
   color: var(--fg-faint);
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.voice-modal-error {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--danger);
-  background: var(--danger-soft);
-  padding: var(--space-3);
-  border: 1px solid var(--danger);
-  width: 100%;
-  white-space: pre-wrap;
-  word-break: break-word;
 }
 
 /* Download progress display: a thin track with an accent-coloured
@@ -2213,10 +809,8 @@
 .voice-modal-progress-meta {
   display: flex;
   justify-content: space-between;
-  font-family: var(--font-mono);
   font-size: 11px;
   color: var(--fg-faint);
-  letter-spacing: 0.04em;
 }
 
 .voice-modal-check {
@@ -2256,68 +850,6 @@
   transition: transform 80ms ease-out;
 }
 
-.voice-modal-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border);
-}
-
-.voice-modal-cancel,
-.voice-modal-accept {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  padding: 6px 14px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg);
-  color: var(--fg);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.voice-modal-cancel:hover {
-  background: var(--surface);
-}
-
-.voice-modal-accept {
-  background: var(--fg);
-  color: var(--bg);
-  border-color: var(--fg);
-}
-
-.voice-modal-accept:hover:not([disabled]) {
-  background: var(--fg-faint);
-}
-
-.voice-modal-accept[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.voice-modal-cancel kbd,
-.voice-modal-accept kbd {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 6px;
-  height: 18px;
-  background: rgba(0, 0, 0, 0.18);
-  color: inherit;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0;
-  text-transform: none;
-  opacity: 0.7;
-}
-
-.voice-modal-accept kbd {
-  background: rgba(255, 255, 255, 0.18);
-}
-
 .empty-state {
   flex: 1;
   display: flex;
@@ -2331,10 +863,8 @@
 
 .empty-state h1 {
   margin: 0;
-  font-family: var(--font-mono);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 18px;
-  letter-spacing: 0.06em;
   color: var(--fg);
 }
 
@@ -2346,34 +876,11 @@
   line-height: 1.6;
 }
 
-.empty-state button {
-  margin-top: var(--space-3);
-  padding: 10px 22px;
-  background: var(--fg);
-  color: var(--bg);
-  border: 0;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
 .empty-state__actions {
   display: flex;
   gap: var(--space-3);
   flex-wrap: wrap;
   justify-content: center;
-}
-
-.empty-state__actions button {
-  margin-top: var(--space-3);
-}
-
-.empty-state button.empty-state__secondary {
-  background: transparent;
-  color: var(--fg);
-  border: 1px solid var(--border);
 }
 
 .empty-state__hint {
@@ -2394,69 +901,21 @@
 .empty-state code {
   font-family: var(--font-mono);
   font-size: 12px;
-  padding: 1px 6px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-}
-
-.settings-overlay {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.55);
-  z-index: 80;
-  padding: var(--space-5);
-  /* Stretch alignment lets the panel ride flush with the top edge,
-     which would put it directly under the macOS traffic lights —
-     reserve enough space to clear them. */
-  padding-top: calc(var(--titlebar-height) + var(--space-3));
+  padding: 1px 5px;
+  background: var(--pill);
+  border-radius: 4px;
 }
 
 .settings-panel {
   width: min(960px, 100%);
   max-height: 100%;
-  background: var(--bg);
-  border: 1px solid var(--border-strong);
+  background: var(--elevated);
+  border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-.settings-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-3) var(--space-5);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.settings-header h2 {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 14px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.settings-close {
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--fg-soft);
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.settings-close:hover {
-  color: var(--fg);
-  border-color: var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-float);
 }
 
 .settings-body {
@@ -2464,39 +923,6 @@
   grid-template-columns: 200px 1fr;
   flex: 1;
   min-height: 0;
-}
-
-.settings-tabs {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-2);
-  border-right: 1px solid var(--border);
-  background: var(--surface);
-  overflow-y: auto;
-}
-
-.settings-tab {
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--fg-soft);
-  padding: var(--space-2) var(--space-3);
-  text-align: left;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.settings-tab:hover {
-  color: var(--fg);
-}
-
-.settings-tab[data-active="true"] {
-  background: var(--surface-strong);
-  color: var(--fg);
-  border-color: var(--border);
 }
 
 .settings-content {
@@ -2507,19 +933,14 @@
 
 .settings-tab-content h3 {
   margin: 0 0 var(--space-2);
-  font-family: var(--font-mono);
   font-size: 16px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-weight: 600;
   color: var(--fg);
 }
 
 .settings-tab-content h4.settings-subhead {
   margin: var(--space-5) 0 var(--space-2);
-  font-family: var(--font-mono);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--fg-faint);
   border-bottom: 1px solid var(--border);
   padding-bottom: var(--space-1);
@@ -2532,7 +953,7 @@
    frontends. */
 .settings-experimental-tag {
   margin-left: var(--space-2, 6px);
-  color: var(--warn, #f4c145);
+  color: var(--warning);
   font-weight: normal;
 }
 
@@ -2547,91 +968,28 @@
   margin: 0 0 var(--space-3);
   color: var(--fg-faint);
   font-size: 12px;
-  font-family: var(--font-mono);
-}
-
-.settings-row {
-  display: grid;
-  grid-template-columns: 160px 1fr;
-  gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-2) 0;
-  border-bottom: 1px dashed var(--border);
-}
-
-.settings-row.settings-row-stack {
-  grid-template-columns: 1fr;
-  gap: var(--space-1);
-  align-items: stretch;
-}
-
-.settings-row label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--fg-faint);
 }
 
 .settings-value {
-  font-family: var(--font-mono);
-  font-size: 13px;
   color: var(--fg);
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .settings-value code {
   font-family: var(--font-mono);
   font-size: 13px;
-  background: var(--surface);
-  padding: 2px 6px;
-  border: 1px solid var(--border);
+  background: var(--pill);
+  padding: 1px 5px;
+  border-radius: 4px;
 }
 
 .settings-value a {
   color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 
 .settings-empty {
   color: var(--fg-faint);
   font-style: italic;
-}
-
-.settings-error {
-  margin: var(--space-2) 0;
-  padding: var(--space-2) var(--space-3);
-  background: var(--danger-soft);
-  border: 1px solid var(--danger);
-  color: var(--danger);
-  font-size: 12px;
-}
-
-.settings-success {
-  margin: var(--space-2) 0;
-  padding: var(--space-2) var(--space-3);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-size: 12px;
-}
-
-/* Warning callout used by the experimental Local Models tab. Same shape
-   as -error / -success so the three blocks visually align. */
-.settings-warn {
-  margin: var(--space-2) 0;
-  padding: var(--space-2) var(--space-3);
-  background: var(--warning-soft);
-  border: 1px solid var(--warning);
-  color: var(--warning);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.settings-warn code,
-.settings-warn strong {
-  color: var(--warning);
 }
 
 .settings-downloads {
@@ -2648,10 +1006,10 @@
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border);
   background: var(--surface);
+  border-radius: var(--radius-card);
 }
 
 .settings-download-label {
-  font-family: var(--font-mono);
   font-size: 12px;
   color: var(--fg);
 }
@@ -2678,7 +1036,6 @@
 }
 
 .settings-download-meta {
-  font-family: var(--font-mono);
   font-size: 11px;
   color: var(--fg-faint);
 }
@@ -2690,22 +1047,6 @@
   gap: var(--space-2);
 }
 
-.settings-actions button {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--fg);
-  padding: 6px 14px;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.settings-actions button:hover {
-  border-color: var(--fg-faint);
-}
-
 .settings-control-line {
   display: flex;
   align-items: center;
@@ -2713,46 +1054,7 @@
   flex-wrap: wrap;
 }
 
-/* Inline buttons in a control line — match the look of `.settings-actions
-   button` so a Save next to an input has the same brutalist outline. */
-.settings-control-line button {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--fg);
-  padding: 6px 14px;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.settings-control-line button:hover:not([disabled]) {
-  border-color: var(--fg-faint);
-}
-
-.settings-control-line button[disabled] {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.settings-num-input {
-  width: 120px;
-  padding: 4px 8px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 13px;
-}
-
-.settings-num-input:focus {
-  outline: none;
-  border-color: var(--fg-faint);
-}
-
 .settings-suffix {
-  font-family: var(--font-mono);
   font-size: 12px;
   color: var(--fg-faint);
 }
@@ -2772,8 +1074,6 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  text-transform: none;
-  letter-spacing: 0;
   font-size: 13px;
   font-family: var(--font-sans);
   color: var(--fg);
@@ -2790,114 +1090,6 @@
   min-width: 240px;
 }
 
-.dropdown {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  padding: 5px 26px 5px 8px;
-  background: var(--bg);
-  color: var(--fg);
-  border: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: none;
-  text-align: left;
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--fg-faint) 50%),
-    linear-gradient(135deg, var(--fg-faint) 50%, transparent 50%);
-  background-position:
-    calc(100% - 14px) 50%,
-    calc(100% - 9px) 50%;
-  background-size:
-    5px 5px,
-    5px 5px;
-  background-repeat: no-repeat;
-}
-
-.dropdown-label {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.dropdown:hover:not([disabled]) {
-  border-color: var(--fg-faint);
-}
-
-.dropdown:focus {
-  outline: none;
-  border-color: var(--accent, var(--fg));
-}
-
-.dropdown[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.dropdown-menu {
-  position: absolute;
-  top: calc(100% + var(--space-1));
-  left: 0;
-  z-index: 90;
-  min-width: 100%;
-  max-width: 360px;
-  max-height: 320px;
-  overflow-y: auto;
-  background: var(--bg);
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.dropdown-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.dropdown-item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  background: transparent;
-  border: 0;
-  padding: var(--space-2) var(--space-3);
-  text-align: left;
-  cursor: pointer;
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.dropdown-item:hover {
-  background: var(--surface);
-}
-
-.dropdown-item[data-active="true"] {
-  color: var(--accent);
-}
-
-.dropdown-item[data-active="true"]::before {
-  content: "✓ ";
-  margin-right: var(--space-1);
-}
-
-.dropdown-item-label {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .settings-tools-list {
   list-style: none;
   margin: var(--space-2) 0 0;
@@ -2905,6 +1097,7 @@
   display: grid;
   gap: 2px;
   border: 1px solid var(--border);
+  border-radius: var(--radius-card);
 }
 
 .settings-tools-list[data-dim="true"] {
@@ -2926,7 +1119,7 @@
 }
 
 .settings-tool-item:hover {
-  background: var(--bg-soft, rgba(255, 255, 255, 0.03));
+  background: var(--hover);
 }
 
 .settings-tool-name code {
@@ -2951,14 +1144,12 @@
   border: 1px solid var(--border);
   background: var(--surface);
   padding: var(--space-3);
+  border-radius: var(--radius-card);
 }
 
 .settings-model-group h4 {
   margin: 0 0 var(--space-2);
-  font-family: var(--font-mono);
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--fg-faint);
 }
 
@@ -2973,23 +1164,23 @@
 
 .settings-model-option {
   width: 100%;
-  text-align: left;
+  height: 28px;
+  padding: 0 8px;
   background: transparent;
-  border: 1px solid transparent;
+  border: 0;
+  border-radius: var(--radius);
   color: var(--fg-soft);
-  padding: 4px 8px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  text-align: left;
   cursor: pointer;
 }
 
 .settings-model-option:hover {
+  background: var(--hover);
   color: var(--fg);
-  border-color: var(--border);
 }
 
 .settings-model-option[data-active="true"] {
-  border-color: var(--accent);
+  background: var(--accent-soft);
   color: var(--accent);
 }
 
@@ -2997,10 +1188,6 @@
   width: 100%;
   border-collapse: collapse;
   margin-top: var(--space-3);
-  /* Fix column widths so the three tables (LLM API Keys, AICTL,
-     Other) render an identical grid even when their content lengths
-     differ — auto layout would size each table independently and the
-     columns would drift between sections. */
   table-layout: fixed;
 }
 
@@ -3052,7 +1239,7 @@
 }
 
 .settings-keys-lock-status[data-state="all"] {
-  color: #4ade80;
+  color: var(--success);
 }
 
 .settings-keys-lock-status[data-state="partial"] {
@@ -3066,47 +1253,8 @@
 /* Green check beside the version number in About when the running
    build is the newest release. Same green as the keys-unlocked icon. */
 .about-version-current {
-  color: #4ade80;
+  color: var(--success);
   flex-shrink: 0;
-}
-
-.settings-keys-bulk button {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--fg);
-  padding: 6px 14px;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  transition: border-color 120ms ease, color 120ms ease;
-}
-
-.settings-keys-bulk button:hover:not([disabled]) {
-  border-color: var(--fg-faint);
-}
-
-.settings-keys-bulk button:focus-visible {
-  outline: none;
-  border-color: var(--accent);
-}
-
-.settings-keys-bulk button[disabled] {
-  color: var(--fg-faint);
-  border-color: var(--border);
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.settings-keys-bulk button.danger {
-  border-color: var(--danger);
-  color: var(--danger);
-}
-
-.settings-keys-bulk button.danger:hover:not([disabled]) {
-  border-color: var(--danger);
-  background: var(--danger-soft);
 }
 
 .settings-keys-table th,
@@ -3118,12 +1266,9 @@
 }
 
 .settings-keys-table th {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: 11px;
   color: var(--fg-faint);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .settings-keys-table code {
@@ -3133,10 +1278,7 @@
 }
 
 .settings-keys-table span[data-status] {
-  font-family: var(--font-mono);
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .settings-keys-table span[data-status="unset"] {
@@ -3144,7 +1286,7 @@
 }
 
 .settings-keys-table span[data-status="plain"] {
-  color: #ffb454;
+  color: var(--warning);
 }
 
 .settings-keys-table span[data-status="keyring"] {
@@ -3216,7 +1358,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   word-break: normal;
-  max-width: 0; /* lets the cell shrink to fit the table-layout column */
+  max-width: 0;
 }
 
 /* The actions cell stays a real <td> — `.settings-keys-actions` (display:
@@ -3318,7 +1460,7 @@
    padlock so the success signal reads consistently across Settings. */
 .settings-keys-table.settings-mcp-table span[data-status="ready"],
 .prompt-viewer.mcp-details-viewer span[data-status="ready"] {
-  color: #4ade80;
+  color: var(--success);
 }
 
 .settings-keys-table.settings-mcp-table span[data-status="failed"],
@@ -3372,7 +1514,7 @@
    on probe banners (`/healthz` / `/v1/models`) but those carry
    `.settings-probe` and have their own colors. */
 .prompt-viewer.mcp-details-viewer span[data-status="ok"] {
-  color: #4ade80;
+  color: var(--success);
 }
 
 .prompt-viewer.mcp-details-viewer span[data-status="unset"] {
@@ -3431,7 +1573,7 @@
   padding: var(--space-2);
   background: var(--surface-strong);
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: var(--radius-card);
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--fg-soft);
@@ -3463,22 +1605,7 @@
   color: var(--fg);
 }
 
-/* The "danger" variant for the row-level Delete button (matches the
-   pattern used by the Memory tab). Slightly muted red border so it
-   reads as destructive without overpowering View / Disable next to
-   it; flips to the full accent red on hover. */
-.settings-keys-actions button.ghost.mini.danger {
-  border-color: var(--danger);
-  color: var(--danger);
-}
-
-.settings-keys-actions button.ghost.mini.danger:hover:not([disabled]) {
-  background: var(--danger-soft);
-  border-color: var(--danger);
-  color: var(--danger);
-}
-
-/* Session-detail modal: two-column definition list with mono labels
+/* Session-detail modal: two-column definition list with labels
    and value cells that can hold longer content (uuid, path) without
    pushing the panel wider. */
 .settings-session-fields {
@@ -3490,10 +1617,7 @@
 }
 
 .settings-session-fields dt {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: 11px;
   color: var(--fg-faint);
   align-self: center;
 }
@@ -3543,10 +1667,7 @@
 
 .settings-catalogue-header h4 {
   margin: 0;
-  font-family: var(--font-mono);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--fg-soft);
 }
 
@@ -3554,55 +1675,8 @@
   margin-top: 2px;
   color: var(--fg-faint);
   font-size: 11px;
-  font-family: var(--font-mono);
   white-space: normal;
   overflow-wrap: anywhere;
-}
-
-/* Refresh in the catalogue header + Pull on each row. Same brutalist
-   outline as `.settings-actions button` so the catalogue feels like
-   part of the Settings vocabulary, but smaller because they sit in
-   tight rows next to short labels. Pull picks up the accent border
-   and color on hover so the primary install action stands out from
-   the muted secondary refresh affordance. */
-.settings-catalogue-section button.ghost {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--fg-soft);
-  padding: 4px 12px;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  transition:
-    border-color 120ms ease,
-    color 120ms ease,
-    background-color 120ms ease;
-}
-
-.settings-catalogue-section button.ghost.mini {
-  padding: 3px 10px;
-  font-size: 10px;
-}
-
-.settings-catalogue-section button.ghost:hover:not([disabled]) {
-  color: var(--fg);
-  border-color: var(--fg-faint);
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.settings-catalogue-section button.ghost[disabled] {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Pull is the primary install affordance — flip to the accent color
-   on hover so it stands apart from a generic outline button. */
-.settings-catalogue-table button.ghost:hover:not([disabled]) {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--accent-soft);
 }
 
 .settings-name-cell .badge {
@@ -3616,79 +1690,13 @@
   white-space: nowrap;
 }
 
-.settings-keys-actions button.ghost,
-.settings-session-id-row button.ghost {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--fg-soft);
-  padding: 3px 8px;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.settings-keys-actions button.ghost.mini,
-.settings-session-id-row button.ghost.mini {
-  padding: 2px 8px;
-  font-size: 10px;
-}
-
-.settings-keys-actions button.ghost:hover:not([disabled]),
-.settings-session-id-row button.ghost:hover:not([disabled]) {
-  color: var(--fg);
-  border-color: var(--fg-faint);
-}
-
-.settings-keys-actions button.ghost.danger {
-  border-color: var(--danger);
-  color: var(--danger);
-}
-
-.settings-keys-input {
-  flex: 1;
-  min-width: 180px;
-  padding: 3px 8px;
-  background: var(--bg);
-  border: 1px solid var(--accent);
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.settings-keys-input:focus {
-  outline: none;
-}
-
-.tool-modal {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 100;
-  padding: var(--space-6);
-  /* Reserve a top stripe for the macOS traffic lights — without it a
-     tall panel (or one centered close to the top edge) clips behind
-     the close/min/max buttons that sit inside the overlay region. */
-  padding-top: calc(var(--titlebar-height) + var(--space-3));
-}
-
 .tool-modal .panel {
   width: min(560px, 100%);
-  background: var(--bg);
-  border: 1px solid var(--border-strong);
+  background: var(--elevated);
+  border: 1px solid var(--border);
   padding: var(--space-5);
-}
-
-.tool-modal h2 {
-  margin: 0 0 var(--space-3);
-  font-family: var(--font-mono);
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-float);
 }
 
 .tool-modal pre {
@@ -3700,41 +1708,15 @@
   overflow: auto;
   font-family: var(--font-mono);
   font-size: 12px;
-  /* Wrap long unbroken text (memory prose, multi-sentence facts) inside
-     the box instead of forcing a horizontal scrollbar. Short single-line
-     details (file paths, session labels) are unaffected — there's
-     nothing to wrap. */
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  border-radius: var(--radius-card);
 }
 
 .tool-modal .actions {
   display: flex;
   gap: var(--space-2);
   justify-content: flex-end;
-}
-
-.tool-modal .actions button {
-  padding: 8px 16px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--fg);
-  cursor: pointer;
-}
-
-.tool-modal .actions button[data-variant="allow"] {
-  background: var(--fg);
-  color: var(--bg);
-  border-color: var(--fg);
-}
-
-.tool-modal .actions button[data-variant="deny"] {
-  border-color: var(--danger);
-  color: var(--danger);
 }
 
 /* First-run provider-setup dialog. Reuses `.tool-modal` for the
@@ -3769,6 +1751,7 @@
   text-align: left;
   cursor: pointer;
   font-family: inherit;
+  border-radius: var(--radius-card);
 }
 
 .provider-setup__option:hover {
@@ -3777,10 +1760,7 @@
 }
 
 .provider-setup__option-title {
-  font-family: var(--font-mono);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--fg);
 }
 
@@ -3795,68 +1775,15 @@
   justify-content: flex-end;
 }
 
-.provider-setup__skip {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--fg-soft);
-  padding: 6px 14px;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.provider-setup__skip:hover {
-  color: var(--fg);
-  border-color: var(--border-strong);
-}
-
-/* New settings widgets — added by the expanded Settings panel. */
-
-.settings-text-input {
-  flex: 1;
-  min-width: 220px;
-  padding: 4px 8px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.settings-text-input:focus {
-  outline: none;
-  border-color: var(--fg-faint);
-}
-
-.settings-textarea {
-  width: 100%;
-  padding: var(--space-2);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.5;
-  resize: vertical;
-}
-
-.settings-textarea:focus {
-  outline: none;
-  border-color: var(--fg-faint);
-}
-
 .settings-keys-table .badge {
   display: inline-block;
   margin-left: var(--space-1);
-  padding: 1px 5px;
-  font-size: 9px;
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  padding: 0 7px;
+  border-radius: 9px;
+  background: var(--accent-soft);
   color: var(--accent);
-  border: 1px solid var(--accent);
+  font-size: 11px;
+  line-height: 18px;
 }
 
 .settings-keys-table td.settings-desc {
@@ -3900,42 +1827,27 @@
   padding: var(--space-3);
   border: 1px solid var(--border);
   background: var(--surface);
+  border-radius: var(--radius-card);
 }
 
 .settings-probe span[data-status="ok"] {
   color: var(--accent);
-  font-family: var(--font-mono);
 }
 
 .settings-probe span[data-status="fail"] {
   color: var(--danger);
-  font-family: var(--font-mono);
-}
-
-/* Skill / agent prompt viewer modal. */
-
-.prompt-viewer-overlay {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.6);
-  z-index: 90;
-  padding: var(--space-5);
-  /* Same titlebar carve-out as the other modal overlays so the panel
-     never crowds the macOS traffic lights. */
-  padding-top: calc(var(--titlebar-height) + var(--space-3));
 }
 
 .prompt-viewer {
   width: min(820px, 100%);
   max-height: 100%;
-  background: var(--bg);
-  border: 1px solid var(--border-strong);
+  background: var(--elevated);
+  border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-float);
 }
 
 /* Memory entries are short single-fact strings (1000-char cap), so the
@@ -3948,24 +1860,6 @@
   max-height: min(60vh, 100%);
 }
 
-.prompt-viewer-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-5);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.prompt-viewer-header h3 {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 14px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
 .prompt-viewer-header .settings-meta {
   margin: 4px 0 0;
 }
@@ -3974,28 +1868,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-}
-
-.prompt-viewer-toggle {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--fg-soft);
-  padding: 4px 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-}
-
-.prompt-viewer-toggle:hover {
-  color: var(--fg);
-  border-color: var(--fg-faint);
-}
-
-.prompt-viewer-toggle[data-active="true"] {
-  color: var(--accent);
-  border-color: var(--accent);
 }
 
 .prompt-viewer-body {
@@ -4023,22 +1895,22 @@
 .prompt-viewer-rendered h2,
 .prompt-viewer-rendered h3,
 .prompt-viewer-rendered h4 {
-  font-family: var(--font-mono);
   margin: var(--space-4) 0 var(--space-2);
-  letter-spacing: 0.04em;
 }
 
 .prompt-viewer-rendered h1 {
   font-size: 18px;
 }
+
 .prompt-viewer-rendered h2 {
   font-size: 16px;
 }
+
 .prompt-viewer-rendered h3 {
   font-size: 14px;
-  text-transform: uppercase;
   color: var(--fg-soft);
 }
+
 .prompt-viewer-rendered h4 {
   font-size: 13px;
   color: var(--fg-soft);
@@ -4050,6 +1922,7 @@
 .prompt-viewer-rendered blockquote,
 .prompt-viewer-rendered pre {
   margin: 0 0 var(--space-3);
+  border-radius: var(--radius-card);
 }
 
 .prompt-viewer-rendered ul,
@@ -4060,9 +1933,9 @@
 .prompt-viewer-rendered code {
   font-family: var(--font-mono);
   font-size: 12px;
-  background: var(--surface);
-  padding: 1px 6px;
-  border: 1px solid var(--border);
+  background: var(--pill);
+  padding: 1px 5px;
+  border-radius: 4px;
 }
 
 .prompt-viewer-rendered pre {
@@ -4071,6 +1944,7 @@
   padding: var(--space-3);
   overflow-x: auto;
   font-size: 12px;
+  border-radius: var(--radius-card);
 }
 
 .prompt-viewer-rendered pre code {
@@ -4102,28 +1976,7 @@
   font-size: 12px;
   line-height: 1.55;
   color: var(--fg);
-}
-
-.settings-context-bar {
-  height: 14px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  position: relative;
-  overflow: hidden;
-}
-
-.settings-context-fill {
-  height: 100%;
-  background: var(--accent);
-  transition: width 120ms ease, background-color 120ms ease;
-}
-
-.settings-context-fill[data-tone="warn"] {
-  background: #ffb454;
-}
-
-.settings-context-fill[data-tone="danger"] {
-  background: var(--danger);
+  border-radius: var(--radius-card);
 }
 
 .settings-stats-grid {
@@ -4144,6 +1997,7 @@
   background: var(--surface);
   padding: var(--space-3);
   min-width: 0;
+  border-radius: var(--radius-card);
 }
 
 .settings-stats-card-wide {
@@ -4152,19 +2006,13 @@
 
 .settings-stats-card h4 {
   margin: 0 0 var(--space-2);
-  font-family: var(--font-mono);
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--fg-faint);
 }
 
 .settings-stats-card h5 {
   margin: var(--space-3) 0 var(--space-1);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 11px;
   color: var(--fg-faint);
 }
 
@@ -4182,7 +2030,6 @@
 
 .settings-stats-card dd {
   margin: 0;
-  font-family: var(--font-mono);
   font-size: 12px;
   color: var(--fg);
   text-align: right;
@@ -4208,6 +2055,7 @@
   margin: var(--space-3) 0;
   display: grid;
   gap: var(--space-2);
+  border-radius: var(--radius-card);
 }
 
 .settings-stats-chart-header {
@@ -4220,41 +2068,8 @@
 
 .settings-stats-chart-header h4 {
   margin: 0;
-  font-family: var(--font-mono);
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--fg-faint);
-}
-
-.settings-stats-chart-tabs {
-  display: inline-flex;
-  border: 1px solid var(--border);
-}
-
-.settings-stats-chart-tab {
-  background: transparent;
-  border: 0;
-  padding: 4px var(--space-2);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--fg-soft);
-  cursor: pointer;
-}
-
-.settings-stats-chart-tab + .settings-stats-chart-tab {
-  border-left: 1px solid var(--border);
-}
-
-.settings-stats-chart-tab:hover {
-  color: var(--fg);
-}
-
-.settings-stats-chart-tab.active {
-  background: var(--accent-soft);
-  color: var(--fg);
 }
 
 .settings-stats-chart-svg {
@@ -4271,8 +2086,7 @@
 
 .settings-stats-chart-axis {
   fill: var(--fg-faint);
-  font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .settings-stats-chart-bar {
@@ -4293,7 +2107,6 @@
   display: flex;
   gap: var(--space-4);
   flex-wrap: wrap;
-  font-family: var(--font-mono);
   font-size: 11px;
   color: var(--fg-soft);
 }
@@ -4323,8 +2136,7 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-2);
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--fg-soft);
 }
 
@@ -4360,7 +2172,6 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-2);
-  font-family: var(--font-mono);
   font-size: 11px;
   color: var(--fg-soft);
   min-width: 0;
@@ -4389,40 +2200,6 @@
   background: var(--accent);
 }
 
-/* Theme + density tokens — applied to <html> by Settings → Appearance. */
-
-[data-theme="light"] {
-  --bg: #fafafa;
-  --fg: #181818;
-  --fg-soft: rgba(24, 24, 24, 0.7);
-  --fg-faint: rgba(24, 24, 24, 0.5);
-  --surface: rgba(0, 0, 0, 0.04);
-  --surface-strong: rgba(0, 0, 0, 0.07);
-  --border: rgba(0, 0, 0, 0.12);
-  --border-strong: rgba(0, 0, 0, 0.22);
-  --accent: #0a7ea4;
-  --accent-soft: rgba(10, 126, 164, 0.18);
-  --danger: #c0392b;
-  --danger-soft: rgba(192, 57, 43, 0.15);
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) {
-    --bg: #fafafa;
-    --fg: #181818;
-    --fg-soft: rgba(24, 24, 24, 0.7);
-    --fg-faint: rgba(24, 24, 24, 0.5);
-    --surface: rgba(0, 0, 0, 0.04);
-    --surface-strong: rgba(0, 0, 0, 0.07);
-    --border: rgba(0, 0, 0, 0.12);
-    --border-strong: rgba(0, 0, 0, 0.22);
-    --accent: #0a7ea4;
-    --accent-soft: rgba(10, 126, 164, 0.18);
-    --danger: #c0392b;
-    --danger-soft: rgba(192, 57, 43, 0.15);
-  }
-}
-
 [data-density="compact"] {
   font-size: 13px;
 }
@@ -4439,66 +2216,16 @@
   padding: var(--space-4) var(--space-5);
 }
 
-/* Context details dialog — opens when the titlebar ctx meter is
-   clicked. Smaller and lighter than the Settings overlay; reuses the
-   same tone palette for the usage bar. */
-.ctx-details-overlay {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.55);
-  z-index: 90;
-  padding: var(--space-5);
-  /* Same titlebar carve-out as the other modal overlays — shared by
-     ContextDetails and the in-app updater dialog. */
-  padding-top: calc(var(--titlebar-height) + var(--space-3));
-}
-
 .ctx-details-panel {
   width: min(520px, 100%);
   max-height: 100%;
-  background: var(--bg);
-  border: 1px solid var(--border-strong);
+  background: var(--elevated);
+  border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-.ctx-details-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.ctx-details-header h2 {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 14px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.ctx-details-close {
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--fg-soft);
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.ctx-details-close:hover {
-  color: var(--fg);
-  border-color: var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-float);
 }
 
 .ctx-details-body {
@@ -4518,40 +2245,14 @@
   margin: 0 0 var(--space-3);
   color: var(--fg-faint);
   font-size: 12px;
-  font-family: var(--font-mono);
 }
 
 .ctx-details-meta-inline {
   color: var(--fg-faint);
   font-size: 12px;
-  font-family: var(--font-mono);
-}
-
-.ctx-details-row {
-  display: grid;
-  grid-template-columns: 160px 1fr;
-  gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-2) 0;
-  border-bottom: 1px dashed var(--border);
-}
-
-.ctx-details-row.ctx-details-row-stack {
-  grid-template-columns: 1fr;
-  gap: var(--space-1);
-  align-items: stretch;
-}
-
-.ctx-details-row label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--fg-faint);
 }
 
 .ctx-details-value {
-  font-family: var(--font-mono);
   font-size: 13px;
   color: var(--fg);
   word-break: break-all;
@@ -4560,9 +2261,9 @@
 .ctx-details-value code {
   font-family: var(--font-mono);
   font-size: 13px;
-  background: var(--surface);
-  padding: 2px 6px;
-  border: 1px solid var(--border);
+  background: var(--pill);
+  padding: 1px 5px;
+  border-radius: 4px;
 }
 
 .ctx-details-empty {
@@ -4570,153 +2271,16 @@
   font-style: italic;
 }
 
-.ctx-details-error {
-  margin: var(--space-2) 0;
-  padding: var(--space-2) var(--space-3);
-  background: var(--danger-soft);
-  border: 1px solid var(--danger);
-  color: var(--danger);
-  font-size: 12px;
-}
-
-.ctx-details-bar {
-  height: 14px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  position: relative;
-  overflow: hidden;
-}
-
-.ctx-details-fill {
-  height: 100%;
-  background: var(--accent);
-  transition: width 120ms ease, background-color 120ms ease;
-}
-
-.ctx-details-fill[data-tone="warn"] {
-  background: #ffb454;
-}
-
-.ctx-details-fill[data-tone="danger"] {
-  background: var(--danger);
-}
-
-.ctx-details-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.ctx-details-footer button {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--fg);
-  padding: 6px 14px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-}
-
-.ctx-details-footer button:hover {
-  border-color: var(--border-strong);
-}
-
-/* Editor modal — shared shell used by Settings → Agents → "New Agent"
-   and Settings → Skills → "New Skill". Same tone palette as
-   ctx-details / settings overlay so the brutalist look is consistent
-   across modals. */
-.editor-modal-overlay {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.55);
-  z-index: 90;
-  padding: var(--space-5);
-  /* Clear the macOS traffic lights so a tall editor panel never
-     extends over the close/min/max buttons. */
-  padding-top: calc(var(--titlebar-height) + var(--space-3));
-}
-
 .editor-modal-panel {
   width: min(720px, 100%);
   max-height: 100%;
-  background: var(--bg);
-  border: 1px solid var(--border-strong);
+  background: var(--elevated);
+  border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-.editor-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.editor-modal-header h2 {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 14px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.editor-modal-close {
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--fg-soft);
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.editor-modal-close:hover {
-  color: var(--fg);
-  border-color: var(--border);
-}
-
-.editor-modal-tabs {
-  display: flex;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.editor-modal-tab {
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--fg-soft);
-  padding: var(--space-1) var(--space-3);
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.editor-modal-tab:hover {
-  color: var(--fg);
-}
-
-.editor-modal-tab[data-active="true"] {
-  background: var(--surface-strong);
-  color: var(--fg);
-  border-color: var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-float);
 }
 
 .editor-modal-body {
@@ -4733,36 +2297,6 @@
   gap: var(--space-1);
 }
 
-.editor-modal-row label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--fg-faint);
-}
-
-.editor-modal-row input,
-.editor-modal-row textarea {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  padding: var(--space-2) var(--space-3);
-}
-
-.editor-modal-row textarea {
-  resize: vertical;
-  line-height: 1.5;
-  min-height: 160px;
-}
-
-.editor-modal-row input:focus,
-.editor-modal-row textarea:focus {
-  outline: none;
-  border-color: var(--accent);
-}
-
 .editor-modal-row .dropdown-anchor {
   width: 100%;
   min-width: 0;
@@ -4772,12 +2306,11 @@
   margin: 0;
   color: var(--fg-faint);
   font-size: 11px;
-  font-family: var(--font-mono);
   line-height: 1.4;
 }
 
 .editor-modal-help.warn {
-  color: #ffb454;
+  color: var(--warning);
 }
 
 .editor-modal-help.danger {
@@ -4789,95 +2322,19 @@
   gap: var(--space-2);
 }
 
-.editor-modal-actions.inline button {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--fg);
-  padding: 4px 12px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-}
-
-.editor-modal-actions.inline button:hover:not([disabled]) {
-  border-color: var(--fg-faint);
-}
-
-.editor-modal-actions.inline button[disabled] {
-  color: var(--fg-faint);
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.editor-modal-error {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  background: var(--danger-soft);
-  border: 1px solid var(--danger);
-  color: var(--danger);
-  font-size: 12px;
-}
-
-.editor-modal-info {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--fg-soft);
-  font-size: 12px;
-}
-
-.editor-modal-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.editor-modal-footer button {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--fg);
-  padding: 6px 14px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  cursor: pointer;
-}
-
-.editor-modal-footer button:hover:not([disabled]) {
-  border-color: var(--fg-faint);
-}
-
-.editor-modal-footer button[disabled] {
-  color: var(--fg-faint);
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-/* Update modal — reuses the .ctx-details-* skeleton; this block adds
-   the download progress strip, the release-notes pre, and a primary
-   install button that picks up the accent color so it stands out from
-   the secondary "Re-check" / "Not now" actions. */
+/* Update dialog: the .ctx-details-* frame plus a download meter and the
+   release notes. */
 .update-progress {
   margin-top: var(--space-3);
   padding-top: var(--space-3);
-  border-top: 1px dashed var(--border);
+  border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
 }
 
 .update-progress-label {
-  font-family: var(--font-mono);
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--fg-soft);
 }
 
@@ -4907,6 +2364,7 @@
   max-height: 200px;
   overflow-y: auto;
   color: var(--fg-soft);
+  border-radius: var(--radius-card);
 }
 
 /* Compact margins on the rendered markdown — browser defaults leave
@@ -4935,9 +2393,9 @@
 .update-notes code {
   font-family: var(--font-mono);
   font-size: 11px;
-  background: var(--bg);
-  padding: 1px 4px;
-  border: 1px solid var(--border);
+  background: var(--pill);
+  padding: 1px 5px;
+  border-radius: 4px;
 }
 
 .update-notes a {
@@ -4949,94 +2407,18 @@
   text-decoration: underline;
 }
 
-/* Primary call-to-action variant used by the in-app updater "Install
-   update" buttons (Settings → About and the modal footer). */
-button.primary {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-button.primary:hover:not([disabled]) {
-  background: var(--accent);
-  color: var(--bg);
-}
-
-/* ---- Right-side workspace file pane ---- */
-
-.file-pane {
-  grid-area: files;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  border-left: 1px solid var(--border);
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  min-height: 0;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.editor-pane {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  min-height: 0;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.editor-pane-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 40px;
-  padding: 0 var(--space-3);
-  border-bottom: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--fg-faint);
-}
-
 .editor-pane-title {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  /* Keep the real file path (mixed case, extension casing) — only the
-     header chrome around it inherits uppercase from the parent. */
-  text-transform: none;
-  letter-spacing: 0;
 }
 
 .editor-pane-meta {
   color: var(--fg-faint);
   flex-shrink: 0;
   font-size: 11px;
-}
-
-.file-pane-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 40px;
-  padding: 0 var(--space-3);
-  border-bottom: 1px solid var(--border);
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 11px;
-  color: var(--fg-faint);
-}
-
-.file-pane-title {
-  /* Same weight as the sidebar's "Sessions" label — no bold. */
 }
 
 .file-pane-header-actions {
@@ -5047,34 +2429,9 @@ button.primary:hover:not([disabled]) {
   flex-shrink: 0;
 }
 
-.file-pane-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  color: var(--fg-faint);
-  cursor: pointer;
-  border-radius: 3px;
-  transition: color 80ms ease, background 80ms ease;
-}
-
-.file-pane-action:hover:not([disabled]) {
-  color: var(--fg);
-  background: var(--surface-strong);
-}
-
-.file-pane-action svg {
-  display: block;
-}
-
 /* Confirm-delete modal — reuses .tool-modal for the shell. */
 .confirm-delete-note {
   margin: 0 0 var(--space-4);
-  font-family: var(--font-mono);
   font-size: 11px;
   color: var(--fg-faint);
 }
@@ -5082,67 +2439,16 @@ button.primary:hover:not([disabled]) {
 /* Create-file / create-dir modal — reuses .tool-modal for the shell. */
 .create-prompt-target {
   margin: 0 0 var(--space-3);
-  font-family: var(--font-mono);
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--fg-faint);
 }
 
 .create-prompt-target code {
   font-family: var(--font-mono);
   color: var(--fg-soft);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 1px 6px;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.create-prompt-input {
-  display: block;
-  width: 100%;
-  padding: 8px 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  outline: none;
-  margin-bottom: var(--space-3);
-}
-
-.create-prompt-input:focus {
-  border-color: var(--accent);
-}
-
-.create-prompt-error {
-  margin: 0 0 var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  background: var(--danger-soft);
-  border: 1px solid var(--danger);
-  color: var(--danger);
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-
-.tool-modal .actions button[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.file-pane-close {
-  background: transparent;
-  border: 0;
-  color: var(--fg-faint);
-  cursor: pointer;
-  padding: 0 var(--space-2);
-  font-size: 12px;
-  line-height: 1;
-}
-
-.file-pane-close:hover {
-  color: var(--fg);
+  background: var(--pill);
+  padding: 1px 5px;
+  border-radius: 4px;
 }
 
 .file-pane-tree {
@@ -5162,150 +2468,14 @@ button.primary:hover:not([disabled]) {
   display: contents;
 }
 
-.tree-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  width: 100%;
-  padding: 0 var(--space-2);
-  color: var(--fg-soft);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.5;
-  position: relative;
-}
-
-.tree-row:hover {
-  background: var(--surface-strong);
-  color: var(--fg);
-}
-
-.tree-row[data-selected="true"] {
-  background: var(--accent-soft);
-  color: var(--fg);
-  box-shadow: inset 2px 0 0 var(--accent);
-}
-
-.tree-row[data-selected="true"]:hover {
-  background: var(--accent-soft);
-}
-
-.tree-row-main {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
-  padding: 2px 0;
-  background: transparent;
-  border: 0;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-  font: inherit;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.tree-row-trash,
-.tree-row-edit {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  margin-left: var(--space-1);
-  background: transparent;
-  border: 0;
-  color: var(--fg-faint);
-  cursor: pointer;
-  border-radius: 3px;
-  flex-shrink: 0;
-  opacity: 0;
-  transition: opacity 80ms ease, color 80ms ease, background 80ms ease;
-}
-
 .tree-row:hover .tree-row-trash,
-.tree-row:hover .tree-row-edit,
-.tree-row-trash:focus-visible,
-.tree-row-edit:focus-visible {
+.tree-row:hover .tree-row-edit {
   opacity: 1;
-}
-
-.tree-row-trash:hover:not([disabled]) {
-  color: var(--danger);
-  background: var(--danger-soft);
-}
-
-.tree-row-edit:hover:not([disabled]) {
-  color: var(--fg);
-  background: var(--surface-strong);
-}
-
-.tree-row-trash svg,
-.tree-row-edit svg {
-  display: block;
-}
-
-.tree-rename-input {
-  flex: 1;
-  min-width: 0;
-  padding: 2px 4px;
-  background: var(--bg);
-  border: 1px solid var(--accent);
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  outline: none;
-}
-
-.tree-row-error {
-  padding: 2px var(--space-2);
-  color: var(--danger);
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-
-
-.tree-caret {
-  display: inline-block;
-  width: 10px;
-  color: var(--fg-faint);
-  font-size: 10px;
-  flex-shrink: 0;
-}
-
-.tree-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  color: var(--fg-faint);
-  flex-shrink: 0;
-  text-align: center;
-}
-
-.tree-icon-folder {
-  color: var(--fg-soft);
-}
-
-.tree-row-file .tree-icon {
-  color: var(--fg-faint);
 }
 
 .tree-label {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.tree-empty {
-  padding: 2px var(--space-2);
-  color: var(--fg-faint);
-  font-size: 11px;
-  font-style: italic;
 }
 
 .file-pane-dot {
@@ -5366,18 +2536,13 @@ button.primary:hover:not([disabled]) {
   overflow: auto;
 }
 
-/* Minimal hljs theme scoped to the editor only — keeps the markdown
-   code-fence styling in the chat surface untouched. Two palettes: the
-   default block targets the dark theme (One Dark-ish), and the
-   `[data-theme="light"]` / `prefers-color-scheme: light` blocks below
-   swap in darker, more saturated tones (One Light-ish) so identifiers
-   stay readable on the light theme's #fafafa background. */
+/* Highlighting for the editor only; the colors are the --hl-* tokens. */
 .file-pane-editor-highlight .hljs-keyword,
 .file-pane-editor-highlight .hljs-selector-tag,
 .file-pane-editor-highlight .hljs-built_in,
 .file-pane-editor-highlight .hljs-type,
 .file-pane-editor-highlight .hljs-literal {
-  color: #c678dd;
+  color: var(--hl-keyword);
 }
 
 .file-pane-editor-highlight .hljs-string,
@@ -5385,13 +2550,13 @@ button.primary:hover:not([disabled]) {
 .file-pane-editor-highlight .hljs-template-tag,
 .file-pane-editor-highlight .hljs-template-variable,
 .file-pane-editor-highlight .hljs-addition {
-  color: #98c379;
+  color: var(--hl-string);
 }
 
 .file-pane-editor-highlight .hljs-number,
 .file-pane-editor-highlight .hljs-symbol,
 .file-pane-editor-highlight .hljs-bullet {
-  color: #d19a66;
+  color: var(--hl-number);
 }
 
 .file-pane-editor-highlight .hljs-comment,
@@ -5405,7 +2570,7 @@ button.primary:hover:not([disabled]) {
 .file-pane-editor-highlight .hljs-section,
 .file-pane-editor-highlight .hljs-attribute,
 .file-pane-editor-highlight .hljs-link {
-  color: #61afef;
+  color: var(--hl-title);
 }
 
 .file-pane-editor-highlight .hljs-tag,
@@ -5413,7 +2578,7 @@ button.primary:hover:not([disabled]) {
 .file-pane-editor-highlight .hljs-deletion,
 .file-pane-editor-highlight .hljs-variable,
 .file-pane-editor-highlight .hljs-regexp {
-  color: #e06c75;
+  color: var(--hl-tag);
 }
 
 .file-pane-editor-highlight .hljs-meta,
@@ -5428,119 +2593,6 @@ button.primary:hover:not([disabled]) {
 
 .file-pane-editor-highlight .hljs-emphasis {
   font-style: italic;
-}
-
-/* Light-theme palette — applied when the user explicitly picks the
-   light theme, or when no theme is set and the OS prefers light. The
-   selector list mirrors the dark block above one-to-one. */
-[data-theme="light"] .file-pane-editor-highlight .hljs-keyword,
-[data-theme="light"] .file-pane-editor-highlight .hljs-selector-tag,
-[data-theme="light"] .file-pane-editor-highlight .hljs-built_in,
-[data-theme="light"] .file-pane-editor-highlight .hljs-type,
-[data-theme="light"] .file-pane-editor-highlight .hljs-literal {
-  color: #a626a4;
-}
-
-[data-theme="light"] .file-pane-editor-highlight .hljs-string,
-[data-theme="light"] .file-pane-editor-highlight .hljs-attr,
-[data-theme="light"] .file-pane-editor-highlight .hljs-template-tag,
-[data-theme="light"] .file-pane-editor-highlight .hljs-template-variable,
-[data-theme="light"] .file-pane-editor-highlight .hljs-addition {
-  color: #50a14f;
-}
-
-[data-theme="light"] .file-pane-editor-highlight .hljs-number,
-[data-theme="light"] .file-pane-editor-highlight .hljs-symbol,
-[data-theme="light"] .file-pane-editor-highlight .hljs-bullet {
-  color: #986801;
-}
-
-[data-theme="light"] .file-pane-editor-highlight .hljs-title,
-[data-theme="light"] .file-pane-editor-highlight .hljs-title.function_,
-[data-theme="light"] .file-pane-editor-highlight .hljs-section,
-[data-theme="light"] .file-pane-editor-highlight .hljs-attribute,
-[data-theme="light"] .file-pane-editor-highlight .hljs-link {
-  color: #4078f2;
-}
-
-[data-theme="light"] .file-pane-editor-highlight .hljs-tag,
-[data-theme="light"] .file-pane-editor-highlight .hljs-name,
-[data-theme="light"] .file-pane-editor-highlight .hljs-deletion,
-[data-theme="light"] .file-pane-editor-highlight .hljs-variable,
-[data-theme="light"] .file-pane-editor-highlight .hljs-regexp {
-  color: #e45649;
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-keyword,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-selector-tag,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-built_in,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-type,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-literal {
-    color: #a626a4;
-  }
-
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-string,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-attr,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-template-tag,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-template-variable,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-addition {
-    color: #50a14f;
-  }
-
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-number,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-symbol,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-bullet {
-    color: #986801;
-  }
-
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-title,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-title.function_,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-section,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-attribute,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-link {
-    color: #4078f2;
-  }
-
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-tag,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-name,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-deletion,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-variable,
-  :root:not([data-theme]) .file-pane-editor-highlight .hljs-regexp {
-    color: #e45649;
-  }
-}
-
-/* Editor header icon buttons (Revert / Save). currentColor inherits
-   from --fg so the glyphs follow the active theme — white on dark,
-   black on light. */
-.editor-pane-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  color: var(--fg);
-  cursor: pointer;
-  border-radius: 4px;
-  flex-shrink: 0;
-  transition: background 80ms ease, opacity 80ms ease;
-}
-
-.editor-pane-icon:hover:not([disabled]) {
-  background: var(--surface-strong);
-}
-
-.editor-pane-icon[disabled] {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.editor-pane-icon svg {
-  display: block;
 }
 
 .file-pane-empty {
@@ -5580,68 +2632,6 @@ button.primary:hover:not([disabled]) {
   background: var(--accent-soft);
 }
 
-/* Security shield — anchors the right-hand composer icon cluster.
-   Color is driven entirely by `data-state`: green when every defense is
-   on, yellow when at least one knob is missing, red when the master
-   policy is off. */
-.composer .security-icon {
-  margin-left: auto;
-  background: transparent;
-  border: 0;
-  padding: 4px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 120ms ease, opacity 120ms ease;
-  text-transform: none;
-  letter-spacing: 0;
-  flex-shrink: 0;
-  color: var(--fg-faint);
-}
-
-/* Ping icon — same shape/feel as the security shield to its right,
-   but anchored on the left of the icon row (it's the left-most chip
-   in the composer toolbar). `margin-left: auto` on `.security-icon`
-   pushes both this and the shield to the right, so we don't repeat
-   the auto-margin here. */
-.composer .ping-icon {
-  background: transparent;
-  border: 0;
-  padding: 4px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 120ms ease, opacity 120ms ease;
-  flex-shrink: 0;
-  color: var(--fg-faint);
-  margin-left: auto;
-}
-
-.composer .ping-icon svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
-
-.composer .ping-icon:hover:not([disabled]) {
-  color: var(--fg);
-  background: transparent;
-}
-
-.composer .ping-icon[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* When the ping icon is present, the security shield no longer needs
-   to push the icon row to the right edge — the ping icon does that.
-   Drop its auto-margin so the two icons sit shoulder-to-shoulder. */
-.composer .ping-icon + .security-icon {
-  margin-left: 0;
-}
-
 .ping-modal-loading {
   font-size: 13px;
   color: var(--fg-soft);
@@ -5654,13 +2644,11 @@ button.primary:hover:not([disabled]) {
   align-items: baseline;
   gap: var(--space-2);
   width: 100%;
-  font-family: var(--font-mono);
   font-size: 12px;
 }
 
 .ping-modal-provider {
   color: var(--fg);
-  text-transform: lowercase;
   flex-shrink: 0;
   min-width: 100px;
 }
@@ -5679,93 +2667,16 @@ button.primary:hover:not([disabled]) {
   flex-shrink: 0;
 }
 
-.composer .security-icon svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
-
-.composer .security-icon[data-state="ok"] {
-  color: #4ade80;
-}
-
-.composer .security-icon[data-state="warn"] {
-  color: var(--warning);
-}
-
-.composer .security-icon[data-state="error"] {
-  color: var(--danger);
-}
-
-.composer .security-icon:hover,
-.composer .security-icon:hover:not([disabled]) {
-  background: transparent;
-}
-
-.composer .security-icon[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Security details modal — same brutalist shell as ctx-details. The
-   banner area at the top mirrors the shield colour so the modal carries
-   the verdict at a glance. */
-.security-modal-overlay {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.55);
-  z-index: 100;
-  padding: var(--space-5);
-  /* Same titlebar carve-out as the other modal overlays. */
-  padding-top: calc(var(--titlebar-height) + var(--space-3));
-}
-
 .security-modal-panel {
   width: min(520px, 100%);
   max-height: 100%;
-  background: var(--bg);
-  border: 1px solid var(--border-strong);
+  background: var(--elevated);
+  border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-.security-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.security-modal-header h2 {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 14px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.security-modal-close {
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--fg-soft);
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.security-modal-close:hover {
-  color: var(--fg);
-  border-color: var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-float);
 }
 
 .security-modal-body {
@@ -5782,20 +2693,21 @@ button.primary:hover:not([disabled]) {
   border: 1px solid var(--border);
   margin-bottom: var(--space-4);
   background: var(--surface);
+  border-radius: var(--radius-card);
 }
 
 .security-modal-banner[data-state="ok"] {
-  border-color: rgba(74, 222, 128, 0.4);
-  background: rgba(74, 222, 128, 0.08);
+  border-color: transparent;
+  background: var(--success-soft);
 }
 
 .security-modal-banner[data-state="warn"] {
-  border-color: rgba(244, 193, 69, 0.5);
+  border-color: transparent;
   background: var(--warning-soft);
 }
 
 .security-modal-banner[data-state="error"] {
-  border-color: rgba(255, 95, 86, 0.5);
+  border-color: transparent;
   background: var(--danger-soft);
 }
 
@@ -5812,7 +2724,7 @@ button.primary:hover:not([disabled]) {
 }
 
 .security-modal-banner[data-state="ok"] .security-modal-shield {
-  color: #4ade80;
+  color: var(--success);
 }
 
 .security-modal-banner[data-state="warn"] .security-modal-shield {
@@ -5831,10 +2743,7 @@ button.primary:hover:not([disabled]) {
 }
 
 .security-modal-banner-title {
-  font-family: var(--font-mono);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--fg);
 }
 
@@ -5858,7 +2767,7 @@ button.primary:hover:not([disabled]) {
   align-items: flex-start;
   gap: var(--space-2);
   padding: var(--space-2) 0;
-  border-bottom: 1px dashed var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
 .security-modal-check:last-child {
@@ -5881,7 +2790,7 @@ button.primary:hover:not([disabled]) {
 }
 
 .security-modal-check[data-state="ok"] .security-modal-check-icon {
-  color: #4ade80;
+  color: var(--success);
 }
 
 .security-modal-check[data-state="warn"] .security-modal-check-icon {
@@ -5907,75 +2816,27 @@ button.primary:hover:not([disabled]) {
   line-height: 1.45;
 }
 
-.security-modal-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.security-modal-footer button {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--fg);
-  padding: 6px 14px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-}
-
-.security-modal-footer button:hover {
-  border-color: var(--border-strong);
-}
-
-.security-modal-footer .security-modal-primary {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.security-modal-footer .security-modal-primary:hover {
-  background: var(--accent-soft);
-}
-
-/* Leaflet map embed used by the view_map tool's `ToolMapView` (see
-   components/Chat.tsx). Leaflet defaults are tuned for light themes, so
-   we re-skin the layer-control / zoom buttons / attribution line to
-   match the rest of the dark UI. The tile-loading mask underneath the
-   tiles also needs to be the app surface colour, otherwise a flash of
-   white shows while tiles fetch over a slow connection. */
+/* Leaflet map of the view_map tool (ToolMapView in Chat.tsx), in the app's
+   colors. The container needs the pane's color, or white shows while tiles
+   load. */
 .leaflet-container {
   background: var(--bg);
   font-family: inherit;
-  /* Leaflet sets z-index 1000 on its zoom/layer controls and 700 on
-     popups internally. Without an isolated parent stacking context
-     those values bubble up and float over project-level modals
-     (Settings, voice modal, tool-approval) which top out at
-     z-index 200. `isolation: isolate` confines all of Leaflet's
-     internal z-indexes inside the map element, so they no longer
-     compete with chrome rendered later in the DOM. */
   isolation: isolate;
 }
 
 .leaflet-control-layers,
 .leaflet-bar a,
 .leaflet-bar a:hover {
-  /* Use an opaque dark instead of `--surface` — that token is a
-     3% alpha highlight (rgba(255,255,255,0.03)) that sits
-     transparently over the underlying tiles and makes the
-     controls hard to read. */
-  background: #161616;
-  color: var(--fg, #e5e5e5);
+  background: var(--elevated);
+  color: var(--fg);
   border-color: var(--border-strong);
 }
 
 .leaflet-control-layers-expanded {
   padding: 8px 10px;
   font-size: 12px;
-  color: var(--fg, #e5e5e5);
+  color: var(--fg);
 }
 
 .leaflet-control-layers-base label {
@@ -5991,8 +2852,8 @@ button.primary:hover:not([disabled]) {
 }
 
 .leaflet-control-attribution {
-  background: rgba(10, 10, 10, 0.75);
-  color: var(--fg-soft, #a5a5a5);
+  background: color-mix(in srgb, var(--bg) 75%, transparent);
+  color: var(--fg-soft);
 }
 
 .leaflet-control-attribution a {
@@ -6004,10 +2865,6 @@ button.primary:hover:not([disabled]) {
   height: 14px;
   border-radius: 50%;
   background: #ef4444;
-  /* No outline ring — keep a soft red glow so the pin still
-     stands out on bright satellite imagery (snow, deserts, light
-     city tiles) without the hard dark border the user found
-     distracting. */
   box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.4);
 }
 
@@ -6017,8 +2874,8 @@ button.primary:hover:not([disabled]) {
    tiles regardless of the surrounding app theme. */
 .aictl-map-popup .leaflet-popup-content-wrapper,
 .aictl-map-popup .leaflet-popup-tip {
-  background: #fafafa;
-  color: #181818;
+  background: #ffffff;
+  color: #1d1d1f;
   border: 1px solid rgba(0, 0, 0, 0.18);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
 }
@@ -6035,7 +2892,7 @@ button.primary:hover:not([disabled]) {
 
 .aictl-map-popup-desc {
   margin-top: 4px;
-  color: #181818;
+  color: #1d1d1f;
 }
 
 .aictl-map-popup-coords {
@@ -6064,7 +2921,7 @@ button.primary:hover:not([disabled]) {
   background: #fff;
   color: #000;
   border: 1px solid #ccc;
-  border-radius: 2px;
+  border-radius: 6px;
   cursor: pointer;
   padding: 0;
   line-height: 0;
@@ -6095,7 +2952,7 @@ button.primary:hover:not([disabled]) {
   min-width: 110px;
   background: #fff;
   border: 1px solid #ccc;
-  border-radius: 2px;
+  border-radius: 6px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
   overflow: hidden;
 }
@@ -6127,7 +2984,62 @@ button.primary:hover:not([disabled]) {
 }
 
 .aictl-map-layer-option.is-active {
-  background: #e9f3fb;
-  color: #0a7ea4;
+  background: #e6f4f7;
+  color: #0891b2;
   font-weight: 500;
+}
+
+/* ---- Column widths ------------------------------------------------ */
+
+.settings-keys-table td.settings-keys-actions {
+  display: table-cell;
+}
+
+.settings-keys-table td.settings-keys-actions > * + * {
+  margin-left: 4px;
+}
+
+.settings-keys-table.settings-sessions-table :is(th, td):nth-child(1) {
+  width: 28%;
+}
+
+.settings-keys-table.settings-sessions-table :is(th, td):nth-child(2) {
+  width: 20%;
+}
+
+.settings-keys-table.settings-sessions-table :is(th, td):nth-child(3) {
+  width: 11%;
+}
+
+.settings-keys-table.settings-sessions-table :is(th, td):nth-child(4) {
+  width: 13%;
+}
+
+.settings-keys-table.settings-sessions-table :is(th, td):nth-child(5) {
+  width: 28%;
+}
+
+.settings-keys-table.settings-memory-table :is(th, td):nth-child(1) {
+  width: 7%;
+}
+
+.settings-keys-table.settings-memory-table :is(th, td):nth-child(2) {
+  width: 46%;
+}
+
+.settings-keys-table.settings-memory-table :is(th, td):nth-child(3) {
+  width: 21%;
+}
+
+.settings-keys-table.settings-memory-table :is(th, td):nth-child(4) {
+  width: 26%;
+}
+
+.ping-modal-detail:empty {
+  display: none;
+}
+
+/* These two size their columns with <col>. */
+.settings-keys-table.settings-catalogue-table :is(th, td):nth-child(n) {
+  width: auto;
 }
