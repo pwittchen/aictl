@@ -270,6 +270,8 @@
         <p>The editor pane renders a transparent textarea over a highlight.js underlay so cursor position and token colors stay aligned. Language is picked from the file extension, with <code>Dockerfile</code> / <code>Makefile</code> bare-name fallbacks; unknown extensions render as plain text.</p>
         <h3>Resizable panes</h3>
         <p>Drag handles between every adjacent pair of visible panes mutate per-pane widths. The chat column absorbs whatever the neighbours give up, so the conversation never gets squeezed into a narrow strip on a wide monitor. Resizing the window never opens or closes a pane.</p>
+        <h3>Transparency</h3>
+        <p>The side panes and the title bar let what is behind the window show through, blurred. The chat and the editor stay solid. It is on by default; turn it off in <strong>Settings → Appearance</strong>, or with <code>AICTL_DESKTOP_TRANSPARENCY=false</code> in <code>~/.aictl/config</code>.</p>
         <h3>Persistent state</h3>
         <p>Pane visibility, pane widths, and the last-open file are remembered across launches in dedicated config keys. If the open file disappeared while the app was closed, the files pane forces itself open so you land on something useful instead of a missing editor.</p>
         <p class="docs-note">Layout state persists through dedicated keys in <code>~/.aictl/config</code>: <code>AICTL_DESKTOP_FILES_VISIBLE</code>, <code>AICTL_DESKTOP_OPEN_FILE</code>, <code>AICTL_DESKTOP_SIDEBAR_WIDTH</code>, <code>AICTL_DESKTOP_EDITOR_WIDTH</code>, <code>AICTL_DESKTOP_FILES_WIDTH</code>. All file operations run through the same security policy as <code>read_file</code> / <code>write_file</code> — the workspace is the jail root.</p>

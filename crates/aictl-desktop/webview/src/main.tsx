@@ -12,17 +12,19 @@ if (import.meta.env.PROD) {
   window.addEventListener("contextmenu", (event) => event.preventDefault());
 }
 
-// Hydrate theme + density before first paint so the dark/light flash is
+// Hydrate theme, density and transparency before first paint so the dark/light flash is
 // limited to the time the IPC call takes — much shorter than the agent
 // loop, but still worth hiding behind a quick fetch on boot.
 void Promise.all([
   ipc.configValue("AICTL_DESKTOP_THEME"),
   ipc.configValue("AICTL_DESKTOP_DENSITY"),
+  ipc.configValue("AICTL_DESKTOP_TRANSPARENCY"),
 ])
-  .then(([theme, density]) =>
+  .then(([theme, density, transparency]) =>
     applyAppearance({
       theme: theme ?? "",
       density: density ?? "",
+      transparency: transparency ?? "",
     }),
   )
   .catch(() => {

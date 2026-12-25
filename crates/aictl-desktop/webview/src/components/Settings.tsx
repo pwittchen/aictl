@@ -6153,11 +6153,18 @@ const AppearanceTab: Component = () => {
         await ipc.configWrite(key, value);
       }
       await refetch();
+      const current = (k: string) => (k === key ? value : get(k));
       applyAppearance({
-        theme: key === "AICTL_DESKTOP_THEME" ? value : get("AICTL_DESKTOP_THEME"),
-        density:
-          key === "AICTL_DESKTOP_DENSITY" ? value : get("AICTL_DESKTOP_DENSITY"),
+        theme: current("AICTL_DESKTOP_THEME"),
+        density: current("AICTL_DESKTOP_DENSITY"),
+        transparency: current("AICTL_DESKTOP_TRANSPARENCY"),
       });
+      if (
+        key === "AICTL_DESKTOP_THEME" ||
+        key === "AICTL_DESKTOP_TRANSPARENCY"
+      ) {
+        await ipc.applyWindowAppearance();
+      }
       setFeedback(`${key} updated`);
     } catch (err) {
       setError(`${err}`);
@@ -6204,6 +6211,16 @@ const AppearanceTab: Component = () => {
         </p>
       </div>
 
+      <h4 class="settings-subhead">Transparency</h4>
+      <BoolRow
+        label="Transparent side panes and title bar"
+        help="Lets what is behind the window show through, blurred. The chat and the editor stay solid. Off when Reduce transparency is on in the macOS accessibility settings."
+        on={isTranslucent(get("AICTL_DESKTOP_TRANSPARENCY"))}
+        onChange={(v) =>
+          void setConfig("AICTL_DESKTOP_TRANSPARENCY", v ? "true" : "false")
+        }
+      />
+
       <h4 class="settings-subhead">Density</h4>
       <div class="settings-row settings-row-stack">
         <label>Chat density</label>
@@ -6239,9 +6256,14 @@ const AppearanceTab: Component = () => {
 interface AppearanceState {
   theme: string;
   density: string;
+  transparency: string;
 }
 
-/// Apply theme + density tokens to the root element so the change
+/// On unless switched off. Same rule as `is_translucent` in appearance.rs.
+const isTranslucent = (value: string): boolean =>
+  value !== "false" && value !== "0";
+
+/// Apply theme, density and transparency to the root element so the change
 /// takes effect immediately. Mirrors the side-effect performed at
 /// boot in main.tsx.
 export function applyAppearance(s: AppearanceState) {
@@ -6254,6 +6276,7 @@ export function applyAppearance(s: AppearanceState) {
     root.setAttribute("data-theme", theme);
   }
   root.setAttribute("data-density", density);
+  root.toggleAttribute("data-translucent", isTranslucent(s.transparency));
 }
 
 interface AboutTabProps {

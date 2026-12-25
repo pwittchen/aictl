@@ -601,6 +601,10 @@ export const ipc = {
   async configWrite(key: string, value: string) {
     return invoke<void>("config_write", { args: { key, value } });
   },
+  /** Re-apply the saved theme and transparency to the native window. */
+  async applyWindowAppearance() {
+    return invoke<void>("apply_window_appearance");
+  },
   async configClear(key: string) {
     return invoke<boolean>("config_clear", { args: { key } });
   },

@@ -27,6 +27,8 @@
   color-scheme: dark;
 
   /* Derived from the above, so a theme only sets the block it needs to. */
+  /* The title bar and both side panes; see-through with data-translucent. */
+  --chrome: var(--sidebar-bg);
   --hover: color-mix(in srgb, var(--fg) 5%, transparent);
   --pill: color-mix(in srgb, var(--fg) 8%, transparent);
   --surface: color-mix(in srgb, var(--fg) 4%, transparent);
@@ -109,6 +111,26 @@
     --hl-title: #3b5bb5;
     --hl-tag: #c2410c;
     color-scheme: light;
+  }
+}
+
+/*
+ * Transparency (Settings, Appearance). Rust puts the macOS sidebar material
+ * behind a clear page (appearance.rs), and only the chrome lets it through.
+ * The tint keeps the theme's color; the main pane and dialogs are opaque.
+ */
+:root[data-translucent] {
+  --chrome: color-mix(in srgb, var(--sidebar-bg) 45%, transparent);
+}
+
+:root[data-translucent],
+:root[data-translucent] body {
+  background: transparent;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root[data-translucent] {
+    --chrome: var(--sidebar-bg);
   }
 }
 

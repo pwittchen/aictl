@@ -10,6 +10,13 @@ pub fn version() -> String {
     env!("CARGO_PKG_VERSION").to_string()
 }
 
+/// Re-reads the theme and transparency settings and applies them to the
+/// native window. The webview calls it after changing either.
+#[tauri::command]
+pub fn apply_window_appearance(app: AppHandle) {
+    crate::appearance::apply(&app);
+}
+
 /// Reports whether the running binary was compiled in debug or release
 /// mode. The About tab shows this so a developer running a local build
 /// can tell at a glance which artifact is loaded — useful when a signed

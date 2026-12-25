@@ -47,6 +47,7 @@ The Tauri Settings IPC gate whitelists exactly this set:
 |---|---|
 | `AICTL_WORKING_DIR_DESKTOP` | Workspace folder (CWD jail root) for the desktop. Independent of `AICTL_WORKING_DIR_CLI`. |
 | `AICTL_DESKTOP_DENSITY` | UI density (`comfortable` / `compact`). |
+| `AICTL_DESKTOP_TRANSPARENCY` | Blurred, see-through side panes and title bar (on unless `false`). |
 | `AICTL_DESKTOP_NOTIFICATIONS` | Toggle macOS notifications on long-running tool completion. |
 | `AICTL_DESKTOP_SIDEBAR_VISIBLE` | Sessions sidebar shown / hidden across launches. |
 | `AICTL_DESKTOP_FILES_VISIBLE` | Workspace files pane shown / hidden across launches. |

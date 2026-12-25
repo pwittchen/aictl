@@ -17,6 +17,7 @@
     clippy::needless_pass_by_value
 )]
 
+pub mod appearance;
 pub mod chat;
 pub mod commands;
 pub mod fs_watcher;
@@ -105,6 +106,7 @@ pub fn run() {
             move |app| {
                 app.manage(state.clone());
                 ui::install_warning_sink(app.handle().clone());
+                appearance::apply(app.handle());
                 // Start the workspace fs watcher (best-effort) so the
                 // file pane and editor refresh when anything inside the
                 // workspace changes — the assistant's tool calls,
@@ -130,6 +132,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::system::version,
+            commands::system::apply_window_appearance,
             commands::system::build_profile,
             commands::system::build_time,
             commands::system::build_commit,
