@@ -78,6 +78,7 @@
           <p class="docs-toc-title" hidden>desktop</p>
           <p class="docs-group">getting started</p>
           <ul>
+            <li><a href="#desktop-what-it-is">What it is</a></li>
             <li><a href="#desktop-download">Download &amp; install</a></li>
             <li><a href="#desktop-what-you-get">What you get</a></li>
             <li><a href="#desktop-workspace">Workspace folder</a></li>
@@ -106,6 +107,7 @@
           <p class="docs-toc-title" hidden>terminal</p>
           <p class="docs-group">getting started</p>
           <ul>
+            <li><a href="#terminal-what-it-is">What it is</a></li>
             <li><a href="#terminal-getting-started">Install &amp; run</a></li>
             <li><a href="#terminal-platforms">Platforms &amp; builds</a></li>
             <li><a href="#terminal-configuration">Configuration</a></li>
@@ -143,6 +145,7 @@
           <p class="docs-toc-title" hidden>server</p>
           <p class="docs-group">getting started</p>
           <ul>
+            <li><a href="#server-what-it-is">What it is</a></li>
             <li><a href="#server-install">Install</a></li>
             <li><a href="#server-quickstart">Quickstart</a></li>
             <li><a href="#server-docker">Docker</a></li>
@@ -177,6 +180,12 @@
         <h1>Desktop</h1>
         <p class="docs-lead">A native macOS app around the same engine as the CLI: sessions, a workspace folder, tool approvals and settings in one window.</p>
       </header>
+
+      <section class="doc" id="desktop-what-it-is">
+        <h2><a class="anchor" href="#desktop-what-it-is">What it is</a></h2>
+        <p>aictl is a general-purpose AI agent, and this is its macOS app. You describe a task in the chat, and the model you picked works on it with tools: it reads and writes files, runs shell commands, searches the web and goes through documents. It works in the folder you choose and asks before using a tool, unless you turn on auto-accept.</p>
+        <p>It can also work on code: the opt-in <a href="#desktop-coding-agent">coding agent</a> mode is made for quick edits and exploring a codebase. It is experimental and off by default.</p>
+      </section>
 
       <section class="doc" id="desktop-download">
         <h2><a class="anchor" href="#desktop-download">Download &amp; install</a></h2>
@@ -399,6 +408,12 @@
         <h1>Terminal</h1>
         <p class="docs-lead">The command-line interface: an interactive REPL and a single-shot mode for scripts. It shares its config, keys and sessions with the desktop app under <code>~/.aictl/</code>.</p>
       </header>
+
+      <section class="doc" id="terminal-what-it-is">
+        <h2><a class="anchor" href="#terminal-what-it-is">What it is</a></h2>
+        <p>aictl is a general-purpose AI agent that runs in your terminal. You describe a task, and the model you picked works on it with tools: it reads and writes files, runs shell commands, searches the web and goes through documents. It works in the current directory and asks before using a tool, unless you turn on auto-accept.</p>
+        <p>It can also work on code: the opt-in <a href="#terminal-coding-agent">coding agent</a> mode is made for quick edits and exploring a codebase. It is experimental and off by default.</p>
+      </section>
 
       <section class="doc" id="terminal-getting-started">
         <h2><a class="anchor" href="#terminal-getting-started">Install &amp; run</a></h2>
@@ -1002,6 +1017,12 @@ esac</code></pre>
         <h1>Server</h1>
         <p class="docs-lead"><code>aictl-server</code> is an OpenAI-compatible HTTP proxy in front of every provider, with redaction, prompt-injection blocking and an audit log. It has no agent loop and runs no tools.</p>
       </header>
+
+      <section class="doc" id="server-what-it-is">
+        <h2><a class="anchor" href="#server-what-it-is">What it is</a></h2>
+        <p><code>aictl-server</code> is an LLM proxy: a small HTTP server that sits between your apps and the model providers. Your apps talk to one address with one key, and the server passes each request to the right provider. The provider API keys stay on the server.</p>
+        <p>It is not an agent. It only forwards requests, so it works with any client that speaks the OpenAI API, and with <a href="#server-claude-code">Claude Code</a>. You don't need it to use the desktop app or the CLI.</p>
+      </section>
 
       <section class="doc" id="server-install">
         <h2><a class="anchor" href="#server-install">Install</a></h2>
