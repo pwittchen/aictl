@@ -1,13 +1,20 @@
-# <img src="crates/aictl-desktop/icons/icon.png" alt="aictl icon" width="40" height="40" valign="top" /> aictl
+<p align="center">
+  <img src="crates/aictl-desktop/icons/icon.png" alt="aictl" width="128">
+</p>
 
-[![CI](https://github.com/pwittchen/aictl/actions/workflows/ci.yml/badge.svg)](https://github.com/pwittchen/aictl/actions/workflows/ci.yml)
-[![RELEASE](https://github.com/pwittchen/aictl/actions/workflows/release.yml/badge.svg)](https://github.com/pwittchen/aictl/actions/workflows/release.yml)
-[![DEPLOY WEBSITE](https://github.com/pwittchen/aictl/actions/workflows/deploy-website.yml/badge.svg)](https://github.com/pwittchen/aictl/actions/workflows/deploy-website.yml)
+<h1 align="center">aictl</h1>
 
-Native AI agent for your terminal and macOS desktop.
-Run cloud and local models through one secure runtime.
+<p align="center">native AI agent for your terminal and macOS desktop</p>
 
-Project website: [aictl.app](https://aictl.app) — source in [`website/`](website/).
+<p align="center">cloud and local models through one secure runtime.</p>
+
+<p align="center"><a href="https://aictl.app"><b>aictl.app</b></a></p>
+
+<p align="center">
+  <a href="https://github.com/pwittchen/aictl/actions/workflows/ci.yml"><img src="https://github.com/pwittchen/aictl/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/pwittchen/aictl/actions/workflows/release.yml"><img src="https://github.com/pwittchen/aictl/actions/workflows/release.yml/badge.svg" alt="Release"></a>
+  <a href="https://github.com/pwittchen/aictl/actions/workflows/deploy-website.yml"><img src="https://github.com/pwittchen/aictl/actions/workflows/deploy-website.yml/badge.svg" alt="Deploy website"></a>
+</p>
 
 **User guides** (main components):
 
