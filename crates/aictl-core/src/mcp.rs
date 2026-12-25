@@ -84,7 +84,7 @@ fn store() -> &'static RwLock<Vec<McpServer>> {
 }
 
 fn snapshot() -> Vec<McpServer> {
-    store().read().map(|g| g.clone()).unwrap_or_default()
+    store().read().map_or_default(|g| g.clone())
 }
 
 /// Initialize the MCP catalogue. Idempotent: subsequent calls are no-ops.
@@ -172,9 +172,7 @@ async fn spawn_one(cfg: config::ServerConfig, startup_timeout: std::time::Durati
     };
 
     let client_result: Result<Arc<dyn Transport>, String> = match transport {
-        TransportKind::Stdio => StdioClient::spawn(&cfg)
-            .await
-            .map(|c| Arc::new(c) as Arc<dyn Transport>),
+        TransportKind::Stdio => StdioClient::spawn(&cfg).map(|c| Arc::new(c) as Arc<dyn Transport>),
         TransportKind::Http => HttpClient::new(&cfg).map(|c| Arc::new(c) as Arc<dyn Transport>),
         TransportKind::Sse => SseClient::spawn(&cfg)
             .await
@@ -250,20 +248,16 @@ pub struct ServerSummary {
 pub fn total_tools() -> usize {
     store()
         .read()
-        .map(|g| g.iter().map(|s| s.tools.len()).sum())
-        .unwrap_or(0)
+        .map_or(0, |g| g.iter().map(|s| s.tools.len()).sum())
 }
 
 /// Number of servers in `Failed` state — used by the welcome banner.
 pub fn failed_count() -> usize {
-    store()
-        .read()
-        .map(|g| {
-            g.iter()
-                .filter(|s| matches!(s.state, ServerState::Failed(_)))
-                .count()
-        })
-        .unwrap_or(0)
+    store().read().map_or(0, |g| {
+        g.iter()
+            .filter(|s| matches!(s.state, ServerState::Failed(_)))
+            .count()
+    })
 }
 
 /// Split a qualified `mcp__<server>__<tool>` name into its parts. Returns

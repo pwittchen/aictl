@@ -107,8 +107,7 @@ pub fn is_duplicate_call(tool_call: &ToolCall) -> bool {
     );
     last_call()
         .lock()
-        .map(|slot| slot.as_ref() == Some(&key))
-        .unwrap_or(false)
+        .is_ok_and(|slot| slot.as_ref() == Some(&key))
 }
 
 /// Pick the right normalizer for a tool name. MCP tool bodies are JSON

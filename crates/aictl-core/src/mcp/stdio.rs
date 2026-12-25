@@ -45,11 +45,9 @@ impl StdioClient {
     /// Spawn the child and start a background reader task that fans incoming
     /// JSON-RPC responses out to the per-request oneshot channels.
     ///
-    /// `async` even though no `await` is needed here — `tokio::process::Command`
-    /// requires a tokio runtime context to spawn, and keeping the function
-    /// async lets callers chain it with the rest of the init pipeline naturally.
-    #[allow(clippy::unused_async)]
-    pub async fn spawn(cfg: &ServerConfig) -> Result<Self, String> {
+    /// Must be called from within a tokio runtime: both
+    /// `tokio::process::Command` and the reader task need its context.
+    pub fn spawn(cfg: &ServerConfig) -> Result<Self, String> {
         let mut cmd = Command::new(&cfg.command);
         cmd.args(&cfg.args);
         // Start from the same scrubbed env every other tool subprocess uses,

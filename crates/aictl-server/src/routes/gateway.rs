@@ -355,8 +355,7 @@ async fn stream_chat(
                         Ok(Ok((_text, usage))) => {
                             let _final_text = collected_for_stream
                                 .lock()
-                                .map(|g| g.clone())
-                                .unwrap_or_default();
+                                .map_or_default(|g| g.clone());
                             audit_dispatch(&provider_for_stream, &request_id_for_stream, &messages_for_audit);
                             let final_frame = openai::final_chunk(&request_id_for_stream, &model_for_stream);
                             yield Ok(make_event(&final_frame));

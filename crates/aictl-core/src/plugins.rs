@@ -74,15 +74,13 @@ pub fn is_valid_name(name: &str) -> bool {
 }
 
 fn disabled_set() -> Vec<String> {
-    config_get("AICTL_PLUGINS_DISABLED")
-        .map(|raw| {
-            raw.split(',')
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .map(String::from)
-                .collect()
-        })
-        .unwrap_or_default()
+    config_get("AICTL_PLUGINS_DISABLED").map_or_default(|raw| {
+        raw.split(',')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(String::from)
+            .collect()
+    })
 }
 
 /// Initialize the global plugin catalogue. Walk failures (missing dir,
@@ -110,7 +108,7 @@ pub fn reload() {
 
 /// All loaded plugins (cloned snapshot).
 pub fn list() -> Vec<Plugin> {
-    store().read().map(|g| g.clone()).unwrap_or_default()
+    store().read().map_or_default(|g| g.clone())
 }
 
 /// Walk the plugins directory directly, ignoring the cache *and* the

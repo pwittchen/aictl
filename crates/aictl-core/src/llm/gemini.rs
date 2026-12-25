@@ -155,17 +155,14 @@ pub async fn call_gemini(
             GeminiPart::InlineData { .. } => None,
         })
         .ok_or(AictlError::EmptyResponse { provider: "Gemini" })?;
-    let usage = parsed
-        .usage_metadata
-        .map(|u| TokenUsage {
-            input_tokens: u
-                .prompt_token_count
-                .saturating_sub(u.cached_content_token_count),
-            output_tokens: u.candidates_token_count,
-            cache_read_input_tokens: u.cached_content_token_count,
-            ..TokenUsage::default()
-        })
-        .unwrap_or_default();
+    let usage = parsed.usage_metadata.map_or_default(|u| TokenUsage {
+        input_tokens: u
+            .prompt_token_count
+            .saturating_sub(u.cached_content_token_count),
+        output_tokens: u.candidates_token_count,
+        cache_read_input_tokens: u.cached_content_token_count,
+        ..TokenUsage::default()
+    });
     Ok((content, usage))
 }
 

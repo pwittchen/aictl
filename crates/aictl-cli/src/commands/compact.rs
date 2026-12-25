@@ -132,8 +132,7 @@ pub fn print_context(
     let threshold = crate::config::auto_compact_threshold();
     let source = if crate::config::config_get("AICTL_AUTO_COMPACT_THRESHOLD")
         .and_then(|v| v.parse::<u8>().ok())
-        .filter(|v| (1..=100).contains(v))
-        .is_some()
+        .is_some_and(|v| (1..=100).contains(&v))
     {
         "config"
     } else {

@@ -127,15 +127,13 @@ impl ServerConfig {
         let log_bodies =
             config_get("AICTL_SERVER_LOG_BODIES").is_none_or(|v| v != "false" && v != "0");
 
-        let cors_origins = config_get("AICTL_SERVER_CORS_ORIGINS")
-            .map(|s| {
-                s.split(',')
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                    .map(str::to_string)
-                    .collect()
-            })
-            .unwrap_or_default();
+        let cors_origins = config_get("AICTL_SERVER_CORS_ORIGINS").map_or_default(|s| {
+            s.split(',')
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+                .collect()
+        });
 
         let rate_limit_rpm = config_get("AICTL_SERVER_RATE_LIMIT_RPM")
             .and_then(|v| v.parse::<u32>().ok())

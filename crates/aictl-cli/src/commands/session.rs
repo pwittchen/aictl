@@ -108,11 +108,7 @@ fn build_saved_sessions_lines(
         let is_selected = i == selected;
         let is_current = current_id == Some(e.id.as_str());
         let marker = if is_current { "●" } else { " " };
-        let name_part = e
-            .name
-            .as_deref()
-            .map(|n| format!(" [{n}]"))
-            .unwrap_or_default();
+        let name_part = e.name.as_deref().map_or_default(|n| format!(" [{n}]"));
         let meta = format!(" {} · {}", format_size(e.size), format_mtime(e.mtime));
         let body = format!("{}{}{}", e.id, name_part, meta);
         let styled = if is_selected {

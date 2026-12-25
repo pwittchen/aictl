@@ -172,8 +172,7 @@ pub(super) fn parse_npm(stdout: &str, stderr: &str) -> TestSummary {
                     let t = l.trim();
                     !t.is_empty() && !t.starts_with("●")
                 })
-                .map(|l| l.trim().to_string())
-                .unwrap_or_default();
+                .map_or_default(|l| l.trim().to_string());
             failures.push(TestFailure {
                 name,
                 message,
@@ -268,8 +267,7 @@ pub(super) fn parse_go(stdout: &str, stderr: &str) -> TestSummary {
                 .skip(i + 1)
                 .map(str::trim)
                 .find(|l| !l.is_empty() && !l.starts_with("---") && !l.starts_with("FAIL"))
-                .map(str::to_string)
-                .unwrap_or_default();
+                .map_or_default(str::to_string);
             failures.push(TestFailure {
                 name,
                 message,

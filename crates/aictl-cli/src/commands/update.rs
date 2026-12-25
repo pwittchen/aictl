@@ -11,7 +11,7 @@ pub const SERVER_UPDATE_CMD: &str = "curl -fsSL https://aictl.app/server/install
 /// Check the current version against the latest available (REPL `/version`).
 pub async fn run_version(show_error: &dyn Fn(&str)) {
     println!();
-    println!("  {} checking latest version...", "↓".with(Color::DarkGrey),);
+    println!("  {} checking latest version...", "↓".with(Color::DarkGrey));
 
     let remote = crate::fetch_remote_version().await;
     match &remote {
@@ -28,7 +28,7 @@ pub async fn run_version(show_error: &dyn Fn(&str)) {
                 "!".with(Color::Yellow),
                 crate::VERSION,
             );
-            println!("  run {} to update", "/update".with(Color::Cyan),);
+            println!("  run {} to update", "/update".with(Color::Cyan));
         }
         None => {
             show_error("Could not check remote version. Please try again later.");
@@ -41,7 +41,7 @@ pub async fn run_version(show_error: &dyn Fn(&str)) {
 /// Returns `true` if the binary was updated and the REPL should exit.
 pub async fn run_update(show_error: &dyn Fn(&str)) -> bool {
     println!();
-    println!("  {} checking for updates...", "↓".with(Color::DarkGrey),);
+    println!("  {} checking for updates...", "↓".with(Color::DarkGrey));
 
     let remote = crate::fetch_remote_version().await;
     match &remote {
@@ -168,7 +168,7 @@ async fn maybe_update_server(show_error: &dyn Fn(&str)) {
     }
 
     println!();
-    println!("  {} updating aictl-server...", "↓".with(Color::DarkGrey),);
+    println!("  {} updating aictl-server...", "↓".with(Color::DarkGrey));
     println!();
 
     let status = tokio::process::Command::new("sh")

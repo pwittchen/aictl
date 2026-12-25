@@ -22,9 +22,7 @@ const PAD: &str = "  ";
 const FALLBACK_WIDTH: u16 = 80;
 
 fn content_width() -> usize {
-    let term = crossterm::terminal::size()
-        .map(|(w, _)| w)
-        .unwrap_or(FALLBACK_WIDTH) as usize;
+    let term = crossterm::terminal::size().map_or(FALLBACK_WIDTH, |(w, _)| w) as usize;
     term.saturating_sub(4).min(MAX_WIDTH)
 }
 

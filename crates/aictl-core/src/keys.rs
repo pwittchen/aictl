@@ -154,7 +154,7 @@ fn derive_location(in_config: bool, in_keyring: bool) -> KeyLocation {
 
 /// Return the storage location for a single key.
 pub fn location(name: &str) -> KeyLocation {
-    let in_config = config_get(name).filter(|v| !v.is_empty()).is_some();
+    let in_config = config_get(name).is_some_and(|v| !v.is_empty());
     let in_keyring = keyring::Entry::new(SERVICE_NAME, name)
         .and_then(|e| e.get_password())
         .is_ok();

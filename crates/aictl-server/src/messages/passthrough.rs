@@ -295,14 +295,13 @@ fn audit_dispatch(request_id: &str, body: &Value) {
     let preview = body
         .get("messages")
         .and_then(Value::as_array)
-        .map(|msgs| {
+        .map_or_default(|msgs| {
             msgs.iter()
                 .filter(|m| m.get("role").and_then(Value::as_str) == Some("user"))
                 .map(|m| collect_text(m.get("content")))
                 .collect::<Vec<_>>()
                 .join("\n")
-        })
-        .unwrap_or_default();
+        });
     let tool = ToolCall {
         name: "gateway:anthropic".to_string(),
         input: preview,

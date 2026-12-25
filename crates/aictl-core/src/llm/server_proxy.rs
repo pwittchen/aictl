@@ -105,25 +105,21 @@ pub async fn call(
     let content = parsed
         .choices
         .first()
-        .map(|c| c.message.content.clone())
-        .unwrap_or_default();
+        .map_or_default(|c| c.message.content.clone());
     if content.is_empty() {
         return Err(AictlError::EmptyResponse {
             provider: "aictl-server",
         });
     }
-    let usage = parsed
-        .usage
-        .map(|u| {
-            let cached = u.prompt_tokens_details.unwrap_or_default().cached_tokens;
-            TokenUsage {
-                input_tokens: u.prompt_tokens.saturating_sub(cached),
-                output_tokens: u.completion_tokens,
-                cache_read_input_tokens: cached,
-                ..TokenUsage::default()
-            }
-        })
-        .unwrap_or_default();
+    let usage = parsed.usage.map_or_default(|u| {
+        let cached = u.prompt_tokens_details.unwrap_or_default().cached_tokens;
+        TokenUsage {
+            input_tokens: u.prompt_tokens.saturating_sub(cached),
+            output_tokens: u.completion_tokens,
+            cache_read_input_tokens: cached,
+            ..TokenUsage::default()
+        }
+    });
     Ok((content, usage))
 }
 

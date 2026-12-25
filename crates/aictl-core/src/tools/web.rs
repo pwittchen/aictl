@@ -218,8 +218,7 @@ async fn ddg_html_serp(
         }
         let desc = snippets
             .get(i)
-            .map(|s| s.text().collect::<String>().trim().to_string())
-            .unwrap_or_default();
+            .map_or_default(|s| s.text().collect::<String>().trim().to_string());
         let desc = if desc.is_empty() {
             "(no description)".to_string()
         } else {

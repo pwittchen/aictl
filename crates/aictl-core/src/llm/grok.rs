@@ -162,17 +162,14 @@ pub async fn call_grok(
         .first()
         .map(|c| c.message.content.clone())
         .ok_or(AictlError::EmptyResponse { provider: "Grok" })?;
-    let usage = parsed
-        .usage
-        .map(|u| {
-            let cached = u.prompt_tokens_details.unwrap_or_default().cached_tokens;
-            TokenUsage {
-                input_tokens: u.prompt_tokens.saturating_sub(cached),
-                output_tokens: u.completion_tokens,
-                cache_read_input_tokens: cached,
-                ..TokenUsage::default()
-            }
-        })
-        .unwrap_or_default();
+    let usage = parsed.usage.map_or_default(|u| {
+        let cached = u.prompt_tokens_details.unwrap_or_default().cached_tokens;
+        TokenUsage {
+            input_tokens: u.prompt_tokens.saturating_sub(cached),
+            output_tokens: u.completion_tokens,
+            cache_read_input_tokens: cached,
+            ..TokenUsage::default()
+        }
+    });
     Ok((content, usage))
 }

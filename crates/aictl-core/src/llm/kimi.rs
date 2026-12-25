@@ -185,24 +185,21 @@ pub async fn call_kimi(
         .first()
         .map(|c| c.message.content.clone())
         .ok_or(AictlError::EmptyResponse { provider: "Kimi" })?;
-    let usage = parsed
-        .usage
-        .map(|u| {
-            // Moonshot has reported cached_tokens both nested under
-            // prompt_tokens_details (newer OpenAI-compat schema) and at the
-            // top level of usage (older schema). Take whichever is populated.
-            let nested = u
-                .prompt_tokens_details
-                .as_ref()
-                .map_or(0, |d| d.cached_tokens);
-            let cached = nested.max(u.cached_tokens);
-            TokenUsage {
-                input_tokens: u.prompt_tokens.saturating_sub(cached),
-                output_tokens: u.completion_tokens,
-                cache_read_input_tokens: cached,
-                ..TokenUsage::default()
-            }
-        })
-        .unwrap_or_default();
+    let usage = parsed.usage.map_or_default(|u| {
+        // Moonshot has reported cached_tokens both nested under
+        // prompt_tokens_details (newer OpenAI-compat schema) and at the
+        // top level of usage (older schema). Take whichever is populated.
+        let nested = u
+            .prompt_tokens_details
+            .as_ref()
+            .map_or(0, |d| d.cached_tokens);
+        let cached = nested.max(u.cached_tokens);
+        TokenUsage {
+            input_tokens: u.prompt_tokens.saturating_sub(cached),
+            output_tokens: u.completion_tokens,
+            cache_read_input_tokens: cached,
+            ..TokenUsage::default()
+        }
+    });
     Ok((content, usage))
 }

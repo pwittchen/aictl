@@ -177,14 +177,11 @@ pub async fn call_deepseek(
         .ok_or(AictlError::EmptyResponse {
             provider: "DeepSeek",
         })?;
-    let usage = parsed
-        .usage
-        .map(|u| TokenUsage {
-            input_tokens: u.prompt_tokens.saturating_sub(u.prompt_cache_hit_tokens),
-            output_tokens: u.completion_tokens,
-            cache_read_input_tokens: u.prompt_cache_hit_tokens,
-            ..TokenUsage::default()
-        })
-        .unwrap_or_default();
+    let usage = parsed.usage.map_or_default(|u| TokenUsage {
+        input_tokens: u.prompt_tokens.saturating_sub(u.prompt_cache_hit_tokens),
+        output_tokens: u.completion_tokens,
+        cache_read_input_tokens: u.prompt_cache_hit_tokens,
+        ..TokenUsage::default()
+    });
     Ok((content, usage))
 }

@@ -863,10 +863,8 @@ fn next_phase_after_turn(
                     WorkflowPhase::Review
                 };
             }
-            WorkflowPhase::Review => {
-                if !config::coding_skip_test() {
-                    return WorkflowPhase::Test;
-                }
+            WorkflowPhase::Review if !config::coding_skip_test() => {
+                return WorkflowPhase::Test;
             }
             _ => {}
         }
@@ -1038,9 +1036,7 @@ pub(crate) async fn run_interactive(
     rl.set_helper(Some(SlashCommandHelper));
 
     // Load history
-    let history_path = std::env::var("HOME")
-        .map(|h| format!("{h}/.aictl/history"))
-        .unwrap_or_default();
+    let history_path = std::env::var("HOME").map_or_default(|h| format!("{h}/.aictl/history"));
     if !history_path.is_empty() {
         let _ = rl.load_history(&history_path);
     }

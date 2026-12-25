@@ -157,13 +157,10 @@ pub async fn call_mistral(
         .ok_or(AictlError::EmptyResponse {
             provider: "Mistral",
         })?;
-    let usage = parsed
-        .usage
-        .map(|u| TokenUsage {
-            input_tokens: u.prompt_tokens,
-            output_tokens: u.completion_tokens,
-            ..TokenUsage::default()
-        })
-        .unwrap_or_default();
+    let usage = parsed.usage.map_or_default(|u| TokenUsage {
+        input_tokens: u.prompt_tokens,
+        output_tokens: u.completion_tokens,
+        ..TokenUsage::default()
+    });
     Ok((content, usage))
 }

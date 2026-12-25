@@ -207,7 +207,7 @@ pub const CATALOG: &[CatalogEntry] = &[
 #[must_use]
 pub fn model_size(name: &str) -> u64 {
     let path = models_dir().join(format!("{name}.gguf"));
-    std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0)
+    std::fs::metadata(&path).map_or(0, |m| m.len())
 }
 
 /// Clear every downloaded model.

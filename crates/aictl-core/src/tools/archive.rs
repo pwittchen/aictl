@@ -180,7 +180,7 @@ fn create_archive(format: &str, output: &str, inputs: &[&str]) -> String {
 
     match result {
         Ok(count) => {
-            let bytes = std::fs::metadata(output).map(|m| m.len()).unwrap_or(0);
+            let bytes = std::fs::metadata(output).map_or(0, |m| m.len());
             format!("Created {output} ({count} entries, {bytes} bytes)")
         }
         Err(e) => {

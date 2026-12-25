@@ -192,14 +192,13 @@ fn cleanup_partial_download(spec: &str, override_name: Option<&str>) -> std::io:
             spec.rsplit('/')
                 .next()
                 .and_then(|f| f.split('?').next())
-                .map(|f| {
+                .map_or_default(|f| {
                     std::path::Path::new(f)
                         .file_stem()
                         .and_then(|s| s.to_str())
                         .unwrap_or(f)
                         .to_string()
                 })
-                .unwrap_or_default()
         },
         String::from,
     );

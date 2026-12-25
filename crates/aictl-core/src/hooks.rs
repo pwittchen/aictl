@@ -612,7 +612,7 @@ pub fn replace(map: HashMap<HookEvent, Vec<Hook>>) {
 
 /// Snapshot the current in-memory hook table.
 pub fn snapshot() -> HashMap<HookEvent, Vec<Hook>> {
-    store().read().map(|m| m.clone()).unwrap_or_default()
+    store().read().map_or_default(|m| m.clone())
 }
 
 #[cfg(test)]

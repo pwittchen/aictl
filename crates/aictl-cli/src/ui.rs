@@ -38,9 +38,7 @@ const FALLBACK_WIDTH: u16 = 80;
 // ── Helpers ──────────────────────────────────────────────────────────
 
 fn term_width() -> usize {
-    crossterm::terminal::size()
-        .map(|(w, _)| w)
-        .unwrap_or(FALLBACK_WIDTH) as usize
+    crossterm::terminal::size().map_or(FALLBACK_WIDTH, |(w, _)| w) as usize
 }
 
 fn max_content_width() -> usize {

@@ -515,8 +515,7 @@ pub fn record_workspace_change(path: &Path) {
 pub fn take_changed_paths() -> Vec<PathBuf> {
     changed_slot()
         .lock()
-        .map(|mut s| std::mem::take(&mut *s))
-        .unwrap_or_default()
+        .map_or_default(|mut s| std::mem::take(&mut *s))
 }
 
 /// Snapshot of the changed-paths set. Used by the `/coding status`
@@ -524,7 +523,7 @@ pub fn take_changed_paths() -> Vec<PathBuf> {
 /// [`take_changed_paths`] instead.
 #[must_use]
 pub fn changed_paths() -> Vec<PathBuf> {
-    changed_slot().lock().map(|s| s.clone()).unwrap_or_default()
+    changed_slot().lock().map_or_default(|s| s.clone())
 }
 
 /// Forget every recorded workspace change. Wired to session resets so
@@ -921,7 +920,7 @@ fn walk_tree_inner(dir: &Path, depth: usize, max: usize, level: usize, out: &mut
         ) {
             continue;
         }
-        let is_dir = entry.file_type().map(|t| t.is_dir()).unwrap_or(false);
+        let is_dir = entry.file_type().is_ok_and(|t| t.is_dir());
         items.push((is_dir, file_name));
     }
     items.sort_by(|a, b| match (a.0, b.0) {

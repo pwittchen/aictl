@@ -494,8 +494,7 @@ pub fn usage_chunk(request_id: &str, model: &str, usage: &TokenUsage) -> ChatCom
 fn now_secs() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
+        .map_or(0, |d| d.as_secs())
 }
 
 // --- Models listing ---------------------------------------------------------

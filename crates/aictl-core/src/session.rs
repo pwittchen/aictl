@@ -273,7 +273,7 @@ pub fn list_sessions() -> Vec<SessionEntry> {
             mtime: meta.modified().unwrap_or(std::time::UNIX_EPOCH),
         });
     }
-    out.sort_by(|a, b| b.mtime.cmp(&a.mtime));
+    out.sort_by_key(|e| std::cmp::Reverse(e.mtime));
     out
 }
 

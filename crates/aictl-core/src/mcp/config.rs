@@ -151,15 +151,13 @@ pub fn startup_timeout() -> Duration {
 /// Names listed in `AICTL_MCP_DISABLED` are skipped at init time even if their
 /// JSON entry has `enabled: true`.
 pub fn disabled_set() -> Vec<String> {
-    config_get("AICTL_MCP_DISABLED")
-        .map(|raw| {
-            raw.split(',')
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .map(String::from)
-                .collect()
-        })
-        .unwrap_or_default()
+    config_get("AICTL_MCP_DISABLED").map_or_default(|raw| {
+        raw.split(',')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(String::from)
+            .collect()
+    })
 }
 
 /// Parse the config file at [`config_path`]. Returns an empty list if the
@@ -220,23 +218,21 @@ pub fn parse(raw: &str) -> Result<Vec<ServerConfig>, String> {
                 let args = obj
                     .get("args")
                     .and_then(serde_json::Value::as_array)
-                    .map(|arr| {
+                    .map_or_default(|arr| {
                         arr.iter()
                             .filter_map(|v| v.as_str().map(String::from))
                             .collect::<Vec<_>>()
-                    })
-                    .unwrap_or_default();
+                    });
                 let env = obj
                     .get("env")
                     .and_then(serde_json::Value::as_object)
-                    .map(|m| {
+                    .map_or_default(|m| {
                         m.iter()
                             .filter_map(|(k, v)| {
                                 v.as_str().map(|raw| (k.clone(), substitute_keyring(raw)))
                             })
                             .collect::<HashMap<String, String>>()
-                    })
-                    .unwrap_or_default();
+                    });
 
                 out.push(ServerConfig {
                     name: name.clone(),
@@ -277,14 +273,13 @@ pub fn parse(raw: &str) -> Result<Vec<ServerConfig>, String> {
                 let headers = obj
                     .get("headers")
                     .and_then(serde_json::Value::as_object)
-                    .map(|m| {
+                    .map_or_default(|m| {
                         m.iter()
                             .filter_map(|(k, v)| {
                                 v.as_str().map(|raw| (k.clone(), substitute_keyring(raw)))
                             })
                             .collect::<HashMap<String, String>>()
-                    })
-                    .unwrap_or_default();
+                    });
 
                 out.push(ServerConfig {
                     name: name.clone(),

@@ -241,15 +241,12 @@ pub async fn call_anthropic(
             .ok_or(AictlError::EmptyResponse {
                 provider: "Anthropic",
             })?;
-    let usage = parsed
-        .usage
-        .map(|u| TokenUsage {
-            input_tokens: u.input_tokens,
-            output_tokens: u.output_tokens,
-            cache_creation_input_tokens: u.cache_creation_input_tokens,
-            cache_read_input_tokens: u.cache_read_input_tokens,
-        })
-        .unwrap_or_default();
+    let usage = parsed.usage.map_or_default(|u| TokenUsage {
+        input_tokens: u.input_tokens,
+        output_tokens: u.output_tokens,
+        cache_creation_input_tokens: u.cache_creation_input_tokens,
+        cache_read_input_tokens: u.cache_read_input_tokens,
+    });
     Ok((content, usage))
 }
 

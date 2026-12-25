@@ -106,10 +106,7 @@ fn print_row(r: &Balance, detail: &str, max_name: usize, max_detail: usize) {
         BalanceStatus::NoKey | BalanceStatus::Unknown(_) => ("-", Color::DarkGrey),
         BalanceStatus::Error(_) => ("✗", Color::Red),
     };
-    let elapsed = r
-        .elapsed
-        .map(|d| format!("{}ms", d.as_millis()))
-        .unwrap_or_default();
+    let elapsed = r.elapsed.map_or_default(|d| format!("{}ms", d.as_millis()));
     let name_pad = max_name - r.provider.len() + 2;
     let detail_pad = max_detail - detail.len() + 2;
     println!(

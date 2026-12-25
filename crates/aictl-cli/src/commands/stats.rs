@@ -50,7 +50,7 @@ pub fn run_stats_menu(show_error: &dyn Fn(&str)) {
 
 /// Print a single stats section (today / this month / overall).
 fn print_stats_section(label: &str, stats: &crate::stats::DayStats) {
-    println!("  {}", label.bold(),);
+    println!("  {}", label.bold());
     println!(
         "    {} {}",
         format!("{:<15}", "sessions:").with(Color::DarkGrey),

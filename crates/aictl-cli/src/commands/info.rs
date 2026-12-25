@@ -157,7 +157,7 @@ pub fn print_info(
     } else {
         parallel_cap.to_string()
     };
-    println!("  {} {parallel_label}", "parallel: ".with(Color::DarkGrey),);
+    println!("  {} {parallel_label}", "parallel: ".with(Color::DarkGrey));
 
     // Collect unique cloud providers from the static catalog. Anything in
     // MODELS counts as a cloud provider; ollama / native GGUF / native MLX

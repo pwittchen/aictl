@@ -295,7 +295,7 @@ fn parse_ps_output(s: &str) -> Result<Vec<ProcRow>, String> {
         let mem = parts[3].replace(',', ".").parse::<f32>().unwrap_or(0.0);
         let rss_kb = parts[4].parse::<u64>().unwrap_or(0);
         let comm = parts[5].to_string();
-        let args = parts.get(6).map(|s| (*s).to_string()).unwrap_or_default();
+        let args = parts.get(6).map_or_default(|s| (*s).to_string());
         rows.push(ProcRow {
             pid,
             user,

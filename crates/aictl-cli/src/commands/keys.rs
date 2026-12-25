@@ -39,7 +39,7 @@ pub fn run_lock_keys(show_error: &dyn Fn(&str)) {
         match keys::lock_key(name) {
             LockOutcome::Locked => {
                 any = true;
-                println!("  {} {} → keyring", "✓".with(Color::Green), name.bold(),);
+                println!("  {} {} → keyring", "✓".with(Color::Green), name.bold());
             }
             LockOutcome::AlreadyLocked => {
                 any = true;
@@ -90,7 +90,7 @@ pub fn run_unlock_keys(show_error: &dyn Fn(&str)) {
         match keys::unlock_key(name) {
             UnlockOutcome::Unlocked => {
                 any = true;
-                println!("  {} {} → config", "✓".with(Color::Green), name.bold(),);
+                println!("  {} {} → config", "✓".with(Color::Green), name.bold());
             }
             UnlockOutcome::AlreadyUnlocked => {
                 any = true;
@@ -127,7 +127,7 @@ fn clear_keys_inner() {
         match keys::clear_key(name) {
             ClearOutcome::Cleared => {
                 any = true;
-                println!("  {} {} cleared", "✓".with(Color::Green), name.bold(),);
+                println!("  {} {} cleared", "✓".with(Color::Green), name.bold());
             }
             ClearOutcome::NotPresent => {}
             ClearOutcome::Error(e) => {
