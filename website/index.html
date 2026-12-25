@@ -58,6 +58,10 @@
     <symbol id="i-image" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="5.75" cy="6.5" r="1"/><path d="m2.500 11.500 3.250-2.750 2 1.500 2.750-2.500 3 2.500"/></symbol>
     <symbol id="i-web" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.750"/><path d="M2.250 8h11.500M8 2.250c2 1.750 2.500 3.750 2.500 5.750S10 12 8 13.750C6 12 5.500 10 5.500 8S6 4 8 2.250z"/></symbol>
     <symbol id="i-mic" viewBox="0 0 16 16"><rect x="6" y="2" width="4" height="7" rx="2"/><path d="M3.750 7.500a4.250 4.250 0 0 0 8.500 0M8 11.750V14"/></symbol>
+    <symbol id="i-desktop" viewBox="0 0 16 16"><rect x="1.75" y="2.5" width="12.5" height="8.5" rx="1.5"/><path d="M8 11v2.5M5.25 13.5h5.5"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 16 16"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="1.5"/><path d="m4.5 6 2 2-2 2M8.5 10h3"/></symbol>
+    <symbol id="i-server" viewBox="0 0 16 16"><rect x="1.75" y="2.5" width="12.5" height="4.75" rx="1.5"/><rect x="1.75" y="8.75" width="12.5" height="4.75" rx="1.5"/><path d="M4.5 4.875h.01M4.5 11.125h.01M8.5 4.875h3M8.5 11.125h3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 1.75 13 3.5v4.25c0 3-2 5.25-5 6.5-3-1.25-5-3.5-5-6.5V3.5z"/></symbol>
     <symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3.500M4 7.250 8 3.250l4 4"/></symbol>
   </svg>
   <header class="nav">
@@ -208,21 +212,43 @@
 
     <section id="surfaces" class="surfaces">
       <h2>One engine, three ways in.</h2>
-      <div class="grid">
-        <div>
-          <h3>Desktop</h3>
-          <p>A Mac app with your sessions, files and tool approvals in one window.</p>
-          <p><a href="/docs/#desktop">Desktop docs</a></p>
+      <!-- Drawn once when it scrolls into view (script.js). Hovering a surface or a model lights up its route. -->
+      <div class="flow">
+        <div class="flow-row flow-surfaces">
+          <div class="flow-node">
+            <h3><svg aria-hidden="true"><use href="#i-desktop"/></svg>Desktop</h3>
+            <p>A Mac app with your sessions, files and tool approvals in one window.</p>
+            <p><a href="/docs/#desktop">Desktop docs</a></p>
+          </div>
+          <div class="flow-node">
+            <h3><svg aria-hidden="true"><use href="#i-terminal"/></svg>Terminal</h3>
+            <p>A command-line app for macOS, Linux and Windows (through WSL). Chat with it, or call it from a script.</p>
+            <p><a href="/docs/#terminal">Terminal docs</a></p>
+          </div>
+          <div class="flow-node">
+            <h3><svg aria-hidden="true"><use href="#i-server"/></svg>Server</h3>
+            <p>One OpenAI-compatible endpoint in front of every provider you use.</p>
+            <p><a href="/docs/#server">Server docs</a></p>
+          </div>
         </div>
-        <div>
-          <h3>Terminal</h3>
-          <p>A command-line app for macOS, Linux and Windows (through WSL). Chat with it, or call it from a script.</p>
-          <p><a href="/docs/#terminal">Terminal docs</a></p>
-        </div>
-        <div>
-          <h3>Server</h3>
-          <p>One OpenAI-compatible endpoint in front of every provider you use.</p>
-          <p><a href="/docs/#server">Server docs</a></p>
+        <div class="flow-wire in" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="trunk"></i></div>
+        <div class="flow-node flow-core"><h3><span class="flow-dot" aria-hidden="true"></span>aictl-core</h3><p>the engine, in Rust</p></div>
+        <div class="flow-wire link" aria-hidden="true"><i class="trunk"></i></div>
+        <div class="flow-node flow-core flow-security"><h3><span class="flow-shield" aria-hidden="true"><svg><use href="#i-shield"/></svg><svg><use href="#i-shield"/></svg></span>security layer</h3><p>part of aictl-core</p></div>
+        <div class="flow-wire out" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="trunk"></i></div>
+        <div class="flow-row flow-models">
+          <div class="flow-node">
+            <h3>Cloud AI</h3>
+            <p>OpenAI, Anthropic, Gemini, Grok, Mistral, DeepSeek, Kimi and Z.ai</p>
+          </div>
+          <div class="flow-node">
+            <h3>Ollama</h3>
+            <p>Any open model your Ollama serves</p>
+          </div>
+          <div class="flow-node">
+            <h3>Local models</h3>
+            <p>MLX, GGUF and Apple Intelligence, on your own machine</p>
+          </div>
         </div>
       </div>
     </section>

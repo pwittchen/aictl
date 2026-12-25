@@ -72,8 +72,10 @@ The accent means "on" or "link": active toggles, the focus ring, meters, links. 
 
 80 to 160ms, ease-out, for color, opacity and small moves. `prefers-reduced-motion` turns transitions off.
 
+The diagram on the landing page is the one longer animation: it draws itself once when it scrolls into view, then stays still, except for the small pulsing dot of the core and the pulsing shield of the security layer, the only things on the site that loop. Hovering a surface or a model lights up its route in a dimmed accent. The name of the core is rust orange (`--rust`, used only there) and the security layer's is the accent.
+
 ## Website
 
 - The landing page says what aictl is, shows it, and lets you download it. Details belong in the docs.
-- Text column up to 1080px, generous space between sections, no illustrations: the preview window is the picture.
-- Works without JavaScript, except for the preview tabs, the docs filter and the theme switch.
+- Text column up to 1080px, generous space between sections, no illustrations: the preview window is the picture, and the engine diagram is built from plain cards and hairlines.
+- Works without JavaScript, except for the preview tabs, the diagram's drawing animation, the docs filter and the theme switch.

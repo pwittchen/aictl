@@ -28,3 +28,12 @@ chips.forEach((chip, i) => {
     next.focus();
   });
 });
+
+// The engine diagram draws itself once, the first time it scrolls into view.
+const flow = document.querySelector(".flow");
+flow.classList.add("draw", "wait");
+new IntersectionObserver((entries, observer) => {
+  if (!entries.some((e) => e.isIntersecting)) return;
+  observer.disconnect();
+  flow.classList.remove("wait");
+}, { rootMargin: "0px 0px -30% 0px" }).observe(flow);
