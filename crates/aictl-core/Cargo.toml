@@ -52,4 +52,7 @@ tempfile = "3"
 default = []
 gguf = ["dep:llama-cpp-2"]
 mlx = ["dep:mlx-rs", "dep:tokenizers", "dep:minijinja", "dep:safetensors"]
+# On-device Apple Intelligence model. `build.rs` compiles a Swift shim, so it
+# needs the macOS 26 SDK; a no-op on anything but macOS + Apple Silicon.
+apple-intelligence = []
 redaction-ner = ["dep:gline-rs", "dep:orp"]

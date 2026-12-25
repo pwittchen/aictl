@@ -318,7 +318,9 @@ pub fn key_name_for_provider(provider: &Provider) -> Option<&'static str> {
         Provider::Deepseek => Some("LLM_DEEPSEEK_API_KEY"),
         Provider::Kimi => Some("LLM_KIMI_API_KEY"),
         Provider::Zai => Some("LLM_ZAI_API_KEY"),
-        Provider::Ollama | Provider::Gguf | Provider::Mlx | Provider::Mock => None,
+        Provider::Ollama | Provider::Gguf | Provider::Mlx | Provider::Apple | Provider::Mock => {
+            None
+        }
         // The server never resolves a model to `AictlServer` (it's a
         // client-side identity), so it has no key name on this surface.
         Provider::AictlServer => None,

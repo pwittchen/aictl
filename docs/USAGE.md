@@ -21,7 +21,7 @@ Only `--version` (`-v`) and `--help` (`-h`) have short flags. All other options 
 | `--update` | Update to the latest version |
 | `--uninstall` | Remove the aictl binary from `~/.cargo/bin/aictl`, `~/.local/bin/aictl`, and `$AICTL_INSTALL_DIR/aictl` (if set) and exit. Leaves `~/.aictl/` untouched |
 | `--config` | Interactive configuration wizard — set provider, model, and API keys step by step |
-| `--provider` | LLM provider (`openai`, `anthropic`, `gemini`, `grok`, `mistral`, `deepseek`, `kimi`, `zai`, `ollama`, `gguf`, `mlx`, or `aictl-server`). Falls back to `AICTL_PROVIDER` in `~/.aictl/config` |
+| `--provider` | LLM provider (`openai`, `anthropic`, `gemini`, `grok`, `mistral`, `deepseek`, `kimi`, `zai`, `ollama`, `gguf`, `mlx`, `apple` on Macs with Apple Intelligence, or `aictl-server`). Falls back to `AICTL_PROVIDER` in `~/.aictl/config` |
 | `--model` | Model name (e.g. `gpt-4o`). Falls back to `AICTL_MODEL` in `~/.aictl/config` |
 | `--message` | Message to send (omit for interactive mode) |
 | `--agent` | Load a saved agent by name (works in both single-shot and interactive modes) |

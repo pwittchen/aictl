@@ -21,11 +21,22 @@ const PROVIDERS: &[(&str, &str)] = &[
     ("kimi", "LLM_KIMI_API_KEY"),
     ("zai", "LLM_ZAI_API_KEY"),
     ("ollama", ""),
+    ("apple", ""),
     ("aictl-server", "AICTL_CLIENT_MASTER_KEY"),
 ];
 
-fn build_provider_menu_lines(selected: usize) -> Vec<String> {
+/// Entries of [`PROVIDERS`] to offer on this machine. Apple Intelligence is
+/// left out unless the system can actually run it.
+fn selectable_providers() -> Vec<(&'static str, &'static str)> {
     PROVIDERS
+        .iter()
+        .copied()
+        .filter(|(name, _)| *name != "apple" || crate::llm::apple::is_available())
+        .collect()
+}
+
+fn build_provider_menu_lines(selected: usize, providers: &[(&str, &str)]) -> Vec<String> {
+    providers
         .iter()
         .enumerate()
         .map(|(i, (name, _))| {
@@ -40,6 +51,7 @@ fn build_provider_menu_lines(selected: usize) -> Vec<String> {
                 "kimi" => "Kimi",
                 "zai" => "Z.ai",
                 "ollama" => "Ollama (local, no API key)",
+                "apple" => "Apple Intelligence (on-device, no API key)",
                 "aictl-server" => "aictl-server (HTTP proxy)",
                 _ => name,
             };
@@ -117,7 +129,7 @@ pub fn run_config_wizard(from_repl: bool) {
             StepOutcome::Skip => {}
             StepOutcome::Save(k, v) => keys_to_save.push((k, v)),
         }
-    } else if !is_ollama {
+    } else if !api_key_name.is_empty() {
         match wizard_primary_api_key(provider_name, api_key_name) {
             StepOutcome::Abort => return,
             StepOutcome::Skip => {}
@@ -171,11 +183,14 @@ enum StepOutcome {
 /// Step 1. Returns `(provider_name, api_key_name)` or `None` on cancel.
 fn wizard_select_provider() -> Option<(&'static str, &'static str)> {
     println!("  {}", "Select provider:".bold());
-    let Some(provider_idx) = select_from_menu(PROVIDERS.len(), 0, build_provider_menu_lines) else {
+    let providers = selectable_providers();
+    let Some(provider_idx) = select_from_menu(providers.len(), 0, |sel| {
+        build_provider_menu_lines(sel, &providers)
+    }) else {
         print_cancelled();
         return None;
     };
-    Some(PROVIDERS[provider_idx])
+    Some(providers[provider_idx])
 }
 
 /// Step 2. Returns the selected model name, or `None` if the user cancelled
@@ -192,6 +207,9 @@ fn wizard_select_model(
     }
     if is_aictl_server {
         return wizard_enter_aictl_server_model();
+    }
+    if provider_name == "apple" {
+        return Some(crate::llm::apple::MODEL.to_string());
     }
     let models_for_provider: Vec<&str> = MODELS
         .iter()
@@ -497,6 +515,7 @@ fn provider_label(prov: &str) -> &'static str {
         "kimi" => "Kimi",
         "zai" => "Z.ai",
         "ollama" => "Ollama",
+        "apple" => "Apple Intelligence",
         "aictl-server" => "aictl-server",
         _ => "",
     }

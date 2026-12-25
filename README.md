@@ -30,7 +30,7 @@ You can use **aictl** on your desktop and in your terminal — with a single con
 curl -sSf https://aictl.app/install.sh | sh
 ```
 
-For build-from-source, Docker, optional cargo features (`gguf`, `mlx`, `redaction-ner`), the macOS desktop app, and uninstall instructions, see [docs/INSTALL.md](docs/INSTALL.md).
+For build-from-source, Docker, optional cargo features (`gguf`, `mlx`, `apple-intelligence`, `redaction-ner`), the macOS desktop app, and uninstall instructions, see [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Quick start with CLI
 

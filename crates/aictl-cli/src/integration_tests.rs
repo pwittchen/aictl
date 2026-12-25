@@ -734,7 +734,12 @@ fn outbound_skips_local_provider_by_default() {
     let pol = build_redact_policy(RedactionMode::Redact);
     let messages = sample_history("sk-proj-aaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb");
     // Ollama is local; skip_local is true by default => no-op.
-    for provider in [Provider::Ollama, Provider::Gguf, Provider::Mlx] {
+    for provider in [
+        Provider::Ollama,
+        Provider::Gguf,
+        Provider::Mlx,
+        Provider::Apple,
+    ] {
         let rewritten = redact_outbound(&messages, &pol, &provider).unwrap();
         assert!(
             rewritten.is_none(),

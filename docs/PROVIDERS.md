@@ -1,6 +1,6 @@
 # Providers
 
-aictl supports eleven LLM providers — eight remote APIs plus Ollama, native GGUF inference via llama.cpp, and native MLX inference on Apple Silicon. Each provider needs its own API key in `~/.aictl/config` (see [CONFIG.md](CONFIG.md)).
+aictl supports twelve LLM providers — eight remote APIs plus Ollama, native GGUF inference via llama.cpp, native MLX inference on Apple Silicon, and the on-device Apple Intelligence model on Macs that have it. Each remote provider needs its own API key in `~/.aictl/config` (see [CONFIG.md](CONFIG.md)).
 
 Per-token pricing tables for each provider follow. For realistic chat and coding-agent workday cost estimates across the whole catalog, see [LLM_PRICING.md](LLM_PRICING.md).
 
@@ -301,6 +301,39 @@ The following models have been verified end-to-end (download, load, inference, t
 | `mlx-community__DeepSeek-R1-Distill-Qwen-7B-4bit` | `aictl --pull-mlx-model mlx-community/DeepSeek-R1-Distill-Qwen-7B-4bit` |
 | `mlx-community__Llama-3.2-3B-Instruct-4bit` | `aictl --pull-mlx-model mlx-community/Llama-3.2-3B-Instruct-4bit` |
 | `mlx-community__gemma-2-9b-it-4bit` | `aictl --pull-mlx-model mlx-community/gemma-2-9b-it-4bit` |
+
+## Apple Intelligence (on-device)
+
+The model that ships with macOS, reached through Apple's `FoundationModels` framework. It needs no API key and no download, and it runs on the Mac itself. Available in the CLI and the desktop app; `aictl-server` does not serve it.
+
+It appears only when all of these are true:
+
+- the Mac has Apple Silicon and supports Apple Intelligence,
+- macOS is version 26 or newer,
+- Apple Intelligence is turned on in System Settings and its model has finished downloading,
+- the binary was built with `--features apple-intelligence` (see [INSTALL.md](INSTALL.md#optional-feature-flags)).
+
+Everywhere else (Linux, Windows, Intel Macs, builds without the feature) the provider does not exist and `apple` is rejected as an invalid value. On a Mac where it is only turned off or not ready, it is left out of `/model` and `--help`, and selecting it by hand prints the reason.
+
+Pick it under the **Apple Intelligence (on-device)** header in `/model`, or run:
+
+```bash
+aictl --provider apple --message "What is in this directory?"
+```
+
+To make it the default:
+
+```
+AICTL_PROVIDER=apple
+AICTL_MODEL=apple-on-device
+```
+
+Limits to know about:
+
+- **Small context window:** 8192 tokens on macOS 27, 4096 on macOS 26. aictl sends this model a shorter tool prompt, shortens long project prompt files and tool results, and leaves out the oldest messages when a conversation no longer fits. It warns once when that happens.
+- **Fewer tools:** the short prompt describes the basic file, shell, git, web and calculator tools. Tools from plugins and MCP servers are listed only as far as they fit.
+- **Text only:** attached images are ignored.
+- It is a small model. It handles short questions and single-step tool use; use a larger one for coding.
 
 ## Cost estimates
 

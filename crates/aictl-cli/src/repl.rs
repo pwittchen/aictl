@@ -617,13 +617,13 @@ fn handle_config_command(
 }
 
 /// Reload `api_key` from the keyring/config for the current `provider`. For
-/// keyless providers (Ollama/Gguf/Mlx/Mock) this clears it. When the key is
+/// keyless providers (Ollama/Gguf/Mlx/Apple/Mock) this clears it. When the key is
 /// missing for a keyed provider we surface a non-fatal error — the next LLM
 /// call will fail loudly but the user can still fix it via `/config` or `/keys`.
 fn reload_api_key(provider: &Provider, api_key: &mut String, ui: &InteractiveUI) {
     if matches!(
         provider,
-        Provider::Ollama | Provider::Gguf | Provider::Mlx | Provider::Mock
+        Provider::Ollama | Provider::Gguf | Provider::Mlx | Provider::Apple | Provider::Mock
     ) {
         *api_key = String::new();
         return;
@@ -648,6 +648,7 @@ async fn handle_model_switch(
     let ollama_models = llm::ollama::list_models().await;
     let local_models = llm::gguf::list_models();
     let mlx_models = llm::mlx::list_models();
+    let apple_models = llm::apple::list_models();
     // Pull the server's catalogue when routing is configured. Failures
     // (server down, auth wrong) just produce an empty list — the static
     // catalogue still drives the menu.
@@ -663,19 +664,18 @@ async fn handle_model_switch(
         &ollama_models,
         &local_models,
         &mlx_models,
+        &apple_models,
         &aictl_server_models,
         query,
     ) else {
         return;
     };
-    if matches!(
-        new_provider,
-        Provider::Ollama | Provider::Gguf | Provider::Mlx
-    ) {
+    if new_provider.is_local() {
         let pname = match new_provider {
             Provider::Ollama => "ollama",
             Provider::Gguf => "gguf",
             Provider::Mlx => "mlx",
+            Provider::Apple => "apple",
             _ => unreachable!(),
         };
         config_set("AICTL_PROVIDER", pname);
@@ -784,6 +784,7 @@ fn provider_from_str(name: &str) -> Option<Provider> {
         "ollama" => Provider::Ollama,
         "gguf" => Provider::Gguf,
         "mlx" => Provider::Mlx,
+        "apple" => Provider::Apple,
         "aictl-server" => Provider::AictlServer,
         _ => return None,
     })
@@ -803,7 +804,9 @@ fn provider_api_key_name(provider: &Provider) -> &'static str {
         // not a per-provider API key — but it is still a secret the
         // /keys lifecycle and `keys::get_secret` know how to resolve.
         Provider::AictlServer => "AICTL_CLIENT_MASTER_KEY",
-        Provider::Ollama | Provider::Gguf | Provider::Mlx | Provider::Mock => unreachable!(),
+        Provider::Ollama | Provider::Gguf | Provider::Mlx | Provider::Apple | Provider::Mock => {
+            unreachable!()
+        }
     }
 }
 

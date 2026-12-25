@@ -31,6 +31,7 @@ fn build_combined_models(
     ollama_models: &[String],
     local_models: &[String],
     mlx_models: &[String],
+    apple_models: &[String],
     aictl_server_models: &[String],
 ) -> Vec<MenuModel> {
     let mut combined: Vec<MenuModel> = MODELS
@@ -62,6 +63,14 @@ fn build_combined_models(
     for m in mlx_models {
         combined.push(MenuModel {
             provider: "mlx".to_string(),
+            model: m.clone(),
+            api_key_name: String::new(),
+        });
+    }
+
+    for m in apple_models {
+        combined.push(MenuModel {
+            provider: "apple".to_string(),
             model: m.clone(),
             api_key_name: String::new(),
         });
@@ -113,6 +122,7 @@ fn build_menu_lines(
                 "ollama" => "Ollama:",
                 "gguf" => "Native GGUF:",
                 "mlx" => "Native MLX (Apple Silicon):",
+                "apple" => "Apple Intelligence (on-device):",
                 "aictl-server" => "AICTL (self-hosted):",
                 _ => entry.provider.as_str(),
             };
@@ -172,6 +182,7 @@ fn entry_to_tuple(entry: &MenuModel) -> (Provider, String, String) {
         "ollama" => Provider::Ollama,
         "gguf" => Provider::Gguf,
         "mlx" => Provider::Mlx,
+        "apple" => Provider::Apple,
         "aictl-server" => Provider::AictlServer,
         _ => unreachable!(),
     };
@@ -258,8 +269,8 @@ fn run_search(
 /// With `initial_query = Some(q)`, skips straight to the filtered search
 /// results (used by `/model search <query>` for scripted switching).
 ///
-/// `ollama_models` / `local_models` / `mlx_models` / `aictl_server_models`
-/// are dynamically fetched runtime model names (empty when the
+/// `ollama_models` / `local_models` / `mlx_models` / `apple_models` /
+/// `aictl_server_models` are dynamically fetched runtime model names (empty when the
 /// corresponding backend isn't available or unconfigured).
 ///
 /// `current_provider` is the lowercase tag for the currently selected
@@ -269,17 +280,24 @@ fn run_search(
 ///
 /// Returns `(Provider, model_name, api_key_config_key)` or `None` if
 /// the user cancelled with Esc.
+#[allow(clippy::too_many_arguments)]
 pub fn select_model(
     current_provider: &str,
     current_model: &str,
     ollama_models: &[String],
     local_models: &[String],
     mlx_models: &[String],
+    apple_models: &[String],
     aictl_server_models: &[String],
     initial_query: Option<&str>,
 ) -> Option<(Provider, String, String)> {
-    let combined =
-        build_combined_models(ollama_models, local_models, mlx_models, aictl_server_models);
+    let combined = build_combined_models(
+        ollama_models,
+        local_models,
+        mlx_models,
+        apple_models,
+        aictl_server_models,
+    );
 
     if combined.is_empty() {
         println!();

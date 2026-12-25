@@ -137,6 +137,7 @@ const PROVIDER_LABELS: Record<string, string> = {
   ollama: "Ollama",
   gguf: "Native GGUF",
   mlx: "Native MLX",
+  apple: "Apple Intelligence",
   "aictl-server": "AICTL (self-hosted)",
 };
 

@@ -2,7 +2,7 @@
 //!
 //! Mirrors the CLI's `/model` command: lists the static
 //! [`aictl_core::llm::MODELS`] table merged with dynamically discovered
-//! Ollama / GGUF / MLX models and (when configured) the upstream
+//! Ollama / GGUF / MLX / Apple Intelligence models and (when configured) the upstream
 //! `aictl-server` catalogue, then persists the user's choice via
 //! `AICTL_PROVIDER` / `AICTL_MODEL`.
 
@@ -32,14 +32,23 @@ fn has_api_key(api_key_name: &str) -> bool {
 
 #[tauri::command]
 pub async fn list_models() -> Vec<ModelEntry> {
-    let mut entries: Vec<ModelEntry> = MODELS
-        .iter()
-        .filter(|(_, _, key)| has_api_key(key))
-        .map(|(prov, model, _)| ModelEntry {
-            provider: (*prov).to_string(),
-            model: (*model).to_string(),
+    // Apple Intelligence leads the list: it needs no key and no download.
+    let mut entries: Vec<ModelEntry> = llm::apple::list_models()
+        .into_iter()
+        .map(|model| ModelEntry {
+            provider: "apple".into(),
+            model,
         })
         .collect();
+    entries.extend(
+        MODELS
+            .iter()
+            .filter(|(_, _, key)| has_api_key(key))
+            .map(|(prov, model, _)| ModelEntry {
+                provider: (*prov).to_string(),
+                model: (*model).to_string(),
+            }),
+    );
 
     for m in llm::ollama::list_models().await {
         entries.push(ModelEntry {
@@ -135,6 +144,12 @@ pub fn set_active_model(provider: String, model: String) -> Result<ActiveModel, 
     match provider.as_str() {
         "openai" | "anthropic" | "gemini" | "grok" | "mistral" | "deepseek" | "kimi" | "zai"
         | "ollama" | "gguf" | "mlx" | "aictl-server" => {}
+        "apple" => {
+            let state = llm::apple::availability();
+            if state != llm::apple::Availability::Available {
+                return Err(state.describe().to_string());
+            }
+        }
         other => return Err(format!("unrecognized provider '{other}'")),
     }
     if model.trim().is_empty() {

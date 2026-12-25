@@ -45,4 +45,5 @@ tempfile = "3"
 default = []
 gguf = ["aictl-core/gguf"]
 mlx = ["aictl-core/mlx"]
+apple-intelligence = ["aictl-core/apple-intelligence"]
 redaction-ner = ["aictl-core/redaction-ner"]

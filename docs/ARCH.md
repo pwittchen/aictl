@@ -50,7 +50,8 @@ crates/aictl-core/src/
      ├── zai.rs         Z.ai chat completions client
      ├── ollama.rs      Ollama local model client (dynamic model discovery via /api/tags)
      ├── gguf.rs        [experimental] Native GGUF inference + model manager (~/.aictl/models/gguf/). Download takes &dyn AgentUI for progress reporting via the trait's progress_* methods. Inference gated behind the `gguf` cargo feature (llama-cpp-2). Specs: hf:owner/repo/file.gguf, owner/repo:file.gguf, https:// URL.
-     └── mlx.rs (+ mlx/) [experimental, macOS Apple Silicon only] Native MLX inference + model manager (~/.aictl/models/mlx/<name>/). Download takes &dyn AgentUI for progress reporting. Inference gated behind the `mlx` cargo feature (mlx-rs + tokenizers + minijinja + safetensors). Llama-family architectures only. Specs: mlx:owner/repo or owner/repo (Hugging Face mlx-community).
+     ├── mlx.rs (+ mlx/) [experimental, macOS Apple Silicon only] Native MLX inference + model manager (~/.aictl/models/mlx/<name>/). Download takes &dyn AgentUI for progress reporting. Inference gated behind the `mlx` cargo feature (mlx-rs + tokenizers + minijinja + safetensors). Llama-family architectures only. Specs: mlx:owner/repo or owner/repo (Hugging Face mlx-community).
+     └── apple.rs (+ apple/) [macOS Apple Silicon only] On-device Apple Intelligence model via FoundationModels. `apple/shim.swift` (C ABI, compiled by build.rs under the `apple-intelligence` feature) + `apple/ffi.rs`. Listed only while the system reports the model as available. Swaps the full tool prompt for a compact one and trims the conversation to the 4096/8192-token window. CLI and desktop only.
 ```
 
 ```
@@ -71,7 +72,7 @@ crates/aictl-server/src/
      └── health.rs      GET /healthz (no auth)
 ```
 
-Cargo features (`gguf`, `mlx`, `redaction-ner`) live on the `aictl-core` crate; the CLI and server declare them as `aictl-core/<feature>` passthroughs so `cargo install --path crates/aictl-cli --features "..."` from the workspace root works unchanged.
+Cargo features (`gguf`, `mlx`, `apple-intelligence`, `redaction-ner`) live on the `aictl-core` crate; the CLI, desktop and server declare them as `aictl-core/<feature>` passthroughs (`apple-intelligence` is CLI and desktop only) so `cargo install --path crates/aictl-cli --features "..."` from the workspace root works unchanged.
 
 ## Startup Flow
 
@@ -132,7 +133,7 @@ Cargo features (`gguf`, `mlx`, `redaction-ner`) live on the `aictl-core` crate; 
  │  4. resolve model            flag > AICTL_MODEL config > error           │
  │  5. resolve api_key          keys::get_secret(LLM_*_API_KEY)             │
  │                              keyring first, plain-text config fallback   │
- │                              (Ollama / GGUF / MLX: no key needed)        │
+ │                              (Ollama / GGUF / MLX / Apple: no key)       │
  │  5b. session::set_incognito  --incognito flag or AICTL_INCOGNITO config  │
  │  5c. load --agent <name>    agents::read_agent + agents::load_agent      │
  │  6. dispatch:                                                            │
@@ -190,6 +191,7 @@ Both single-shot and REPL modes share the same loop:
  │  │                  │  ollama::call_ollama()            │
  │  │                  │  gguf::call_gguf()                │
  │  │                  │  mlx::call_mlx()                  │
+ │  │                  │  apple::call_apple()              │
  │  └────────┬─────────┘                                   │
  │           │                                             │
  │           ▼                                             │
@@ -852,6 +854,7 @@ A separate path lives in `crates/aictl-core/src/llm/server_proxy.rs`. The proxy 
       │ ollama   │             │          │
       │ gguf     │             │          │
       │ mlx      │             │          │
+      │ apple    │             │          │
       └──────────┘             └──────────┘
            │                          │
            ▼                          ▼

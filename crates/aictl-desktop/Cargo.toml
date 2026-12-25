@@ -66,6 +66,7 @@ default = ["voice"]
 # in `.claude/plans/desktop-app.md` §11.
 gguf = ["aictl-core/gguf"]
 mlx = ["aictl-core/mlx"]
+apple-intelligence = ["aictl-core/apple-intelligence"]
 redaction-ner = ["aictl-core/redaction-ner"]
 # Voice-to-text composer button. Bundles whisper.cpp via `whisper-rs`
 # and downloads the `ggml-base.bin` multilingual model on first use.

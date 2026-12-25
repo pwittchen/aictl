@@ -209,6 +209,13 @@ async fn call_provider(
         Provider::Ollama => aictl_core::llm::ollama::call_ollama(model, messages, None).await,
         Provider::Gguf => aictl_core::llm::gguf::call_gguf(model, messages, None).await,
         Provider::Mlx => aictl_core::llm::mlx::call_mlx(model, messages, None).await,
+        // CLI and desktop only: `resolve_provider` never returns it.
+        Provider::Apple => {
+            return Err(ApiError::BadRequest {
+                code: "model_not_found",
+                message: "Apple Intelligence is not served by aictl-server".to_string(),
+            });
+        }
         Provider::Mock => {
             return Err(ApiError::Forbidden {
                 reason: "mock_provider_disabled",
@@ -269,6 +276,9 @@ async fn dispatch_provider(
         }
         Provider::Gguf => aictl_core::llm::gguf::call_gguf(&model, &messages, Some(sink)).await,
         Provider::Mlx => aictl_core::llm::mlx::call_mlx(&model, &messages, Some(sink)).await,
+        Provider::Apple => Err(aictl_core::AictlError::Other(
+            "Apple Intelligence is not served by aictl-server".to_string(),
+        )),
         Provider::Mock => Err(aictl_core::AictlError::Other(
             "mock provider disabled".to_string(),
         )),
@@ -423,6 +433,7 @@ fn provider_tag(p: &Provider) -> &'static str {
         Provider::Ollama => "ollama",
         Provider::Gguf => "gguf",
         Provider::Mlx => "mlx",
+        Provider::Apple => "apple",
         Provider::Mock => "mock",
         Provider::AictlServer => "aictl-server",
     }

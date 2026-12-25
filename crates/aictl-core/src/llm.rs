@@ -1,4 +1,5 @@
 pub mod anthropic;
+pub mod apple;
 pub mod balance;
 pub mod deepseek;
 pub mod gemini;
@@ -713,6 +714,9 @@ fn price_per_million(model: &str) -> Option<(f64, f64)> {
 
 /// Returns the context window size (max input tokens) for known models.
 pub fn context_limit(model: &str) -> u64 {
+    if model == apple::MODEL {
+        return apple::context_size();
+    }
     if model.starts_with("gpt-4.1") {
         return 200_000;
     }

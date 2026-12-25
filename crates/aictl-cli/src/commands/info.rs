@@ -169,7 +169,11 @@ pub fn print_info(
         }
     }
     let cloud_count = cloud_providers.len();
-    let local_count = 3; // ollama + native GGUF + native MLX
+    // ollama + native GGUF + native MLX, plus Apple Intelligence on the Macs
+    // that have it.
+    let apple_available = crate::llm::apple::is_available();
+    let local_count = 3 + usize::from(apple_available);
+    let apple_label = if apple_available { ", apple" } else { "" };
     let model_count = crate::llm::MODELS.len();
     println!(
         "  {} {cloud_count} ({})",
@@ -182,7 +186,7 @@ pub fn print_info(
         format!("ollama [{} model(s)]", ollama_models.len())
     };
     println!(
-        "  {} {local_count} ({ollama_label}, gguf, mlx)",
+        "  {} {local_count} ({ollama_label}, gguf, mlx{apple_label})",
         "local:    ".with(Color::DarkGrey),
     );
 
@@ -234,6 +238,15 @@ pub fn print_info(
             None => "(unknown)".to_string(),
         };
         println!("  {} {metallib_info}", "metallib: ".with(Color::DarkGrey));
+    }
+
+    if apple_available {
+        println!(
+            "  {} {} · {}-token context",
+            "apple:    ".with(Color::DarkGrey),
+            crate::llm::apple::MODEL,
+            crate::llm::apple::context_size()
+        );
     }
 
     let total_models = model_count + ollama_models.len() + gguf_models.len() + mlx_models.len();

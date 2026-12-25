@@ -337,6 +337,7 @@ async fn call_provider_buffered(
             Provider::Ollama => llm::ollama::call_ollama(model, messages, None).await,
             Provider::Gguf => llm::gguf::call_gguf(model, messages, None).await,
             Provider::Mlx => llm::mlx::call_mlx(model, messages, None).await,
+            Provider::Apple => llm::apple::call_apple(model, messages, None).await,
             Provider::Mock => llm::mock::call_mock(model, messages, None).await,
             Provider::AictlServer => unreachable!("server_route covers Provider::AictlServer"),
         }

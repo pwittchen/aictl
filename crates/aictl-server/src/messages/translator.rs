@@ -93,7 +93,7 @@ pub async fn translate_and_dispatch(
         Provider::Ollama => ollama::dispatch(&ir, &request_id, &model).await,
         Provider::Anthropic => unreachable!("anthropic handled by passthrough"),
         Provider::Gguf | Provider::Mlx => unreachable!("rejected above"),
-        Provider::Mock | Provider::AictlServer => {
+        Provider::Apple | Provider::Mock | Provider::AictlServer => {
             return Err(ApiError::BadRequest {
                 code: "provider_unsupported",
                 message: format!("provider {provider:?} is not reachable via /v1/messages"),

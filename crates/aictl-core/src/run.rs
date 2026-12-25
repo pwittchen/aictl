@@ -71,6 +71,27 @@ pub enum Provider {
     Ollama,
     Gguf,
     Mlx,
+    /// Apple Intelligence on-device model
+    // Not selectable on builds that can't have it, and hidden from `--help`
+    // on Macs where it is unavailable. Selecting it there still parses, so
+    // that the user gets the reason ("turned off in System Settings").
+    #[cfg_attr(
+        all(
+            feature = "apple-intelligence",
+            target_os = "macos",
+            target_arch = "aarch64"
+        ),
+        value(hide = !crate::llm::apple::is_available())
+    )]
+    #[cfg_attr(
+        not(all(
+            feature = "apple-intelligence",
+            target_os = "macos",
+            target_arch = "aarch64"
+        )),
+        value(skip)
+    )]
+    Apple,
     /// Explicit `aictl-server` upstream. Selected via
     /// `--provider aictl-server` (or `AICTL_PROVIDER=aictl-server`); the
     /// model name is forwarded verbatim and dispatch always goes through
@@ -96,7 +117,7 @@ pub enum Provider {
 
 impl Provider {
     /// True for providers that run on the local machine (`Ollama`, `Gguf`,
-    /// `Mlx`). When `aictl-server` routing is configured, local providers
+    /// `Mlx`, `Apple`). When `aictl-server` routing is configured, local providers
     /// still bypass the server — they live in the same process or on the
     /// same host, so a network round-trip would be pointless and would
     /// also leak the server's identity into traffic that never had to
@@ -107,7 +128,7 @@ impl Provider {
     /// [`crate::llm::server_proxy`].
     #[must_use]
     pub fn is_local(&self) -> bool {
-        matches!(self, Self::Ollama | Self::Gguf | Self::Mlx)
+        matches!(self, Self::Ollama | Self::Gguf | Self::Mlx | Self::Apple)
     }
 }
 
@@ -149,6 +170,7 @@ fn api_key_name_for(provider: &Provider) -> Option<&'static str> {
         Provider::Ollama
         | Provider::Gguf
         | Provider::Mlx
+        | Provider::Apple
         | Provider::Mock
         | Provider::AictlServer => None,
     }
@@ -361,7 +383,12 @@ mod provider_tests {
         ] {
             assert!(!v.is_local(), "{v:?} must not be local");
         }
-        for v in [Provider::Ollama, Provider::Gguf, Provider::Mlx] {
+        for v in [
+            Provider::Ollama,
+            Provider::Gguf,
+            Provider::Mlx,
+            Provider::Apple,
+        ] {
             assert!(v.is_local(), "{v:?} must be local");
         }
         // Mock is bag-of-tricks for tests; treat it as remote so the
@@ -717,7 +744,7 @@ pub fn redact_outbound(
     if matches!(pol.mode, RedactionMode::Off) {
         return Ok(None);
     }
-    if pol.skip_local && matches!(provider, Provider::Ollama | Provider::Gguf | Provider::Mlx) {
+    if pol.skip_local && provider.is_local() {
         return Ok(None);
     }
 
@@ -1757,6 +1784,17 @@ pub async fn run_agent_turn(
                     )
                     .await
                 }
+                Provider::Apple => {
+                    run_provider_call(
+                        tokio::time::timeout(
+                            llm_timeout,
+                            llm::apple::call_apple(eff_model, llm_messages, sink),
+                        ),
+                        rx_opt,
+                        ui,
+                    )
+                    .await
+                }
                 Provider::Mock => {
                     run_provider_call(
                         tokio::time::timeout(
@@ -2187,6 +2225,7 @@ pub async fn compact_messages(
             Provider::Ollama => llm::ollama::call_ollama(model, &summary_msgs, None).await,
             Provider::Gguf => llm::gguf::call_gguf(model, &summary_msgs, None).await,
             Provider::Mlx => llm::mlx::call_mlx(model, &summary_msgs, None).await,
+            Provider::Apple => llm::apple::call_apple(model, &summary_msgs, None).await,
             Provider::Mock => llm::mock::call_mock(model, &summary_msgs, None).await,
             Provider::AictlServer => {
                 unreachable!("server_route covers Provider::AictlServer")

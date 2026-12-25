@@ -1,5 +1,5 @@
 DESKTOP_DIR := crates/aictl-desktop
-DESKTOP_FEATURES := gguf,mlx,redaction-ner
+DESKTOP_FEATURES := gguf,mlx,apple-intelligence,redaction-ner
 
 .PHONY: desktop-dev desktop-build desktop-run
 

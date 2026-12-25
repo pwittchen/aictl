@@ -40,7 +40,7 @@ cargo install --path crates/aictl-cli
 To install with all features run:
 
 ```bash
-cargo install --path crates/aictl-cli --features "gguf mlx redaction-ner"
+cargo install --path crates/aictl-cli --features "gguf mlx apple-intelligence redaction-ner"
 ```
 
 This installs the `aictl` binary to `~/.cargo/bin/`.
@@ -61,6 +61,7 @@ Native local-model inference is gated behind cargo features so a plain `cargo bu
 |---------|-----------------|----------|-------------------------------|
 | `gguf` | Native GGUF inference via `llama-cpp-2` | All | `cmake` + a working C/C++ compiler (Xcode Command Line Tools on macOS, `build-essential` on Debian/Ubuntu) |
 | `mlx`  | Native MLX inference via `mlx-rs` (Apple's MLX framework) | macOS + Apple Silicon only | Full Xcode (not just CLT) with the Metal Toolchain installed |
+| `apple-intelligence` | The on-device [Apple Intelligence model](PROVIDERS.md#apple-intelligence-on-device) as a provider | macOS + Apple Silicon only (ignored elsewhere). Running it needs macOS 26+ with Apple Intelligence turned on; the binary itself starts on macOS 13+ | Xcode 26+ or its Command Line Tools (macOS 26 SDK) |
 | `redaction-ner` | Layer-C Named Entity Recognition for the redaction pipeline via `gline-rs` (GLiNER ONNX models through the `ort` crate; bundled ONNX Runtime binary, no system install) | All | None |
 
 Examples:
@@ -74,20 +75,24 @@ cargo install --path crates/aictl-cli --features gguf
 cargo build --release --features mlx
 cargo install --path crates/aictl-cli --features mlx
 
+# Apple Intelligence only (macOS Apple Silicon)
+cargo build --release --features apple-intelligence
+cargo install --path crates/aictl-cli --features apple-intelligence
+
 # NER-backed redaction only (Layer C of the redaction pipeline)
 cargo build --release --features redaction-ner
 cargo install --path crates/aictl-cli --features redaction-ner
 
-# All three (GGUF + MLX + NER-backed redaction)
-cargo build --release --features "gguf mlx redaction-ner"
-cargo install --path crates/aictl-cli --features "gguf mlx redaction-ner"
+# Everything
+cargo build --release --features "gguf mlx apple-intelligence redaction-ner"
+cargo install --path crates/aictl-cli --features "gguf mlx apple-intelligence redaction-ner"
 ```
 
 > **MLX on Xcode 26+:** the Metal Toolchain is no longer bundled with Xcode by default, so `mlx` builds fail at the MLX compile step with `cannot execute tool 'metal' due to missing Metal Toolchain`. Install it once with `xcodebuild -downloadComponent MetalToolchain` (~700 MB), then re-run the build. Verify with `xcrun -sdk macosx metal --version`.
 
 Without these features, the corresponding slash commands (`/gguf`, `/mlx`) and CLI flags (`--pull-gguf-model`, `--pull-mlx-model`, `--pull-ner-model`, etc.) still work for **model management** (download / list / remove); only the inference path is disabled, and trying to run a local model or enable NER-backed redaction prints a clear error telling you which feature to rebuild with.
 
-The prebuilt binaries published on GitHub Releases (downloaded by `install.sh`) ship with `--features gguf` enabled on every platform — so one-liner installs get native GGUF inference out of the box where the platform supports it. The macOS Apple Silicon (`aarch64`) release additionally ships with `--features mlx` and includes a sibling `mlx.metallib` file alongside the binary (MLX needs the Metal library at runtime); every other platform's release contains just the `aictl` binary.
+The prebuilt binaries published on GitHub Releases (downloaded by `install.sh`) ship with `--features gguf` enabled on every platform — so one-liner installs get native GGUF inference out of the box where the platform supports it. The macOS Apple Silicon (`aarch64`) release additionally ships with `--features "mlx apple-intelligence"` and includes a sibling `mlx.metallib` file alongside the binary (MLX needs the Metal library at runtime); every other platform's release contains just the `aictl` binary.
 
 ### Docker
 
@@ -175,7 +180,7 @@ Hot-reloading dev workflow — Vite serves the webview at `http://localhost:5173
 ```bash
 make desktop-dev
 # equivalent to:
-cd crates/aictl-desktop && cargo tauri dev --features gguf,mlx,redaction-ner
+cd crates/aictl-desktop && cargo tauri dev --features gguf,mlx,apple-intelligence,redaction-ner
 ```
 
 Alternatively, type-check the Rust side only (no webview, no window):
@@ -189,7 +194,7 @@ Or run the release binary against a pre-built webview bundle:
 ```bash
 make desktop-run
 # equivalent to:
-cargo run --release -p aictl-desktop --features gguf,mlx,redaction-ner
+cargo run --release -p aictl-desktop --features gguf,mlx,apple-intelligence,redaction-ner
 ```
 
 ### Release build
@@ -199,7 +204,7 @@ Produces an optimized `.app` bundle and a `.dmg` installer under `target/release
 ```bash
 make desktop-build
 # equivalent to:
-cd crates/aictl-desktop && cargo tauri build --features gguf,mlx,redaction-ner
+cd crates/aictl-desktop && cargo tauri build --features gguf,mlx,apple-intelligence,redaction-ner
 ```
 
 Outputs:

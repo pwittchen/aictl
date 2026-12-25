@@ -18,7 +18,7 @@ You need to configure the API key for the provider and model you want to use. `A
 
 | Key | Description |
 |-----|-------------|
-| `AICTL_PROVIDER` | Default provider (`openai`, `anthropic`, `gemini`, `grok`, `mistral`, `deepseek`, `kimi`, `zai`, `ollama`, `gguf`, `mlx`, or `aictl-server`) |
+| `AICTL_PROVIDER` | Default provider (`openai`, `anthropic`, `gemini`, `grok`, `mistral`, `deepseek`, `kimi`, `zai`, `ollama`, `gguf`, `mlx`, `apple` on Macs with Apple Intelligence, or `aictl-server`) |
 | `AICTL_MODEL` | Default model name |
 | `AICTL_INCOGNITO` | Start interactive REPL without saving sessions. Accepts `true` or `false` (default: `false`) |
 | `AICTL_PROMPT_FILE` | Filename for the project prompt file loaded from the current directory (default: `AICTL.md`) |
@@ -71,7 +71,7 @@ Each provider issues API keys through its own developer console. Sign up, create
 | Z.ai | [z.ai/manage-apikey/apikey-list](https://z.ai/manage-apikey/apikey-list) |
 | Firecrawl | [firecrawl.dev/app/api-keys](https://firecrawl.dev/app/api-keys) |
 
-Ollama, native GGUF, and native MLX run locally and require no API key.
+Ollama, native GGUF, native MLX, and Apple Intelligence run locally and require no API key.
 
 ## Secure key storage (system keyring)
 
@@ -109,7 +109,7 @@ On macOS, each signed aictl binary (CLI, server, desktop) has its own Keychain A
 | `AICTL_SECURITY_BLOCKED_ENV` | Additional env vars to scrub from shell subprocesses |
 | `AICTL_SECURITY_AUDIT_LOG` | Append one JSON line per tool invocation to `~/.aictl/audit/<session-id>` (default: `true`) |
 | `AICTL_SECURITY_REDACTION` | Outbound-message redaction mode: `off` (default), `redact`, or `block`. In `redact` mode each credential/PII match is swapped for `[REDACTED:<KIND>]` on the wire; in `block` mode the turn aborts with a scrubbed error. |
-| `AICTL_SECURITY_REDACTION_LOCAL` | Also redact when sending to local providers (Ollama / GGUF / MLX). Default `false` — data never leaves the machine for these, so there's no privacy gain. |
+| `AICTL_SECURITY_REDACTION_LOCAL` | Also redact when sending to local providers (Ollama / GGUF / MLX / Apple Intelligence). Default `false` — data never leaves the machine for these, so there's no privacy gain. |
 | `AICTL_REDACTION_DETECTORS` | Comma-separated subset of built-in detectors (empty = all): `api_key, aws, aws_secret, jwt, private_key, connection_string, credit_card, iban, email, phone, url_secret, ssn, pesel, ip_address, mac_address, high_entropy`. |
 | `AICTL_REDACTION_EXTRA_PATTERNS` | Semicolon-separated `NAME=REGEX` pairs. Each match is replaced with `[REDACTED:NAME]` (e.g. `CUSTOMER_ID=CUST-\d{8};TICKET=JIRA-\d{4,}`). |
 | `AICTL_REDACTION_ALLOW` | Semicolon-separated regexes; any detection whose span is covered by an allowlist hit is dropped. Useful for documentation examples or internal IDs that trip the entropy scanner. |

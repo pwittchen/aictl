@@ -176,6 +176,7 @@ const PROVIDER_LABELS: Record<string, string> = {
   ollama: "Ollama",
   gguf: "Native GGUF",
   mlx: "Native MLX",
+  apple: "Apple Intelligence",
   "aictl-server": "AICTL (self-hosted)",
 };
 
@@ -2853,6 +2854,20 @@ const ModelsTab: Component<ModelsTabProps> = (props) => {
       <Show when={status()}>
         {(s) => (
           <>
+            <Show when={s().apple}>
+              {(apple) => (
+                <>
+                  <h4 class="settings-subhead">Apple Intelligence</h4>
+                  <p class="settings-meta">
+                    Built into macOS, nothing to download. Pick{" "}
+                    <code>{apple().model}</code> in the model list. It runs
+                    on this Mac and holds {apple().context_size} tokens, so
+                    long conversations are shortened.
+                  </p>
+                </>
+              )}
+            </Show>
+
             <h4 class="settings-subhead">Native GGUF (CPU, llama.cpp)</h4>
             <p class="settings-meta">
               <Show

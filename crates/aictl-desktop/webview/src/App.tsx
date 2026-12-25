@@ -770,7 +770,10 @@ const App: Component = () => {
       ipc
         .localModelsStatus()
         .then(
-          (s) => s.gguf.models.length > 0 || s.mlx.models.length > 0,
+          (s) =>
+            s.gguf.models.length > 0 ||
+            s.mlx.models.length > 0 ||
+            s.apple !== null,
         )
         .catch(() => false),
     );

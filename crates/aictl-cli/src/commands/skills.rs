@@ -293,6 +293,16 @@ async fn create_skill_with_ai(
             )
             .await
         }
+        Provider::Apple => {
+            crate::with_esc_cancel(
+                ui,
+                tokio::time::timeout(
+                    llm_timeout,
+                    crate::llm::apple::call_apple(model, &gen_messages, None),
+                ),
+            )
+            .await
+        }
         Provider::Mock => unreachable!("Provider::Mock is test-only and never selected at runtime"),
         Provider::AictlServer => {
             let Some((url, key)) = crate::config::active_server() else {

@@ -209,6 +209,7 @@ fn parse_provider(raw: &str) -> Result<Provider, String> {
         "ollama" => Ok(Provider::Ollama),
         "gguf" => Ok(Provider::Gguf),
         "mlx" => Ok(Provider::Mlx),
+        "apple" => Ok(Provider::Apple),
         "aictl-server" => Ok(Provider::AictlServer),
         other => Err(format!("unrecognized provider '{other}'")),
     }
@@ -237,6 +238,7 @@ fn api_key_for(provider: &Provider) -> String {
         Provider::Ollama
         | Provider::Gguf
         | Provider::Mlx
+        | Provider::Apple
         | Provider::Mock
         | Provider::AictlServer => return String::new(),
     };

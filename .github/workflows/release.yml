@@ -105,10 +105,11 @@ jobs:
             features: gguf redaction-ner
             server_features: redaction-ner
           - target: aarch64-apple-darwin
-            os: macos-15
+            # `apple-intelligence` needs the macOS 26 SDK.
+            os: macos-26
             artifact: aictl-darwin-aarch64
             server_artifact: aictl-server-darwin-aarch64
-            features: gguf mlx redaction-ner
+            features: gguf mlx apple-intelligence redaction-ner
             server_features: redaction-ner
     runs-on: ${{ matrix.os }}
     steps:
@@ -127,11 +128,11 @@ jobs:
         if: contains(matrix.os, 'macos')
         run: brew install cmake
 
-      - name: Select Xcode 16.4
+      - name: Keep older macOS versions supported
+        # Without this the C++ and Metal parts would target the runner's own
+        # macOS 26. 14.0 is the oldest version MLX runs on.
         if: matrix.target == 'aarch64-apple-darwin'
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: '16.4'
+        run: echo "MACOSX_DEPLOYMENT_TARGET=14.0" >> "$GITHUB_ENV"
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -236,7 +237,7 @@ jobs:
           - target: aarch64-apple-darwin
             os: macos-26
             artifact: aictl-desktop-darwin-aarch64
-            features: gguf mlx redaction-ner voice
+            features: gguf mlx apple-intelligence redaction-ner voice
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6

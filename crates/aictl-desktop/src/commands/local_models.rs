@@ -17,7 +17,7 @@
 
 use std::sync::Arc;
 
-use aictl_core::llm::{gguf, mlx};
+use aictl_core::llm::{apple, gguf, mlx};
 use serde::Serialize;
 use tauri::AppHandle;
 
@@ -80,9 +80,18 @@ pub struct MlxStatus {
 }
 
 #[derive(Serialize, Clone)]
+pub struct AppleStatus {
+    pub model: String,
+    pub context_size: u64,
+}
+
+#[derive(Serialize, Clone)]
 pub struct LocalModelsStatus {
     pub gguf: GgufStatus,
     pub mlx: MlxStatus,
+    /// `None` unless this Mac can run Apple Intelligence right now, in which
+    /// case the webview does not mention it at all.
+    pub apple: Option<AppleStatus>,
 }
 
 #[tauri::command]
@@ -115,6 +124,10 @@ pub fn local_models_status() -> LocalModelsStatus {
             models: mlx_models,
             catalog: mlx::CATALOG.iter().map(CatalogEntryRow::from).collect(),
         },
+        apple: apple::is_available().then(|| AppleStatus {
+            model: apple::MODEL.to_string(),
+            context_size: apple::context_size(),
+        }),
     }
 }
 

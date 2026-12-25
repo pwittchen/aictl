@@ -395,7 +395,11 @@ async fn main() {
         )
     } else {
         let provider = resolve_provider(cli.provider.clone());
-        let model = resolve_model(cli.model.clone());
+        let model = match (&provider, &cli.model) {
+            // There is only one on-device model, so naming it is optional.
+            (Provider::Apple, None) => llm::apple::MODEL.to_string(),
+            _ => resolve_model(cli.model.clone()),
+        };
         let api_key = resolve_api_key(&provider);
         (provider, model, api_key)
     };
@@ -899,6 +903,12 @@ fn resolve_provider(override_: Option<Provider>) -> Provider {
             Some("ollama") => Provider::Ollama,
             Some("gguf") => Provider::Gguf,
             Some("mlx") => Provider::Mlx,
+            // Unknown to builds that can never run it, like any other typo.
+            Some("apple")
+                if llm::apple::availability() != llm::apple::Availability::NotSupported =>
+            {
+                Provider::Apple
+            }
             Some("aictl-server") => Provider::AictlServer,
             Some(other) => {
                 exit_with_error(&format!(
@@ -925,7 +935,7 @@ fn resolve_model(override_: Option<String>) -> String {
 fn resolve_api_key(provider: &Provider) -> String {
     if matches!(
         provider,
-        Provider::Ollama | Provider::Gguf | Provider::Mlx | Provider::Mock
+        Provider::Ollama | Provider::Gguf | Provider::Mlx | Provider::Apple | Provider::Mock
     ) {
         return String::new();
     }
@@ -948,6 +958,7 @@ fn resolve_api_key(provider: &Provider) -> String {
         Provider::Ollama
         | Provider::Gguf
         | Provider::Mlx
+        | Provider::Apple
         | Provider::Mock
         | Provider::AictlServer => unreachable!(),
     };

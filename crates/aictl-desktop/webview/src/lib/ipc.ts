@@ -370,9 +370,16 @@ export interface MlxStatus {
   catalog: CatalogEntryRow[];
 }
 
+export interface AppleStatus {
+  model: string;
+  context_size: number;
+}
+
 export interface LocalModelsStatus {
   gguf: GgufStatus;
   mlx: MlxStatus;
+  /// `null` unless this Mac can run Apple Intelligence.
+  apple: AppleStatus | null;
 }
 
 export interface NerStatus {

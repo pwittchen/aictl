@@ -127,6 +127,7 @@ pub(crate) fn provider_tag(p: &Provider) -> &'static str {
         Provider::Ollama => "ollama",
         Provider::Gguf => "gguf",
         Provider::Mlx => "mlx",
+        Provider::Apple => "apple",
         Provider::Mock => "mock",
         Provider::AictlServer => "aictl-server",
     }
