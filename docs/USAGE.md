@@ -18,7 +18,7 @@ Only `--version` (`-v`) and `--help` (`-h`) have short flags. All other options 
 |------|-------------|
 | `--version`, `-v` | Print version information |
 | `--help`, `-h` | Print help |
-| `--update` | Update to the latest version |
+| `--update` | Update to the latest version (through Homebrew if it was installed that way) |
 | `--uninstall` | Remove the aictl binary from `~/.cargo/bin/aictl`, `~/.local/bin/aictl`, and `$AICTL_INSTALL_DIR/aictl` (if set) and exit. Leaves `~/.aictl/` untouched |
 | `--config` | Interactive configuration wizard — set provider, model, and API keys step by step |
 | `--provider` | LLM provider (`openai`, `anthropic`, `gemini`, `grok`, `mistral`, `deepseek`, `kimi`, `zai`, `ollama`, `gguf`, `mlx`, `apple` on Macs with Apple Intelligence, or `aictl-server`). Falls back to `AICTL_PROVIDER` in `~/.aictl/config` |
@@ -103,7 +103,7 @@ The interactive REPL supports slash commands:
 | `/tools` | Show available tools |
 | `/keys` | Manage API key storage — lock (config → keyring), unlock (keyring → config), or clear (both stores) |
 | `/config` | Re-run the interactive configuration wizard |
-| `/update` | Update to the latest version |
+| `/update` | Update to the latest version (through Homebrew if it was installed that way) |
 | `/uninstall` | Remove the aictl binary from `~/.cargo/bin/` and `~/.local/bin/` (asks for confirmation) |
 | `/version` | Check current version against the latest available |
 | `/exit` | Exit the REPL |

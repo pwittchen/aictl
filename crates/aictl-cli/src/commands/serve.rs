@@ -25,6 +25,7 @@ pub fn run_serve_cli(args: &[String]) -> ! {
         eprintln!("aictl-server is not installed.");
         eprintln!();
         eprintln!("Install it with one of:");
+        eprintln!("  brew install pwittchen/tap/aictl-server");
         eprintln!("  curl -fsSL https://aictl.app/server/install.sh | sh");
         eprintln!(
             "  cargo install --git https://github.com/pwittchen/aictl.git --bin aictl-server"

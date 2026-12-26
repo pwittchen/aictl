@@ -39,6 +39,7 @@ pub mod message;
 pub mod plugins;
 pub mod run;
 pub mod security;
+pub mod self_update;
 pub mod session;
 pub mod skills;
 pub mod stats;

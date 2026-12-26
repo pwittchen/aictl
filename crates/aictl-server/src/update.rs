@@ -3,11 +3,13 @@
 //! Mirrors the CLI's update flow (see `aictl-cli/src/commands/update.rs`):
 //! pull the upstream version straight from the project's root
 //! `Cargo.toml`, compare against the embedded `aictl_core::VERSION`, and
-//! either announce that the operator is on the latest release or shell
-//! out to the published install script. Both binaries track the same
+//! either announce that the operator is on the latest release or install
+//! it through Homebrew or the published install script, whichever this copy
+//! came from. Both binaries track the same
 //! workspace version so a single source of truth is enough.
 
 use aictl_core::config;
+use aictl_core::self_update::{self, Outcome};
 
 /// Server install one-liner — must stay in sync with the URL printed by
 /// `aictl-cli`'s `--serve` "not installed" hint and with `docs/SERVER.md`.
@@ -48,7 +50,7 @@ pub async fn run_version() {
 }
 
 /// Handle `aictl-server --update`. Confirms an upgrade is needed, then
-/// shells out to `install.sh`. Exits the process with status `1` on any
+/// installs it (see [`self_update`]). Exits the process with status `1` on any
 /// failure so scripted invocations propagate the error.
 pub async fn run_update_cli() {
     eprintln!("Checking for updates...");
@@ -68,22 +70,14 @@ pub async fn run_update_cli() {
         }
     }
 
-    let status = tokio::process::Command::new("sh")
-        .arg("-c")
-        .arg(UPDATE_CMD)
-        .status()
-        .await;
-
-    match status {
-        Ok(s) if s.success() => {
-            println!("Updated successfully.");
-        }
-        Ok(s) => {
-            eprintln!("Update failed with exit code: {}", s.code().unwrap_or(-1));
-            std::process::exit(1);
+    let exe = std::env::current_exe().unwrap_or_default();
+    match self_update::install(&exe, "aictl-server", UPDATE_CMD).await {
+        Ok(Outcome::Updated) => println!("Updated successfully."),
+        Ok(Outcome::NotInHomebrewYet) => {
+            println!("This version is not in Homebrew yet. Please try again later.");
         }
         Err(e) => {
-            eprintln!("Failed to run update: {e}");
+            eprintln!("{e}");
             std::process::exit(1);
         }
     }
