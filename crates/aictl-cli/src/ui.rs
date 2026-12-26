@@ -1190,6 +1190,7 @@ mod tests {
 
     /// The terminal preview on the website shows what this module prints.
     /// If this fails, update `website/index.html` (`#view-terminal`) to match.
+    /// The app version is left out: releases don't update the website.
     #[test]
     fn website_preview_matches_output() {
         let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../website/index.html");
@@ -1220,7 +1221,7 @@ mod tests {
         let mut expected: Vec<String> = info
             .lines(&["[-_-] ", " |_|  "], Color::Cyan, Color::Cyan)
             .iter()
-            .map(|l| strip_ansi(l))
+            .map(|l| strip_ansi(l).replace(&format!("{} · ", crate::VERSION), ""))
             .collect();
         expected.push(tool_line(
             &call("git", "log --oneline v1.4.0..HEAD"),
