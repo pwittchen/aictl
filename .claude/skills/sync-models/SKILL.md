@@ -159,7 +159,7 @@ The website lives in `website/`. Two files reference the model catalog:
 
 Don't touch any other files in `website/` (CSS, JS, build config) — model-sync changes are content-only.
 
-Leave version numbers on the website alone — the release flow bumps them.
+Don't add app version numbers to the website — releases neither update nor deploy it.
 
 ### 7. Verify
 

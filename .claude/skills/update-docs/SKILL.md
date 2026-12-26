@@ -136,7 +136,7 @@ The landing page. It is minimal on purpose: technical detail belongs in `docs.ht
 
 - The provider names in the features section match the Provider enum and the local backends
 - The previews (desktop, terminal, server) show real tool names, a model that exists in `MODELS`, and the current tool count
-- The version (`softwareVersion`, `data-cli-version`, the release link) matches `Cargo.toml`; the release workflow bumps it
+- No app version appears on the site; releases neither update nor deploy it
 - The install command and download links still work
 
 #### website/docs.html
@@ -172,7 +172,7 @@ After editing, confirm:
 
 - The same tool count appears in `docs/TOOLS.md`, `CLAUDE.md`, `docs/ARCH.md`, `website/index.html`, and `website/docs.html`
 - The same provider count and list appear in `docs/PROVIDERS.md`, `CLAUDE.md`, `website/index.html`, and `website/docs.html`
-- The same version string appears in `Cargo.toml`, `crates/aictl-cli/src/main.rs` (if hardcoded), and the release link in `website/index.html`
+- The same version string appears in `Cargo.toml` and `crates/aictl-cli/src/main.rs` (if hardcoded)
 - The same command list appears in `docs/USAGE.md`, `docs/ARCH.md`, and the REPL section of `website/docs.html`
 - The same module list appears in `CLAUDE.md` and `docs/ARCH.md`
 - No doc references features or values that don't exist in source

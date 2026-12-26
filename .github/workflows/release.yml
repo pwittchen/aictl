@@ -25,7 +25,7 @@ jobs:
         id: version
         run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
-      - name: Update Cargo.toml, Cargo.lock, and website version if needed
+      - name: Update Cargo.toml and Cargo.lock version if needed
         run: |
           # Workspace `version` lives under [workspace.package] in the root
           # Cargo.toml; both crates inherit it via `version.workspace = true`.
@@ -40,7 +40,6 @@ jobs:
             }
           ' Cargo.toml)
           tag_version="${{ steps.version.outputs.version }}"
-          changed=0
           if [ "$current" != "$tag_version" ]; then
             # Bump the single source of truth at the workspace root.
             awk -v new="$tag_version" '
@@ -58,25 +57,9 @@ jobs:
             # value drives the bundle identifier and the DMG file name.
             sed -i 's/^\(  "version": "\)[0-9][0-9.]*"/\1'"$tag_version"'"/' crates/aictl-desktop/tauri.conf.json
             sed -i 's/^\(  "version": "\)[0-9][0-9.]*"/\1'"$tag_version"'"/' crates/aictl-desktop/webview/package.json
-            changed=1
-          fi
-          # The website names the version in the landing page's structured data,
-          # terminal preview (`data-cli-version`) and release link, and in the
-          # docs' /healthz response. When all of them are current, sed leaves
-          # the files as they are.
-          sed -i \
-            -e "s|\"softwareVersion\": \"[0-9][0-9.]*\"|\"softwareVersion\": \"$tag_version\"|" \
-            -e "s|data-cli-version>[0-9][0-9.]*<|data-cli-version>$tag_version<|" \
-            -e "s|releases/tag/v[0-9][0-9.]*\">v[0-9][0-9.]*<|releases/tag/v$tag_version\">v$tag_version<|" \
-            website/index.html
-          sed -i "s|^  \"version\": \"[0-9][0-9.]*\"|  \"version\": \"$tag_version\"|" website/docs.html
-          if ! git diff --quiet -- website; then
-            changed=1
-          fi
-          if [ "$changed" = "1" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add Cargo.toml Cargo.lock website/index.html website/docs.html crates/aictl-desktop/tauri.conf.json crates/aictl-desktop/webview/package.json
+            git add Cargo.toml Cargo.lock crates/aictl-desktop/tauri.conf.json crates/aictl-desktop/webview/package.json
             git commit -m "Bump version to $tag_version"
             git push origin HEAD:master
           fi
@@ -618,8 +601,3 @@ jobs:
           body: ${{ steps.changelog.outputs.body }}
           generate_release_notes: false
           files: artifacts/*
-
-  deploy-website:
-    needs: release
-    uses: ./.github/workflows/deploy-website.yml
-    secrets: inherit

@@ -7,14 +7,11 @@ on:
       - 'website/**'
 
   workflow_dispatch:
-  workflow_call:
 
 jobs:
   deploy:
     # Put #no-deploy in the head commit message to skip the website deploy.
-    # Releases ignore it: release.yml calls this workflow on a tag push, whose
-    # head commit is the tagged one, and the site has to show the new version.
-    if: ${{ github.ref_type == 'tag' || !contains(github.event.head_commit.message, '#no-deploy') }}
+    if: ${{ !contains(github.event.head_commit.message, '#no-deploy') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
