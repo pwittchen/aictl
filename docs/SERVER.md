@@ -27,6 +27,14 @@ Pure proxy. No agent loop, no tool dispatch, no agents/skills/sessions, no slash
 
 ## Install
 
+### Homebrew
+
+```sh
+brew install pwittchen/tap/aictl-server
+```
+
+Works on macOS, on Linux, and on Windows inside WSL. Update with `brew upgrade aictl-server` or `aictl-server --update`, which runs Homebrew for you.
+
 ### One-liner
 
 ```sh

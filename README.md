@@ -26,6 +26,14 @@ You can use **aictl** on your desktop and in your terminal — with a single con
 
 ## Install
 
+With [Homebrew](https://brew.sh), on macOS, Linux, or Windows (inside WSL):
+
+```bash
+brew install pwittchen/tap/aictl
+```
+
+Or with the install script:
+
 ```bash
 curl -sSf https://aictl.app/install.sh | sh
 ```
@@ -49,14 +57,14 @@ The first launch will walk you through provider, model, and API-key setup. State
 
 ## Desktop app (macOS)
 
-A native macOS desktop app (`aictl-desktop`) is available as a Tauri-based frontend over the same `aictl-core` engine the CLI uses — same providers, tools, agents, skills, and config. Download the latest `.dmg` from [aictl.app](https://aictl.app) (or the [GitHub releases](https://github.com/pwittchen/aictl/releases) page), open it, and drag `aictl.app` into `/Applications`. Apple Silicon and Intel builds are published per release. For build-from-source instructions see [docs/INSTALL.md](docs/INSTALL.md#desktop-app-macos).
+A native macOS desktop app (`aictl-desktop`) is available as a Tauri-based frontend over the same `aictl-core` engine the CLI uses — same providers, tools, agents, skills, and config. Download the latest `.dmg` from [aictl.app](https://aictl.app) (or the [GitHub releases](https://github.com/pwittchen/aictl/releases) page), open it, and drag `aictl.app` into `/Applications`. Or install it with Homebrew: `brew install --cask pwittchen/tap/aictl-desktop`. Apple Silicon and Intel builds are published per release. For build-from-source instructions see [docs/INSTALL.md](docs/INSTALL.md#desktop-app-macos).
 
 ## HTTP server (`aictl-server`)
 
 A second binary in this workspace, `aictl-server`, exposes the same provider catalogue over an OpenAI-compatible HTTP endpoint with redaction, prompt-injection blocking, audit, and a master-key gate. Pure proxy — no agent loop, no tools, no agents/skills/sessions. See [docs/SERVER.md](docs/SERVER.md) for the full reference.
 
 ```sh
-curl -fsSL https://aictl.app/server/install.sh | sh
+brew install pwittchen/tap/aictl-server     # or: curl -fsSL https://aictl.app/server/install.sh | sh
 aictl-server     # listens on 127.0.0.1:7878 by default; prints master key on first launch
 aictl --serve    # convenience shortcut from the CLI; forwards trailing args after `--`
 ```

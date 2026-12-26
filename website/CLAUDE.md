@@ -29,8 +29,8 @@ All links to local files are root-absolute, because the docs live in a folder an
 - `style.css` holds the tokens and everything shared; `docs.css` only the docs layout.
 - Code blocks in the docs are `<pre class="code" data-lang="…"><code>` with plain text; `docs.js` adds colors and the copy button. `sh` is a single command (shown with a prompt), `script` a longer shell snippet, `json` and `toml` are themselves.
 - `theme.js` is the system / light / dark switch. Each page repeats a small inline script in `<head>` that applies the saved choice before first paint.
-- `actions.js` reports the DataFast goals: `copy_install_<cli|server>` for elements with `data-install` (and `data-install-method`), `download_desktop_macos` for links with `data-arch`.
-- `build.ts` copies `../install.sh` to `dist/install.sh` and `../install-server.sh` to `dist/server/install.sh`, the URLs of the one-line installers. Don't move either script without updating the build. Add a new page to `PAGES` there and to `sitemap.xml`.
+- `actions.js` reports the DataFast goals: `copy_install_<cli|server|desktop>` for elements with `data-install` (and `data-install-method`), `download_desktop_macos` for links with `data-arch`.
+- `build.ts` copies `../install.sh` to `dist/install.sh` and `../install-server.sh` to `dist/server/install.sh`, the URLs of the one-line installers. Don't move either script without updating the build. The Homebrew commands on the site install from [pwittchen/homebrew-tap](https://github.com/pwittchen/homebrew-tap). Add a new page to `PAGES` there and to `sitemap.xml`.
 - Don't put the app version on the site: releases neither update nor deploy it. Link to the releases page instead.
 
 `dist/` is the deploy artifact — any static host works.

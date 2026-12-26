@@ -4,6 +4,14 @@ Installation, build, and uninstall reference for the `aictl` CLI and the `aictl-
 
 ## CLI
 
+### Homebrew
+
+```bash
+brew install pwittchen/tap/aictl
+```
+
+Works on macOS, on Linux, and on Windows inside WSL. It installs the prebuilt binary of the latest release from [pwittchen/homebrew-tap](https://github.com/pwittchen/homebrew-tap). Update with `brew upgrade aictl`, or with `aictl --update` / `/update`, which run Homebrew for you.
+
 ### One-liner
 
 ```bash
@@ -222,7 +230,22 @@ The official DMGs published to [GitHub Releases](https://github.com/pwittchen/ai
 
 The desktop reuses every `~/.aictl/` config file (sessions, agents, skills, MCP, hooks, plugins, audit log, stats) but pins its tool-call working directory to `AICTL_WORKING_DIR_DESKTOP` — independent of the CLI's `AICTL_WORKING_DIR_CLI` (or legacy `AICTL_WORKING_DIR`), so launching the desktop won't silently retarget CLI tool calls. See [`crates/aictl-desktop/README.md`](../crates/aictl-desktop/README.md) for the layout and current status.
 
+### Homebrew (desktop app)
+
+```bash
+brew install --cask pwittchen/tap/aictl-desktop
+```
+
+Installs the signed DMG from the latest release. If aictl is already in `/Applications`, add `--force` to let Homebrew take it over. The app updates itself, so `brew upgrade` leaves it alone unless `--greedy` is given.
+
 ## Uninstall
+
+### Homebrew
+
+```bash
+brew uninstall aictl
+brew uninstall --cask aictl-desktop
+```
 
 ### Binary release (installed via `install.sh`)
 

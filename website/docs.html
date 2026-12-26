@@ -192,6 +192,9 @@
         <p>macOS 14+ on Apple Silicon, macOS 13+ on Intel. Signed with a Developer ID and notarized by Apple — opens cleanly on first launch, no Gatekeeper override.</p>
         <p class="docs-downloads"><a class="btn-primary" data-arch="aarch64" href="https://github.com/pwittchen/aictl/releases/latest/download/aictl-desktop-darwin-aarch64.dmg">Apple Silicon</a> <a class="btn-primary" data-arch="x86_64" href="https://github.com/pwittchen/aictl/releases/latest/download/aictl-desktop-darwin-x86_64.dmg">Intel</a></p>
         <p>The button hits the latest GitHub release and pulls <code>aictl-desktop-darwin-&lt;arch&gt;.dmg</code>. Open the DMG and drag <code>aictl.app</code> into <code>/Applications</code>.</p>
+        <h3>Homebrew</h3>
+<pre class="code" data-lang="sh" data-install="desktop" data-install-method="homebrew"><code>brew install --cask pwittchen/tap/aictl-desktop</code></pre>
+        <p>Installs the same signed app and picks the build for your Mac. If aictl is already in <code>/Applications</code>, add <code>--force</code> to let Homebrew take it over. The app updates itself either way; <code>brew upgrade</code> leaves it alone unless you pass <code>--greedy</code>.</p>
         <h3>Apple Silicon build</h3>
         <p>The aarch64 release ships with native MLX inference enabled and bundles <code>mlx.metallib</code> alongside the binary so on-device models run on the GPU through Metal.</p>
         <h3>Intel build</h3>
@@ -418,7 +421,10 @@
       <section class="doc" id="terminal-getting-started">
         <h2><a class="anchor" href="#terminal-getting-started">Install &amp; run</a></h2>
         <p>One command installs the prebuilt binary on macOS and Linux. No runtime, no daemon, no account. On Windows, run it inside <a href="https://learn.microsoft.com/windows/wsl/install" target="_blank" rel="noopener">WSL</a>.</p>
-        <h3>Install</h3>
+        <h3>Install with Homebrew</h3>
+<pre class="code" data-lang="sh" data-install="cli" data-install-method="homebrew"><code>brew install pwittchen/tap/aictl</code></pre>
+        <p>The same command works on macOS, on Linux, and on Windows inside WSL, with <a href="https://brew.sh" target="_blank" rel="noopener">Homebrew</a> installed there.</p>
+        <h3>Install with the script</h3>
 <pre class="code" data-lang="sh" data-install="cli" data-install-method="script"><code>curl -sSf https://aictl.app/install.sh | sh</code></pre>
         <p>Downloads the binary for your platform into <code>~/.local/bin/aictl</code>. Set <code>AICTL_INSTALL_DIR</code> to pick a different location.</p>
         <h3>Configure</h3>
@@ -993,6 +999,8 @@ esac</code></pre>
       <section class="doc" id="terminal-server">
         <h2><a class="anchor" href="#terminal-server">Proxy server</a></h2>
         <p>A sibling binary that exposes the same providers behind a single OpenAI-compatible HTTP endpoint, with built-in redaction, prompt-injection blocking, audit, and a master-key gate. Pure proxy — agents, skills, sessions, and slash commands stay CLI-only.</p>
+<pre class="code" data-lang="sh" data-install="server" data-install-method="homebrew"><code>brew install pwittchen/tap/aictl-server</code></pre>
+        <p>Or with the install script:</p>
 <pre class="code" data-lang="sh" data-install="server" data-install-method="script"><code>curl -fsSL https://aictl.app/server/install.sh | sh</code></pre>
         <p class="docs-note">If the CLI is already installed, <code>aictl --serve</code> is a convenience shortcut that locates the sibling <code>aictl-server</code> binary and runs it (trailing args forward verbatim).</p>
       </section>
@@ -1002,8 +1010,9 @@ esac</code></pre>
         <p>Keep aictl current, or remove it cleanly when you are done.</p>
         <h3>Update</h3>
         <p>Run <code>/update</code> in the REPL or <code>aictl --update</code> from the shell. Both pull the latest release and swap the binary in place.</p>
+        <p>If you installed aictl with Homebrew, both update it through Homebrew, the same as <code>brew upgrade aictl</code>.</p>
         <h3>Uninstall</h3>
-        <p>Run <code>aictl --uninstall</code> (or <code>/uninstall</code> in the REPL) to remove the binary from <code>~/.local/bin/</code> and <code>~/.cargo/bin/</code>. Your config, agents, and sessions under <code>~/.aictl/</code> are left intact.</p>
+        <p>Run <code>aictl --uninstall</code> (or <code>/uninstall</code> in the REPL) to remove the binary from <code>~/.local/bin/</code> and <code>~/.cargo/bin/</code>. With Homebrew, run <code>brew uninstall aictl</code>. Your config, agents, and sessions under <code>~/.aictl/</code> are left intact.</p>
         <h3>Wipe state</h3>
         <p>To also remove config, API keys, saved agents, and sessions, delete <code>~/.aictl/</code> manually: <code>rm -rf ~/.aictl</code>.</p>
         <h3>Feedback &amp; issues</h3>
@@ -1026,8 +1035,13 @@ esac</code></pre>
 
       <section class="doc" id="server-install">
         <h2><a class="anchor" href="#server-install">Install</a></h2>
-        <p>macOS arm64/x86_64 and Linux x86_64/arm64 ship as prebuilt binaries. The installer detects your platform, downloads the matching artifact from the latest GitHub release, and drops it on <code>$PATH</code>. Unsupported platforms fall back to <code>cargo install</code>.</p>
+        <p>macOS arm64/x86_64 and Linux x86_64/arm64 ship as prebuilt binaries. On Windows, run the Linux one inside WSL.</p>
+        <h3>Install with Homebrew</h3>
+<pre class="code" data-lang="sh" data-install="server" data-install-method="homebrew"><code>brew install pwittchen/tap/aictl-server</code></pre>
+        <p>Update with <code>brew upgrade aictl-server</code>, or with <code>aictl-server --update</code>, which runs Homebrew for you.</p>
+        <h3>Install with the script</h3>
 <pre class="code" data-lang="sh" data-install="server" data-install-method="script"><code>curl -fsSL https://aictl.app/server/install.sh | sh</code></pre>
+        <p>The installer detects your platform, downloads the matching artifact from the latest GitHub release, and drops it on <code>$PATH</code>. Unsupported platforms fall back to <code>cargo install</code>.</p>
         <h3>First launch</h3>
         <p>On first launch the server generates a 32-byte master API key, persists it to <code>~/.aictl/config</code> as <code>AICTL_SERVER_MASTER_KEY</code>, and prints it once to stderr. Copy it — every authenticated request needs <code>Authorization: Bearer &lt;key&gt;</code>.</p>
         <h3>Shared config</h3>
