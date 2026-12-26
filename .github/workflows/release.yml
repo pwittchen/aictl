@@ -604,3 +604,20 @@ jobs:
           body: ${{ steps.changelog.outputs.body }}
           generate_release_notes: false
           files: artifacts/*
+
+  update-homebrew-tap:
+    # Runs after the release is published: the tap takes the checksums of the
+    # `aictl` and `aictl-server` formulae and the `aictl-desktop` cask from
+    # its assets.
+    # GITHUB_TOKEN can't start a workflow in another repository, hence the
+    # personal token (Actions: read and write on pwittchen/homebrew-tap).
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Start the tap's Update formulae workflow
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          gh workflow run update-formulae.yml -R pwittchen/homebrew-tap \
+            -f formula=aictl -f version="${GITHUB_REF_NAME#v}"
