@@ -425,7 +425,7 @@
 <pre class="code" data-lang="sh" data-install="cli" data-install-method="homebrew"><code>brew install pwittchen/tap/aictl</code></pre>
         <p>The same command works on macOS, on Linux, and on Windows inside WSL, with <a href="https://brew.sh" target="_blank" rel="noopener">Homebrew</a> installed there.</p>
         <h3>Install with the script</h3>
-<pre class="code" data-lang="sh" data-install="cli" data-install-method="script"><code>curl -sSf https://aictl.app/install.sh | sh</code></pre>
+<pre class="code" data-lang="sh" data-install="cli" data-install-method="script"><code>curl -fsSL https://raw.githubusercontent.com/pwittchen/aictl/master/install.sh | sh</code></pre>
         <p>Downloads the binary for your platform into <code>~/.local/bin/aictl</code>. Set <code>AICTL_INSTALL_DIR</code> to pick a different location.</p>
         <h3>Configure</h3>
 <pre class="code" data-lang="sh"><code>aictl --config</code></pre>
@@ -1001,7 +1001,7 @@ esac</code></pre>
         <p>A sibling binary that exposes the same providers behind a single OpenAI-compatible HTTP endpoint, with built-in redaction, prompt-injection blocking, audit, and a master-key gate. Pure proxy — agents, skills, sessions, and slash commands stay CLI-only.</p>
 <pre class="code" data-lang="sh" data-install="server" data-install-method="homebrew"><code>brew install pwittchen/tap/aictl-server</code></pre>
         <p>Or with the install script:</p>
-<pre class="code" data-lang="sh" data-install="server" data-install-method="script"><code>curl -fsSL https://aictl.app/server/install.sh | sh</code></pre>
+<pre class="code" data-lang="sh" data-install="server" data-install-method="script"><code>curl -fsSL https://raw.githubusercontent.com/pwittchen/aictl/master/install-server.sh | sh</code></pre>
         <p class="docs-note">If the CLI is already installed, <code>aictl --serve</code> is a convenience shortcut that locates the sibling <code>aictl-server</code> binary and runs it (trailing args forward verbatim).</p>
       </section>
 
@@ -1040,7 +1040,7 @@ esac</code></pre>
 <pre class="code" data-lang="sh" data-install="server" data-install-method="homebrew"><code>brew install pwittchen/tap/aictl-server</code></pre>
         <p>Update with <code>brew upgrade aictl-server</code>, or with <code>aictl-server --update</code>, which runs Homebrew for you.</p>
         <h3>Install with the script</h3>
-<pre class="code" data-lang="sh" data-install="server" data-install-method="script"><code>curl -fsSL https://aictl.app/server/install.sh | sh</code></pre>
+<pre class="code" data-lang="sh" data-install="server" data-install-method="script"><code>curl -fsSL https://raw.githubusercontent.com/pwittchen/aictl/master/install-server.sh | sh</code></pre>
         <p>The installer detects your platform, downloads the matching artifact from the latest GitHub release, and drops it on <code>$PATH</code>. Unsupported platforms fall back to <code>cargo install</code>.</p>
         <h3>First launch</h3>
         <p>On first launch the server generates a 32-byte master API key, persists it to <code>~/.aictl/config</code> as <code>AICTL_SERVER_MASTER_KEY</code>, and prints it once to stderr. Copy it — every authenticated request needs <code>Authorization: Bearer &lt;key&gt;</code>.</p>

@@ -18,8 +18,9 @@ const PAGES: Record<string, string> = {
 const MOVED = ["desktop", "terminal", "server"];
 
 const COPIED: Record<string, string> = {
+  // The site and the app point at these scripts on GitHub. The copies are only for released
+  // versions whose --update still downloads them from here.
   "../install.sh": "install.sh",
-  // Under server/, so that https://aictl.app/server/install.sh resolves.
   "../install-server.sh": "server/install.sh",
   ...Object.fromEntries(
     [

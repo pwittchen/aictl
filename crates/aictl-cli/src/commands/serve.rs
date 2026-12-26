@@ -26,13 +26,15 @@ pub fn run_serve_cli(args: &[String]) -> ! {
         eprintln!();
         eprintln!("Install it with one of:");
         eprintln!("  brew install pwittchen/tap/aictl-server");
-        eprintln!("  curl -fsSL https://aictl.app/server/install.sh | sh");
+        eprintln!("  {}", super::update::SERVER_UPDATE_CMD);
         eprintln!(
             "  cargo install --git https://github.com/pwittchen/aictl.git --bin aictl-server"
         );
         eprintln!("  cargo install --path crates/aictl-server   # from the cloned repo");
         eprintln!();
-        eprintln!("See https://aictl.app/server for more details.");
+        eprintln!(
+            "See https://github.com/pwittchen/aictl/blob/master/docs/SERVER.md for more details."
+        );
         std::process::exit(127);
     };
 

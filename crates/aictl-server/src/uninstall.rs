@@ -1,7 +1,7 @@
 //! `--uninstall` handler for `aictl-server`.
 //!
 //! Removes the `aictl-server` binary from every install location used by
-//! `website/dist/server/install.sh` and a `cargo install` build, plus
+//! `install-server.sh` and a `cargo install` build, plus
 //! `$AICTL_INSTALL_DIR` if set. Mirrors the CLI's uninstall behavior but
 //! lives here so the server crate stays free of crossterm/styling deps.
 //! Leaves `~/.aictl/` (config, sessions, master key) untouched — the

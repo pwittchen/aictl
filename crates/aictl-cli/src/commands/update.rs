@@ -3,11 +3,13 @@ use std::io::IsTerminal;
 use aictl_core::self_update::{self, Outcome};
 use crossterm::style::{Color, Stylize};
 
-pub const UPDATE_CMD: &str = "curl -sSf https://aictl.app/install.sh | sh";
+pub const UPDATE_CMD: &str =
+    "curl -fsSL https://raw.githubusercontent.com/pwittchen/aictl/master/install.sh | sh";
 
 /// Server install one-liner — kept in sync with the URL `--serve` prints
 /// when `aictl-server` is missing and with `docs/SERVER.md`.
-pub const SERVER_UPDATE_CMD: &str = "curl -fsSL https://aictl.app/server/install.sh | sh";
+pub const SERVER_UPDATE_CMD: &str =
+    "curl -fsSL https://raw.githubusercontent.com/pwittchen/aictl/master/install-server.sh | sh";
 
 /// Update the running `aictl`, however it was installed.
 async fn install_update() -> Result<Outcome, String> {

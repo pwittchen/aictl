@@ -38,7 +38,7 @@ Works on macOS, on Linux, and on Windows inside WSL. Update with `brew upgrade a
 ### One-liner
 
 ```sh
-curl -fsSL https://aictl.app/server/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/pwittchen/aictl/master/install-server.sh | sh
 ```
 
 The installer detects the platform (macOS arm64/x86_64, Linux x86_64/arm64), downloads the matching binary from the latest GitHub release, drops it on `$PATH`, and prints next-step guidance. It is idempotent — re-running upgrades in place.

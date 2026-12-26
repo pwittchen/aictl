@@ -13,7 +13,8 @@ use aictl_core::self_update::{self, Outcome};
 
 /// Server install one-liner — must stay in sync with the URL printed by
 /// `aictl-cli`'s `--serve` "not installed" hint and with `docs/SERVER.md`.
-pub const UPDATE_CMD: &str = "curl -fsSL https://aictl.app/server/install.sh | sh";
+pub const UPDATE_CMD: &str =
+    "curl -fsSL https://raw.githubusercontent.com/pwittchen/aictl/master/install-server.sh | sh";
 
 /// Fetch the current upstream version from `Cargo.toml` on master.
 /// Returns `Some(version_string)` on success, `None` on any network /
