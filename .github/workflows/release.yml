@@ -70,7 +70,10 @@ jobs:
       matrix:
         include:
           - target: x86_64-unknown-linux-gnu
-            os: ubuntu-latest
+            # Pinned: a binary needs at least the glibc of the runner it was
+            # built on, and `ubuntu-latest` (26.04) rules out Ubuntu 24.04,
+            # also under WSL.
+            os: ubuntu-24.04
             artifact: aictl-linux-x86_64
             server_artifact: aictl-server-linux-x86_64
             features: gguf redaction-ner
