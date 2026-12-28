@@ -4,7 +4,7 @@
 
 <h1 align="center">aictl</h1>
 
-<p align="center"><a href="https://aictl.app"><b>aictl.app</b></a></p>
+<p align="center"><a href="https://wittchen.io/p/aictl/"><b>wittchen.io/p/aictl</b></a></p>
 
 <p align="center">native AI agent for your terminal and macOS desktop</p>
 

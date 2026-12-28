@@ -6429,8 +6429,8 @@ const AboutTab: Component<AboutTabProps> = (props) => {
       <div class="settings-row">
         <label>Website</label>
         <div class="settings-value">
-          <a href="#" onClick={(e) => { e.preventDefault(); void open("https://aictl.app"); }}>
-            aictl.app
+          <a href="#" onClick={(e) => { e.preventDefault(); void open("https://wittchen.io/p/aictl/"); }}>
+            wittchen.io/p/aictl
           </a>
         </div>
       </div>
