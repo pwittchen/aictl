@@ -7,20 +7,20 @@
   <meta name="description" content="Documentation for aictl: the macOS desktop app, the command-line agent and the OpenAI-compatible proxy server. Setup, providers, tools, extensions, security and API reference.">
   <meta name="author" content="Piotr Wittchen">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-  <link rel="canonical" href="https://aictl.app/docs/">
+  <link rel="canonical" href="https://wittchen.io/p/aictl/docs/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="aictl">
-  <meta property="og:url" content="https://aictl.app/docs/">
+  <meta property="og:url" content="https://wittchen.io/p/aictl/docs/">
   <meta property="og:title" content="aictl docs — desktop app, terminal and server">
   <meta property="og:description" content="Documentation for aictl: the macOS desktop app, the command-line agent and the OpenAI-compatible proxy server. Setup, providers, tools, extensions, security and API reference.">
-  <meta property="og:image" content="https://aictl.app/og-image.png">
+  <meta property="og:image" content="https://wittchen.io/p/aictl/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="aictl — a native AI agent for your Mac and your terminal">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="aictl docs — desktop app, terminal and server">
   <meta name="twitter:description" content="Documentation for aictl: the macOS desktop app, the command-line agent and the OpenAI-compatible proxy server. Setup, providers, tools, extensions, security and API reference.">
-  <meta name="twitter:image" content="https://aictl.app/og-image.png">
+  <meta name="twitter:image" content="https://wittchen.io/p/aictl/og-image.png">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
@@ -41,7 +41,6 @@
   </script>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/docs.css">
-  <script id="datafast-queue">window.datafast=window.datafast||function(){(window.datafast.q=window.datafast.q||[]).push(arguments)};</script>
   <script defer data-website-id="dfid_D4sN47CVgrrCRR7KCciN3" data-domain="wittchen.io" src="https://datafa.st/js/script.js"></script>
 </head>
 <body class="docs-page">
@@ -190,10 +189,10 @@
       <section class="doc" id="desktop-download">
         <h2><a class="anchor" href="#desktop-download">Download &amp; install</a></h2>
         <p>macOS 14+ on Apple Silicon, macOS 13+ on Intel. Signed with a Developer ID and notarized by Apple — opens cleanly on first launch, no Gatekeeper override.</p>
-        <p class="docs-downloads"><a class="btn-primary" data-arch="aarch64" href="https://github.com/pwittchen/aictl/releases/latest/download/aictl-desktop-darwin-aarch64.dmg">Apple Silicon</a> <a class="btn-primary" data-arch="x86_64" href="https://github.com/pwittchen/aictl/releases/latest/download/aictl-desktop-darwin-x86_64.dmg">Intel</a></p>
+        <p class="docs-downloads"><a class="btn-primary" href="https://github.com/pwittchen/aictl/releases/latest/download/aictl-desktop-darwin-aarch64.dmg">Apple Silicon</a> <a class="btn-primary" href="https://github.com/pwittchen/aictl/releases/latest/download/aictl-desktop-darwin-x86_64.dmg">Intel</a></p>
         <p>The button hits the latest GitHub release and pulls <code>aictl-desktop-darwin-&lt;arch&gt;.dmg</code>. Open the DMG and drag <code>aictl.app</code> into <code>/Applications</code>.</p>
         <h3>Homebrew</h3>
-<pre class="code" data-lang="sh" data-install="desktop" data-install-method="homebrew"><code>brew install --cask pwittchen/tap/aictl-desktop</code></pre>
+<pre class="code" data-lang="sh"><code>brew install --cask pwittchen/tap/aictl-desktop</code></pre>
         <p>Installs the same signed app and picks the build for your Mac. If aictl is already in <code>/Applications</code>, add <code>--force</code> to let Homebrew take it over. The app updates itself either way; <code>brew upgrade</code> leaves it alone unless you pass <code>--greedy</code>.</p>
         <h3>Apple Silicon build</h3>
         <p>The aarch64 release ships with native MLX inference enabled and bundles <code>mlx.metallib</code> alongside the binary so on-device models run on the GPU through Metal.</p>
@@ -422,10 +421,10 @@
         <h2><a class="anchor" href="#terminal-getting-started">Install &amp; run</a></h2>
         <p>One command installs the prebuilt binary on macOS and Linux. No runtime, no daemon, no account. On Windows, run it inside <a href="https://learn.microsoft.com/windows/wsl/install" target="_blank" rel="noopener">WSL</a>.</p>
         <h3>Install with Homebrew</h3>
-<pre class="code" data-lang="sh" data-install="cli" data-install-method="homebrew"><code>brew install pwittchen/tap/aictl</code></pre>
+<pre class="code" data-lang="sh"><code>brew install pwittchen/tap/aictl</code></pre>
         <p>The same command works on macOS, on Linux, and on Windows inside WSL, with <a href="https://brew.sh" target="_blank" rel="noopener">Homebrew</a> installed there.</p>
         <h3>Install with the script</h3>
-<pre class="code" data-lang="sh" data-install="cli" data-install-method="script"><code>curl -fsSL https://raw.githubusercontent.com/pwittchen/aictl/master/install.sh | sh</code></pre>
+<pre class="code" data-lang="sh"><code>curl -fsSL https://raw.githubusercontent.com/pwittchen/aictl/master/install.sh | sh</code></pre>
         <p>Downloads the binary for your platform into <code>~/.local/bin/aictl</code>. Set <code>AICTL_INSTALL_DIR</code> to pick a different location.</p>
         <h3>Configure</h3>
 <pre class="code" data-lang="sh"><code>aictl --config</code></pre>
@@ -434,7 +433,7 @@
 <pre class="code" data-lang="sh"><code>aictl</code></pre>
         <p>Launches the interactive REPL. Type a message, or use a slash command like <code>/help</code>.</p>
         <p>Or run inside Docker (multi-stage Rust build → <code>debian:bookworm-slim</code>):</p>
-<pre class="code" data-lang="sh" data-install="cli" data-install-method="docker"><code>docker build -f docker/cli.Dockerfile -t aictl .</code></pre>
+<pre class="code" data-lang="sh"><code>docker build -f docker/cli.Dockerfile -t aictl .</code></pre>
 <pre class="code" data-lang="sh"><code>docker run --rm -it -v "$HOME/.aictl:/home/aictl/.aictl" -v "$PWD:/workspace" aictl</code></pre>
         <p>Mounting <code>~/.aictl</code> persists config, keys, sessions, and audit; the project mount is what the agent's file and shell tools operate on. The image runs as UID 1000; with no Secret Service inside the container, the keyring backend silently falls back to plain <code>~/.aictl/config</code>. Cargo features (<code>gguf</code>, <code>redaction-ner</code>) are off by default and opt-in via <code>--build-arg FEATURES=…</code>.</p>
       </section>
@@ -448,7 +447,7 @@
         </tbody></table>
         <p>Native Windows is not supported: aictl relies on a POSIX shell and Unix tools. Other Unix-likes (FreeBSD, uncommon Linux architectures) can build from source with a Rust toolchain.</p>
         <h3>Build from source</h3>
-<pre class="code" data-lang="sh" data-install="cli" data-install-method="cargo"><code>cargo install --path crates/aictl-cli --features "gguf mlx redaction-ner"</code></pre>
+<pre class="code" data-lang="sh"><code>cargo install --path crates/aictl-cli --features "gguf mlx redaction-ner"</code></pre>
         <p>The macOS Apple Silicon release ships with <code>--features mlx</code> enabled and includes a sibling <code>mlx.metallib</code> next to the binary, because MLX needs the Metal library at runtime. Other platform releases contain just the <code>aictl</code> binary. MLX is Apple-Silicon-only and never built in the Linux image.</p>
       </section>
 
@@ -565,7 +564,7 @@ LLM_ANTHROPIC_API_KEY=sk-ant-...</code></pre>
         <h3>Native MLX</h3>
         <p>Apple Silicon only. Quantized 4-bit models from the <code>mlx-community</code> HF org. Pull with <code>aictl --pull-mlx-model mlx-community/Llama-3.2-3B-Instruct-4bit</code> or use the <code>/mlx</code> menu. Experimental.</p>
         <p class="docs-note">Prebuilt binaries from the install script ship with GGUF support on every platform. The macOS Apple Silicon release additionally ships with <code>--features mlx</code> enabled and includes a sibling <code>mlx.metallib</code> next to the binary (MLX needs the Metal library at runtime); every other platform's release contains just the <code>aictl</code> binary. To rebuild from source with both features enabled:</p>
-<pre class="code" data-lang="sh" data-install="cli" data-install-method="cargo"><code>cargo install --path crates/aictl-cli --features "gguf mlx redaction-ner"</code></pre>
+<pre class="code" data-lang="sh"><code>cargo install --path crates/aictl-cli --features "gguf mlx redaction-ner"</code></pre>
       </section>
 
       <section class="doc" id="terminal-modes">
@@ -999,9 +998,9 @@ esac</code></pre>
       <section class="doc" id="terminal-server">
         <h2><a class="anchor" href="#terminal-server">Proxy server</a></h2>
         <p>A sibling binary that exposes the same providers behind a single OpenAI-compatible HTTP endpoint, with built-in redaction, prompt-injection blocking, audit, and a master-key gate. Pure proxy — agents, skills, sessions, and slash commands stay CLI-only.</p>
-<pre class="code" data-lang="sh" data-install="server" data-install-method="homebrew"><code>brew install pwittchen/tap/aictl-server</code></pre>
+<pre class="code" data-lang="sh"><code>brew install pwittchen/tap/aictl-server</code></pre>
         <p>Or with the install script:</p>
-<pre class="code" data-lang="sh" data-install="server" data-install-method="script"><code>curl -fsSL https://raw.githubusercontent.com/pwittchen/aictl/master/install-server.sh | sh</code></pre>
+<pre class="code" data-lang="sh"><code>curl -fsSL https://raw.githubusercontent.com/pwittchen/aictl/master/install-server.sh | sh</code></pre>
         <p class="docs-note">If the CLI is already installed, <code>aictl --serve</code> is a convenience shortcut that locates the sibling <code>aictl-server</code> binary and runs it (trailing args forward verbatim).</p>
       </section>
 
@@ -1037,10 +1036,10 @@ esac</code></pre>
         <h2><a class="anchor" href="#server-install">Install</a></h2>
         <p>macOS arm64/x86_64 and Linux x86_64/arm64 ship as prebuilt binaries. On Windows, run the Linux one inside WSL.</p>
         <h3>Install with Homebrew</h3>
-<pre class="code" data-lang="sh" data-install="server" data-install-method="homebrew"><code>brew install pwittchen/tap/aictl-server</code></pre>
+<pre class="code" data-lang="sh"><code>brew install pwittchen/tap/aictl-server</code></pre>
         <p>Update with <code>brew upgrade aictl-server</code>, or with <code>aictl-server --update</code>, which runs Homebrew for you.</p>
         <h3>Install with the script</h3>
-<pre class="code" data-lang="sh" data-install="server" data-install-method="script"><code>curl -fsSL https://raw.githubusercontent.com/pwittchen/aictl/master/install-server.sh | sh</code></pre>
+<pre class="code" data-lang="sh"><code>curl -fsSL https://raw.githubusercontent.com/pwittchen/aictl/master/install-server.sh | sh</code></pre>
         <p>The installer detects your platform, downloads the matching artifact from the latest GitHub release, and drops it on <code>$PATH</code>. Unsupported platforms fall back to <code>cargo install</code>.</p>
         <h3>First launch</h3>
         <p>On first launch the server generates a 32-byte master API key, persists it to <code>~/.aictl/config</code> as <code>AICTL_SERVER_MASTER_KEY</code>, and prints it once to stderr. Copy it — every authenticated request needs <code>Authorization: Bearer &lt;key&gt;</code>.</p>
@@ -1079,7 +1078,7 @@ curl http://127.0.0.1:7878/v1/chat/completions \
       <section class="doc" id="server-docker">
         <h2><a class="anchor" href="#server-docker">Docker</a></h2>
         <p>A multi-stage Dockerfile (Rust → <code>debian:bookworm-slim</code>) lives at <code>docker/server.Dockerfile</code>. Build it, run it with a named volume so the auto-generated master key survives restarts.</p>
-<pre class="code" data-lang="script" data-install="server" data-install-method="docker"><code># Build from the repo root.
+<pre class="code" data-lang="script"><code># Build from the repo root.
 docker build -f docker/server.Dockerfile -t aictl-server .</code></pre>
 <pre class="code" data-lang="script"><code># Persistent named volume holds ~/.aictl/ for the in-container user.
 docker run --rm -d \
@@ -1381,7 +1380,7 @@ AICTL_SERVER_REDACTION_NER_MODEL=onnx-community/gliner_small-v2.1  # NER model s
       </section>
 
       <div class="docs-end">
-        <a href="/">aictl.app</a>
+        <a href="/">wittchen.io/p/aictl</a>
         <a href="https://github.com/pwittchen/aictl/tree/master/docs">More on GitHub</a>
         <a href="#top">back to top</a>
       </div>
@@ -1416,10 +1415,10 @@ AICTL_SERVER_REDACTION_NER_MODEL=onnx-community/gliner_small-v2.1  # NER model s
       <div class="footer-col">
         <p class="footer-title">More apps</p>
         <ul>
-          <li><a href="https://horin.app/" target="_blank" rel="noopener">horin — calendar</a></li>
-          <li><a href="https://noxterminal.app/" target="_blank" rel="noopener">nox — terminal</a></li>
-          <li><a href="https://getnodio.app/" target="_blank" rel="noopener">nodio — notes</a></li>
-          <li><a href="https://getkayet.app/" target="_blank" rel="noopener">kayet — text editor</a></li>
+          <li><a href="https://wittchen.io/p/horin/" target="_blank" rel="noopener">horin — calendar</a></li>
+          <li><a href="https://wittchen.io/p/nox/" target="_blank" rel="noopener">nox — terminal</a></li>
+          <li><a href="https://wittchen.io/p/nodio/" target="_blank" rel="noopener">nodio — notes</a></li>
+          <li><a href="https://wittchen.io/p/kayet/" target="_blank" rel="noopener">kayet — text editor</a></li>
           <li><a href="https://zoramail.app/" target="_blank" rel="noopener">zora — email</a></li>
         </ul>
         <p class="footer-title">For AI Agents</p>

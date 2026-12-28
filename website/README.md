@@ -1,6 +1,6 @@
 # aictl website
 
-The [aictl](https://github.com/pwittchen/aictl) website, deployed at https://aictl.app.
+The [aictl](https://github.com/pwittchen/aictl) website, published at https://wittchen.io/p/aictl/ as a static copy.
 
 Plain HTML, CSS and JS without frameworks. [Bun](https://bun.sh) runs the dev server and builds a
 minified `dist/`.

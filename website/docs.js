@@ -1,5 +1,5 @@
 import "./theme.js";
-import { onCopy, trackDownloads } from "./actions.js";
+import { onCopy } from "./actions.js";
 
 const side = document.querySelector(".docs-side");
 const menu = document.querySelector(".docs-menu");
@@ -73,7 +73,7 @@ document.querySelectorAll("pre[data-lang]").forEach((pre) => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// Copy buttons on code blocks; the install commands count as a goal.
+// Copy buttons on code blocks.
 const COPY_ICONS =
   '<svg class="icon-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5"/></svg>' +
   '<svg class="icon-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.5 3.5L13 4.5"/></svg>';
@@ -85,7 +85,7 @@ document.querySelectorAll("pre.code").forEach((pre) => {
   button.className = "copy-btn";
   button.ariaLabel = button.title = "Copy";
   button.innerHTML = COPY_ICONS;
-  onCopy(button, () => (pre.dataset.lang === "sh" ? text.replace(/^\$ /, "") : text), pre);
+  onCopy(button, () => (pre.dataset.lang === "sh" ? text.replace(/^\$ /, "") : text));
   pre.append(button);
 });
 
@@ -245,7 +245,6 @@ addEventListener("keydown", (e) => {
 });
 
 // ---------------------------------------------------------------------------------------------
-trackDownloads();
 showPart(partOf(location.hash) ?? "desktop");
 if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
 spy();

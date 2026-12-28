@@ -1,10 +1,9 @@
 import "./theme.js";
-import { onCopy, trackDownloads } from "./actions.js";
+import { onCopy } from "./actions.js";
 
 document.querySelectorAll(".install-cmd").forEach((button) => {
   onCopy(button, () => button.querySelector("code").textContent);
 });
-trackDownloads();
 
 // The preview window: desktop, terminal or server.
 const chips = [...document.querySelectorAll(".view-chip")];

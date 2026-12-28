@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://aictl.app/sitemap.xml
+Sitemap: https://wittchen.io/p/aictl/sitemap.xml
 
 # LLM-friendly metadata (https://llmstxt.org/)
-# llms.txt: https://aictl.app/llms.txt
+# llms.txt: https://wittchen.io/p/aictl/llms.txt
